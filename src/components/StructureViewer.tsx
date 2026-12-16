@@ -382,7 +382,7 @@ export function StructureViewer({
       )}
       {status === "ready" && (
         <>
-          <div className="pointer-events-none absolute left-3 top-3 rounded-md bg-[color-mix(in_oklab,var(--color-void)_70%,transparent)] px-2 py-1 text-xs text-[var(--color-ink-muted)] backdrop-blur">
+          <div className="pointer-events-none absolute left-3 top-3 max-w-[36%] rounded-md bg-[color-mix(in_oklab,var(--color-void)_70%,transparent)] px-2 py-1 text-xs text-[var(--color-ink-muted)] backdrop-blur">
             {source}
             {content.hasLigands && ligandLabel && (
               <span className="text-[var(--color-ink-faint)]"> · {ligandLabel}</span>
