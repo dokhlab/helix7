@@ -56,6 +56,7 @@ from rules import doc_key, load_excluded, out_of_range, text_rules, unit_candida
 EXCLUDED = load_excluded(ETL_DIR / "curated" / "excluded_measurements.tsv")
 # assays the non-human rule fires on although the animal phrase belongs to another assay of the same text
 NOT_ANIMAL = load_excluded(ETL_DIR / "curated" / "nonhuman_rule_exceptions.tsv")
+NOT_REVIEWS = load_excluded(ETL_DIR / "curated" / "not_reviews.tsv")
 from s07_chembl import action_label
 from s21_references import summarize
 
@@ -437,6 +438,8 @@ def main() -> None:
     # withheld (listed in out/review_withheld.tsv, counted in the manifest).
     pub = summarize(sorted({p for m in measurements for p in m["pmids"] if re.fullmatch(r"[1-9]\d{0,8}", p)}, key=int))
     reviews = {p for p, v in pub.items() if v and "Review" in (v.get("pubTypes") or [])}
+    # PubMed tags some primary reports as reviews; the ones found by reading are listed with the reason
+    reviews -= set(NOT_REVIEWS)
     review_withheld: list[dict] = []
     kept_measurements: list[dict] = []
     nonhuman_withheld: list[tuple[dict, str]] = []
@@ -760,6 +763,7 @@ def main() -> None:
         "compoundsWithSeveralEntriesOfOneSource": multi,
         "withheldByReadingTheSourceRecord": [{"id": m["id"], "reason": EXCLUDED[m["id"]]} for m in curated_withheld],
         "flaggedDiffersFromOtherDocuments": isolated,
+        "curatedRuleExceptions": {"nonHumanRuleAssays": sorted(NOT_ANIMAL), "notReviews": sorted(NOT_REVIEWS)},
         "withheldReviewValuesWithoutStatedOrigin": len(review_withheld),
         "withheldNonHumanSource": dict(Counter(why for _, why in nonhuman_withheld)),
         "withheldNonHumanSourceAssays": len({m.get("assayId") for m, _ in nonhuman_withheld}),

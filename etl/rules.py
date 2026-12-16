@@ -119,7 +119,7 @@ def load_excluded(path) -> dict[str, str]:
     """measurement id -> reason, from etl/curated/excluded_measurements.tsv."""
     out: dict[str, str] = {}
     for line in open(path, encoding="utf-8"):
-        if line.strip() and not line.startswith(("#", "measurement_id")):
+        if line.strip() and not line.startswith(("#", "measurement_id", "assay_id", "pmid\t")):
             mid, reason = line.rstrip("\n").split("\t")[:2]
             out[mid] = reason
     return out
