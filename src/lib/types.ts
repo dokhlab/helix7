@@ -347,6 +347,8 @@ export interface Measurement {
   speciesInText?: string | null;
   /** "high-affinity state" | "low-affinity state", only when the assay words it. */
   receptorState?: string | null;
+  /** Set when this document lies about 3 or 6 log units from at least two other documents that agree. */
+  differsFromOthers?: { log10: number; otherDocuments: number } | null;
   year?: number | null;
   alsoReportedBy?: { source: SourceName; id: string }[] | null;
 }

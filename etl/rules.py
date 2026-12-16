@@ -7,6 +7,7 @@ tested and sampled on its own. Counts and lists are written by stage 20.
 from __future__ import annotations
 
 import re
+from collections import Counter, defaultdict
 
 # ---- values that cannot be a concentration --------------------------------------
 # A stored value must be above 0 and between 1 fM (1e-6 nM) and 1 M (1e9 nM).
@@ -76,3 +77,57 @@ def nonhuman_source(description: str | None) -> str | None:
     if NONHUMAN_RECEPTOR.search(d):
         return "animal receptor"
     return None
+
+
+# ---- unit-outlier candidates ---------------------------------------------------
+def doc_key(m: dict) -> str:
+    """The publication behind a measurement: PubMed ids, else DOI, else patent, else the source's document id."""
+    return ",".join(sorted(m["pmids"])) or m.get("doi") or m.get("patentId") or m.get("docId") or m["id"]
+
+
+def unit_candidates(by_triple: dict) -> tuple[Counter, Counter, dict]:
+    """Within one receptor, compound and assay type, a document's value is a
+    unit-outlier candidate when at least two other documents report within 1 log
+    unit of each other and this document lies 3 or 6 (+-0.15) log units from
+    their median. Returns the comparable and candidate counts per (document,
+    receptor, assay type), and each candidate with its signed difference."""
+    comparable: Counter = Counter()
+    shifted: Counter = Counter()
+    candidates: dict = {}
+    for (rid, lid, t), members in by_triple.items():
+        per_doc: dict[str, list[float]] = defaultdict(list)
+        for m in members:
+            if m.get("pValue") is not None:
+                per_doc[doc_key(m)].append(m["pValue"])
+        if len(per_doc) < 3:
+            continue
+        med = {d: sorted(v)[(len(v) - 1) // 2] for d, v in per_doc.items()}
+        for d in per_doc:
+            rest = sorted(x for k, x in med.items() if k != d)
+            if rest[-1] - rest[0] > 1.0:
+                continue
+            comparable[(d, rid, t)] += 1
+            signed = med[d] - rest[(len(rest) - 1) // 2]
+            if abs(abs(signed) - 3) <= 0.15 or abs(abs(signed) - 6) <= 0.15:
+                shifted[(d, rid, t)] += 1
+                candidates[(d, rid, lid, t)] = (round(signed, 2), len(rest))
+    return comparable, shifted, candidates
+
+
+# ---- values removed after reading the source record ------------------------------
+def load_excluded(path) -> dict[str, str]:
+    """measurement id -> reason, from etl/curated/excluded_measurements.tsv."""
+    out: dict[str, str] = {}
+    for line in open(path, encoding="utf-8"):
+        if line.strip() and not line.startswith(("#", "measurement_id")):
+            mid, reason = line.rstrip("\n").split("\t")[:2]
+            out[mid] = reason
+    return out
+
+
+def text_rules(description: str | None) -> dict:
+    """Every text rule, evaluated on the WHOLE assay text. The source stages call
+    this before they shorten the text for storage: a rule that reads only the
+    stored excerpt misses a species named further down."""
+    return {"nonhuman": nonhuman_source(description), "speciesInText": species_in_text(description),
+            "receptorState": receptor_state(description)}

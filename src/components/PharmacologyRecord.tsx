@@ -178,6 +178,13 @@ export function MeasurementDetail({ recordId }: { recordId: string }) {
                 <td className="py-1 pr-3">
                   <SpeciesCell species={m.species} stated={m.speciesStated} inText={m.speciesInText} />
                   <StateBadge state={m.receptorState} />
+                  {m.differsFromOthers && (
+                    <span className="mt-0.5 block text-[11px] text-[var(--color-warn,#b45309)]">
+                      differs by {Math.abs(m.differsFromOthers.log10).toFixed(1)} log units from{" "}
+                      {m.differsFromOthers.otherDocuments} other documents that agree with each other; the unit
+                      and the receptor of this value were not verified against the publication
+                    </span>
+                  )}
                 </td>
                 <td className="break-words py-1 pr-3">
                   <Reference pmids={m.pmids} doi={m.doi} patent={m.patentId} />

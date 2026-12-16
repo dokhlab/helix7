@@ -35,6 +35,7 @@ from collections import Counter
 
 import httpx
 
+from rules import text_rules
 from common import (
     CACHE_DIR,
     USER_AGENT,
@@ -257,6 +258,7 @@ def main() -> None:
                 "species": "Homo sapiens",
                 "speciesStated": False,
                 "assayDescription": c["assayName"][:600] or None,
+                "textRules": text_rules(c["assayName"]),
                 "assayId": f"AID {c['aid']}",
                 "aid": c["aid"],
                 "sid": c["sid"],

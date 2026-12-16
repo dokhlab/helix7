@@ -156,6 +156,7 @@ def main() -> None:
                        join(m.get("pmids") or []), m.get("doi"), m.get("patentId"), m.get("year"),
                        join(f"{c['source']}:{c['id']}" for c in m.get("alsoReportedBy") or []),
                        m.get("speciesInText"), m.get("receptorState"),
+                       (m.get("differsFromOthers") or {}).get("log10"),
                        (m.get("assayDescription") or "").replace("\t", " ").replace("\n", " ")]
 
     files["measurements.tsv.gz"] = write_tsv(
@@ -163,7 +164,8 @@ def main() -> None:
         ["measurement_id", "source", "receptor_id", "gene", "compound_id", "compound_name", "assay_type",
          "source_type", "relation", "value_nM", "p_value", "action_in_source", "species",
          "species_stated_by_source", "assay_id", "document_id", "pmid", "doi", "patent", "year",
-         "also_reported_by", "species_in_text", "receptor_state", "assay_description"],
+         "also_reported_by", "species_in_text", "receptor_state", "log10_from_other_documents",
+         "assay_description"],
         measurement_rows(),
     )
     files["references.tsv.gz"] = write_tsv(

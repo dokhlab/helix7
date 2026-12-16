@@ -50,8 +50,12 @@ import html
 import re
 from collections import Counter, defaultdict
 
-from common import OUT_DIR, norm_name, read_out, record_report, write_out
-from rules import nonhuman_source, out_of_range, receptor_state, species_in_text
+from common import ETL_DIR, OUT_DIR, norm_name, read_out, record_report, write_out
+from rules import doc_key, load_excluded, out_of_range, text_rules, unit_candidates
+
+EXCLUDED = load_excluded(ETL_DIR / "curated" / "excluded_measurements.tsv")
+# assays the non-human rule fires on although the animal phrase belongs to another assay of the same text
+NOT_ANIMAL = load_excluded(ETL_DIR / "curated" / "nonhuman_rule_exceptions.tsv")
 from s07_chembl import action_label
 from s21_references import summarize
 
@@ -137,7 +141,7 @@ def load_sources() -> tuple[dict[str, dict], list[dict], list[dict]]:
                 "actionRaw": " / ".join(x for x in (i.get("typeRaw"), i.get("actionRaw")) if x) or None,
                 # stage 3 keeps only rows whose Target Species is Human
                 "species": "Homo sapiens", "speciesStated": True,
-                "assayDescription": i.get("assayDescription"),
+                "assayDescription": i.get("assayDescription"), "textRules": i.get("textRules"),
                 "assayId": None, "docId": None,
                 "pmids": split_pmids(i.get("referencePmid")), "doi": None,
                 "isEndogenous": bool(i.get("isEndogenous")),
@@ -437,15 +441,19 @@ def main() -> None:
     kept_measurements: list[dict] = []
     nonhuman_withheld: list[tuple[dict, str]] = []
     range_withheld: list[dict] = []
+    curated_withheld: list[dict] = []
     species_relabeled = Counter()
     state_stated = Counter()
     for m in measurements:
         m["fromReview"] = any(p in reviews for p in m["pmids"])
-        animal = nonhuman_source(m.get("assayDescription"))
-        state = receptor_state(m.get("assayDescription"))
+        # the source stage evaluated the rules on the whole assay text; a
+        # measurement without that (the pinned GtoPdb snapshot) is read here
+        tr = m.get("textRules") or text_rules(m.get("assayDescription"))
+        animal = None if m.get("assayId") in NOT_ANIMAL else tr["nonhuman"]
+        state = tr["receptorState"]
         if state:
             m["receptorState"] = state
-        named = species_in_text(m.get("assayDescription"))
+        named = tr["speciesInText"]
         # GtoPdb curates the species of each interaction itself, so its label stands.
         if named and m.get("species") == "Homo sapiens" and m["source"] != "GtoPdb" and not animal:
             # the text names another species and never human: the human label
@@ -453,7 +461,9 @@ def main() -> None:
             m["speciesWasStated"] = bool(m.get("speciesStated"))
             m["speciesStated"] = False
             m["speciesInText"] = named
-        if out_of_range(m.get("valueNm")):
+        if m["id"] in EXCLUDED:
+            curated_withheld.append(m)
+        elif out_of_range(m.get("valueNm")):
             range_withheld.append(m)
         elif animal:
             nonhuman_withheld.append((m, animal))
@@ -514,27 +524,7 @@ def main() -> None:
     # the signature of nM entered as uM or mM. One candidate proves nothing. A
     # document with >= UNIT_MIN candidates that are >= UNIT_SHARE of its
     # comparable values at that receptor is withheld there, whole.
-    def doc_key(m: dict) -> str:
-        return ",".join(sorted(m["pmids"])) or m.get("doi") or m.get("patentId") or m.get("docId") or m["id"]
-
-    comparable: Counter = Counter()
-    shifted: Counter = Counter()
-    for (rid, lid, t), members in by_triple.items():
-        per_doc: dict[str, list[float]] = defaultdict(list)
-        for m in members:
-            if m.get("pValue") is not None:
-                per_doc[doc_key(m)].append(m["pValue"])
-        if len(per_doc) < 3:
-            continue
-        med = {d: sorted(v)[(len(v) - 1) // 2] for d, v in per_doc.items()}
-        for d in per_doc:
-            rest = sorted(x for k, x in med.items() if k != d)
-            if rest[-1] - rest[0] > 1.0:
-                continue
-            comparable[(d, rid, t)] += 1
-            delta = abs(med[d] - rest[(len(rest) - 1) // 2])
-            if abs(delta - 3) <= 0.15 or abs(delta - 6) <= 0.15:
-                shifted[(d, rid, t)] += 1
+    comparable, shifted, candidates = unit_candidates(by_triple)
     unit_docs = {k for k, n in shifted.items() if n >= UNIT_MIN and n >= UNIT_SHARE * comparable[k]}
     unit_withheld = 0
     with (OUT_DIR / "unit_withheld.tsv").open("w") as fh:
@@ -556,7 +546,16 @@ def main() -> None:
         for (d, rid, t) in sorted(unit_docs)
     ]
     print(f"· {unit_withheld} values withheld from {len(unit_docs)} document-receptor sets reporting 10^3 or 10^6 off: {unit_report}")
-    print(f"  unit-outlier candidates left in place (isolated): {sum(n for k, n in shifted.items() if k not in unit_docs)}")
+    # An isolated candidate proves nothing and stays, but the page says what was seen.
+    isolated = 0
+    for (d, rid, lid, t), (delta, n_docs) in candidates.items():
+        if (d, rid, t) in unit_docs:
+            continue
+        isolated += 1
+        for m in by_triple.get((rid, lid, t), []):
+            if doc_key(m) == d:
+                m["differsFromOthers"] = {"log10": delta, "otherDocuments": n_docs}
+    print(f"  unit-outlier candidates left in place and flagged (isolated): {isolated}")
 
     # ---- actions per receptor-compound pair ----------------------------------
     annotations: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
@@ -641,6 +640,7 @@ def main() -> None:
                     "assayId": m.get("assayId"), "species": m.get("species"),
                     "speciesStated": bool(m.get("speciesStated")), "year": m.get("year"),
                     "speciesInText": m.get("speciesInText"), "receptorState": m.get("receptorState"),
+                    "differsFromOthers": m.get("differsFromOthers"),
                     "fromReview": bool(m.get("fromReview")), "alsoReportedBy": m.get("alsoReportedBy"),
                 }
                 for m in sorted(members, key=lambda m: (-(m.get("pValue") or -1), m["id"]))[:MAX_MEASUREMENTS_PER_RECORD]
@@ -742,7 +742,7 @@ def main() -> None:
     with gzip.open(OUT_DIR / "measurements.jsonl.gz", "wt", encoding="utf-8") as fh:
         for (rid, lid, assay_type), members in sorted(by_triple.items()):
             for m in members:
-                row = {k: v for k, v in m.items() if k != "ligandKey"}
+                row = {k: v for k, v in m.items() if k not in ("ligandKey", "textRules")}
                 row["ligandName"] = ligands[lid]["name"]
                 row["receptorGene"] = receptor_by_id[rid]["gene"]
                 fh.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
@@ -758,6 +758,8 @@ def main() -> None:
         "identity": identity,
         "compoundsAfterIdentity": len(ligands),
         "compoundsWithSeveralEntriesOfOneSource": multi,
+        "withheldByReadingTheSourceRecord": [{"id": m["id"], "reason": EXCLUDED[m["id"]]} for m in curated_withheld],
+        "flaggedDiffersFromOtherDocuments": isolated,
         "withheldReviewValuesWithoutStatedOrigin": len(review_withheld),
         "withheldNonHumanSource": dict(Counter(why for _, why in nonhuman_withheld)),
         "withheldNonHumanSourceAssays": len({m.get("assayId") for m, _ in nonhuman_withheld}),

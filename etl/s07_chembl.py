@@ -38,6 +38,7 @@ import csv
 import datetime as dt
 from collections import Counter, defaultdict
 
+from rules import text_rules
 from common import (
     CHEMBL_DATABASE,
     OUT_DIR,
@@ -349,6 +350,7 @@ def main() -> None:
                 "cellType": r["cell"],
                 "tissue": r["tissue"],
                 "assayDescription": desc[:600] or None,
+                "textRules": text_rules(desc),
                 "assayId": r["assay"],
                 "docId": r["doc"],
                 "docType": r["doc_type"],

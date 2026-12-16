@@ -21,6 +21,7 @@ from pathlib import Path
 
 import httpx
 
+from rules import text_rules
 from common import CACHE_DIR, ETL_DIR, USER_AGENT, read_out, record_source, strip_html, write_out
 
 BULK = CACHE_DIR / "bulk"
@@ -217,6 +218,7 @@ def parse_live(receptors: list[dict]) -> tuple[list[dict], list[dict], dict]:
                 "pValue": round(p_value, 2) if p_value is not None else None,
                 "relation": (row.get("Original Affinity Relation") or "").strip() or "=",
                 "assayDescription": (row.get("Assay Description") or "").strip()[:400] or None,
+                "textRules": text_rules((row.get("Assay Description") or "").strip()),
                 "isEndogenous": (row.get("Endogenous") or "").lower() == "true",
                 "isPrimaryTarget": (row.get("Primary Target") or "").lower() == "true",
                 "isApprovedDrug": (row.get("Approved") or "").lower() == "true",

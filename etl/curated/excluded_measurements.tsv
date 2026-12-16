@@ -1,0 +1,2 @@
+measurement_id	reason	read_on
+chembl:1607250	ChEMBL files this Ki under the D1 dopamine receptor (target CHEMBL2056) while the description of its own assay CHEMBL885376 reads "Binding affinity (high) towards human dopamine receptor 2 long against radioligand [3H]spiperone": the value is a D2 measurement assigned to the wrong receptor.	2026-12-16
