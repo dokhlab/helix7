@@ -278,6 +278,37 @@ def canonical_ligands(entries: dict[str, dict], uf: UnionFind) -> tuple[dict[str
     return ligands, canon_of
 
 
+# ---- assays on a non-human receptor filed under the human target ---------------
+# ChEMBL files some assays under the human target although the description gives
+# an animal tissue or an animal receptor as the source. A measurement is withheld
+# when its assay description (a) does not name human anywhere and (b) names an
+# animal tissue ("rat cortex", "porcine striatal membrane") or an animal receptor
+# ("expressing rat 5-HT7 receptors"). An animal CELL LINE expressing the receptor
+# ("RH7777 rat hepatoma cells expressing LPA3") is not a reason: the receptor
+# there can be the human one.
+_SP = r"(?:rat|rats|mouse|mice|murine|bovine|porcine|pig|guinea[- ]pig|rabbit|monkey|rhesus|cynomolgus|dog|canine|calf|sheep|chicken)"
+_TISSUE = (r"(?:whole |fore|mid|hind)?(?:brain|cortex|cortical|cerebral|striat\w+|cerebell\w+|hippocamp\w+|hypothalam\w+"
+           r"|membranes?|synaptosom\w+|liver|heart|lung|ileum|vas deferens|aorta|tissue|spleen|kidney|uterus|bladder"
+           r"|atri\w+|spinal cord|pituitary|platelets?|colon|stomach|trachea\w*|retina|caudate\w*|thalam\w+|neostriat\w+"
+           r"|ventricle|jejunum|duoden\w+|adipocytes?|neutrophils?)")
+_CELL_WORD = r"(?:hepatoma|NIH[\w/-]*|3T3|fibroblasts?|MDC|basophil\w*|L[- ]cells?|Y3|myeloma|glioma|neuroblastoma|cells?|cell[- ]line)"
+NONHUMAN_TISSUE = re.compile(rf"\b{_SP}\s+{_TISSUE}\b|\b{_TISSUE}\s+of\s+{_SP}\b", re.I)
+NONHUMAN_RECEPTOR = re.compile(
+    rf"\b{_SP}\s+(?!{_CELL_WORD}\b)(?:recombinant\s+|cloned\s+)?[A-Za-z0-9α-ωµ/\-]+(?:\s+[A-Za-z0-9α-ωµ/\-]+){{0,3}}\s+receptor", re.I)
+NAMES_HUMAN = re.compile(r"\b[Hh]uman\b|\bHUMAN\b|\bh[A-Z][A-Za-z0-9-]+|\bh[0-9]|Homo sapiens")
+
+
+def nonhuman_source(description: str | None) -> str | None:
+    d = description or ""
+    if not d or NAMES_HUMAN.search(d):
+        return None
+    if NONHUMAN_TISSUE.search(d):
+        return "animal tissue"
+    if NONHUMAN_RECEPTOR.search(d):
+        return "animal receptor"
+    return None
+
+
 def plain_name(name: str) -> str:
     """GtoPdb writes names with HTML markup and entities ([<sup>3</sup>H], &beta;).
     The site shows plain text: tags are dropped, entities become their characters."""
@@ -420,13 +451,24 @@ def main() -> None:
     reviews = {p for p, v in pub.items() if v and "Review" in (v.get("pubTypes") or [])}
     review_withheld: list[dict] = []
     kept_measurements: list[dict] = []
+    nonhuman_withheld: list[tuple[dict, str]] = []
     for m in measurements:
         m["fromReview"] = any(p in reviews for p in m["pmids"])
-        if m["fromReview"] and not m.get("speciesStated") and m.get("valueNm") is not None:
+        animal = nonhuman_source(m.get("assayDescription"))
+        if animal:
+            nonhuman_withheld.append((m, animal))
+        elif m["fromReview"] and not m.get("speciesStated") and m.get("valueNm") is not None:
             review_withheld.append(m)
         else:
             kept_measurements.append(m)
     measurements = kept_measurements
+    with (OUT_DIR / "nonhuman_withheld.tsv").open("w") as fh:
+        fh.write("measurement_id\treceptor_id\tcompound_key\tassay_type\tvalue_nM\treason\tassay_id\tassay_description\n")
+        for m, why in nonhuman_withheld:
+            fh.write("\t".join(str(x) for x in (m["id"], m["receptorId"], m["ligandKey"], m["assayType"], m["valueNm"], why,
+                                                m.get("assayId"), (m.get("assayDescription") or "").replace("\t", " "))) + "\n")
+    print(f"· {len(nonhuman_withheld)} values withheld: the assay text gives an animal tissue or receptor and never names human "
+          f"({len({m.get('assayId') for m, _ in nonhuman_withheld})} assays)")
     with (OUT_DIR / "review_withheld.tsv").open("w") as fh:
         fh.write("measurement_id\treceptor_id\tcompound_key\tassay_type\tvalue_nM\tpmid\tassay_id\tassay_description\n")
         for m in review_withheld:
@@ -644,6 +686,8 @@ def main() -> None:
         "compoundsAfterIdentity": len(ligands),
         "compoundsWithSeveralEntriesOfOneSource": multi,
         "withheldReviewValuesWithoutStatedOrigin": len(review_withheld),
+        "withheldNonHumanSource": dict(Counter(why for _, why in nonhuman_withheld)),
+        "withheldNonHumanSourceAssays": len({m.get("assayId") for m, _ in nonhuman_withheld}),
         "measurementsCitedFromAReview": sum(1 for m in measurements if m["fromReview"]),
         "crossDatabaseCopiesCollapsed": copies_total,
         "crossDatabaseCopiesByRule": dict(copies_by_rule),
