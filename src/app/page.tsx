@@ -98,17 +98,17 @@ export default async function HomePage() {
           {
             icon: Microscope,
             title: "Structure",
-            body: "Experimental PDB structures and AlphaFold models, with an interactive 3D viewer and 2D snake-plot topology.",
+            body: "Experimental PDB structures and AlphaFold models in an interactive 3D viewer, with GPCRdb generic residue numbers on the sequence.",
           },
           {
             icon: FlaskConical,
             title: "Pharmacology",
-            body: "Ligands typed by action — agonist, antagonist, partial, inverse, allosteric — with Ki/IC50/EC50 and source references.",
+            body: "Ligands with Ki, Kd, IC50 and EC50 values, each traced to its publication or source record. Action is shown where the source annotates it.",
           },
           {
             icon: Activity,
             title: "Expression & disease",
-            body: "Tissue expression across 50 organs, mapped onto the body, plus scored disease associations from Open Targets.",
+            body: `Tissue expression${stats?.tissueCount ? ` across ${stats?.tissueCount} tissues` : ""}, mapped onto the body, disease associations from Open Targets, and ClinVar variants.`,
           },
           {
             icon: Dna,
