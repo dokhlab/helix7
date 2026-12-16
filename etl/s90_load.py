@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
-from common import MYSQL_DATABASE, MYSQL_HOST, get_db, read_out
+import os
+
+from common import ETL_DIR, MYSQL_DATABASE, MYSQL_HOST, OUT_DIR, get_db, read_manifest, read_out
 
 BATCH = 1000
 
@@ -56,18 +58,40 @@ def ligand_row(doc: dict) -> tuple:
 
 def bioactivity_row(doc: dict) -> tuple:
     return (doc.get("_id", ""), doc.get("receptorId", ""),
-            doc.get("ligandId"), doc.get("action"), doc.get("pValue"),
+            doc.get("ligandId"), doc.get("action"), doc.get("assayType"),
+            doc.get("source"), int(bool(doc.get("isApprovedDrug"))),
+            int(bool(doc.get("inDefaultView", True))), doc.get("pValue"),
             doc.get("referencePmid"), compact_json(doc))
+
+
+def ensure_schema(cursor) -> None:
+    """Create missing tables and columns (idempotent; the database itself and
+    its name are the deployment's, so CREATE DATABASE / USE are skipped)."""
+    sql = (ETL_DIR / "schema.sql").read_text()
+    sql = "\n".join(line for line in sql.splitlines() if not line.lstrip().startswith("--"))
+    for statement in sql.split(";"):
+        st = statement.strip()
+        if not st or st.upper().startswith(("CREATE DATABASE", "USE ")):
+            continue
+        cursor.execute(st)
+    for column, ddl in (
+        ("assay_type", "VARCHAR(16) NULL"),
+        ("source", "VARCHAR(16) NULL"),
+        ("is_approved_drug", "TINYINT(1) NOT NULL DEFAULT 0"),
+        ("default_view", "TINYINT(1) NOT NULL DEFAULT 1"),
+    ):
+        cursor.execute(f"ALTER TABLE bioactivities ADD COLUMN IF NOT EXISTS {column} {ddl}")
 
 
 def replace_table(cursor, table: str, columns: str, rows: list[tuple]) -> None:
     cursor.execute(f"DELETE FROM {table}")
     if rows:
         placeholders = ",".join(["%s"] * len(rows[0]))
-        cursor.executemany(
-            f"INSERT INTO {table} ({columns}) VALUES ({placeholders})",
-            rows,
-        )
+        for i in range(0, len(rows), BATCH):
+            cursor.executemany(
+                f"INSERT INTO {table} ({columns}) VALUES ({placeholders})",
+                rows[i : i + BATCH],
+            )
     cursor.execute(f"SELECT COUNT(*) FROM {table}")
     count = cursor.fetchone()[0]
     print(f"  {table}: {count:,} rows")
@@ -81,6 +105,7 @@ def main() -> None:
         cursor = conn.cursor()
         cursor.execute("SELECT 1")
         cursor.fetchone()
+        ensure_schema(cursor)
         receptors = read_out("receptors.json")
         ligands = read_out("ligands.json")
         bioactivities = read_out("bioactivities.json")
@@ -100,10 +125,26 @@ def main() -> None:
         )
         replace_table(
             cursor, "bioactivities",
-            "id, receptor_id, ligand_id, action, p_value, reference_pmid, payload_json",
+            "id, receptor_id, ligand_id, action, assay_type, source, is_approved_drug, "
+            "default_view, p_value, reference_pmid, payload_json",
             [bioactivity_row(doc) for doc in bioactivities],
         )
-        for key, filename in (("tree", "tree.json"), ("stats", "stats.json")):
+        replace_table(
+            cursor, "refs", "pmid, year, payload_json",
+            [(d["pmid"], d.get("year"), compact_json(d)) for d in read_out("references.json")],
+        )
+        replace_table(
+            cursor, "residues", "receptor_id, payload_json",
+            [(rid, compact_json(v)) for rid, v in read_out("residues.json").items()],
+        )
+        if (OUT_DIR / "variants.json").exists():
+            replace_table(
+                cursor, "variants", "id, receptor_id, significance, payload_json",
+                [(v["_id"], v["receptorId"], v.get("significanceGroup"), compact_json(v))
+                 for v in read_out("variants.json")],
+            )
+        manifest = read_manifest()
+        for key, filename in (("tree", "tree.json"), ("stats", "stats.json"), ("manifest", "manifest.json")):
             cursor.execute(
                 "INSERT INTO singleton_json (id, payload_json) VALUES (%s, %s) "
                 "ON DUPLICATE KEY UPDATE payload_json = VALUES(payload_json)",
@@ -118,12 +159,10 @@ def main() -> None:
             "lastUpdated": datetime.now(timezone.utc).isoformat(),
             "lastStatus": "success",
             "counts": counts,
-            "sources": [
-                "GPCRdb", "Human Protein Atlas", "HPA single-cell",
-                "Guide to PHARMACOLOGY", "Open Targets", "ChEMBL", "PubChem",
-                "UniProt",
-            ],
-            "sourceSnapshot": "helix7-v3",
+            "sources": sorted(manifest.get("sources", {})),
+            "release": (manifest.get("release") or {}).get("id"),
+            "gitCommit": os.environ.get("HELIX7_GIT_COMMIT"),
+            "upstream": manifest.get("sources", {}),
         }
         cursor.execute(
             "INSERT INTO dataset_meta (id, payload_json) VALUES (%s, %s) "

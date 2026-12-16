@@ -13,13 +13,15 @@ from __future__ import annotations
 
 import csv
 import datetime as dt
+import gzip
 import hashlib
+import json
 from collections import defaultdict
 from pathlib import Path
 
 import httpx
 
-from common import CACHE_DIR, USER_AGENT, read_out, strip_html, write_out
+from common import CACHE_DIR, ETL_DIR, USER_AGENT, read_out, record_source, strip_html, write_out
 
 BULK = CACHE_DIR / "bulk"
 BULK.mkdir(parents=True, exist_ok=True)
@@ -65,15 +67,39 @@ ASSAY_FROM_UNITS = {
 }
 
 
+PINNED = ETL_DIR / "pinned" / "gtopdb-snapshot-20260813.json.gz"
+
+
+class GtopdbUnavailable(Exception):
+    """The download did not return a GtoPdb CSV (e.g. a login page)."""
+
+
+def looks_like_csv(data: bytes) -> bool:
+    head = data[:400].decode("utf-8-sig", "replace").lstrip()
+    return head.startswith('"# GtoPdb') or head.startswith('"Target"') or head.startswith('"Ligand ID"')
+
+
 def download(url: str, dest: Path) -> Path:
-    if dest.exists() and dest.stat().st_size > 100_000:
+    """Fetch a GtoPdb CSV. Never accept anything that is not the CSV: the server
+    answers some clients with an HTML login page and HTTP 200/401."""
+    if dest.exists() and dest.stat().st_size > 100_000 and looks_like_csv(dest.read_bytes()[:400]):
         return dest
     print(f"· downloading {dest.name}")
-    with httpx.Client(timeout=600, follow_redirects=True) as client:
-        resp = client.get(url, headers={"User-Agent": USER_AGENT})
-        resp.raise_for_status()
-        dest.write_bytes(resp.content)
+    try:
+        with httpx.Client(timeout=600, follow_redirects=True) as client:
+            resp = client.get(url, headers={"User-Agent": USER_AGENT})
+    except Exception as exc:  # noqa: BLE001
+        raise GtopdbUnavailable(f"{url}: {exc}") from exc
+    if resp.status_code != 200 or not looks_like_csv(resp.content):
+        raise GtopdbUnavailable(f"{url}: HTTP {resp.status_code}, not a GtoPdb CSV")
+    dest.write_bytes(resp.content)
     return dest
+
+
+def banner(path: Path) -> str | None:
+    with path.open(encoding="utf-8-sig") as fh:
+        first = fh.readline().strip()
+    return first.strip('"') if first.startswith('"# GtoPdb') else None
 
 
 def read_gtopdb_csv(path: Path) -> list[dict]:
@@ -121,6 +147,7 @@ def load_ligand_catalogue() -> dict[str, dict]:
             "smiles": (row.get("SMILES") or "").strip() or None,
             "inchiKey": (row.get("InChIKey") or "").strip() or None,
             "chemblId": (row.get("ChEMBL ID") or "").strip() or None,
+            "pubchemCid": (row.get("PubChem CID") or "").strip() or None,
             "gtopdbId": lid,
             "ligandClass": (row.get("Type") or "").strip() or None,
             # GtoPdb writes "yes"/"" in these flag columns, not true/false.
@@ -134,69 +161,55 @@ def load_ligand_catalogue() -> dict[str, dict]:
     return catalogue
 
 
-def main() -> None:
-    print("=== Helix7 ETL stage 3: Guide to Pharmacology ===")
-    receptors = read_out("receptors.json")
+def parse_live(receptors: list[dict]) -> tuple[list[dict], list[dict], dict]:
+    """Download and parse the current GtoPdb release."""
     by_uniprot = {r["uniprot"]: r for r in receptors if r.get("uniprot")}
-
+    for r in receptors:  # GtoPdb may list the isoform accession GPCRdb uses
+        if r.get("uniprotIsoform"):
+            by_uniprot[r["uniprotIsoform"]] = r
+    lig_path = download(LIGANDS_URL, BULK / "ligands.csv")
+    int_path = download(INTERACTIONS_URL, BULK / "interactions.csv")
     catalogue = load_ligand_catalogue()
-
-    path = download(INTERACTIONS_URL, BULK / "interactions.csv")
-    rows = read_gtopdb_csv(path)
+    rows = read_gtopdb_csv(int_path)
     print(f"  {len(rows)} interaction records")
 
-    bioactivities: list[dict] = []
-    used_ligands: dict[str, dict] = {}
-    per_receptor: dict[str, set[str]] = defaultdict(set)
-    refs_per_receptor: dict[str, set[str]] = defaultdict(set)
-    approved_per_receptor: dict[str, set[str]] = defaultdict(set)
-
+    interactions: list[dict] = []
+    used: dict[str, dict] = {}
     for idx, row in enumerate(rows):
         if (row.get("Target Species") or "").strip() != "Human":
             continue
-        uniprot = (row.get("Target UniProt ID") or "").strip()
-        # Multi-subunit targets list several accessions; take any that we know.
         receptor = None
-        for acc in uniprot.split("|"):
+        for acc in (row.get("Target UniProt ID") or "").split("|"):
             if acc.strip() in by_uniprot:
                 receptor = by_uniprot[acc.strip()]
                 break
         if receptor is None:
             continue
-
         lid = (row.get("Ligand ID") or "").strip()
         ligand = catalogue.get(lid)
         ligand_name = strip_html(
             (row.get("Ligand") or "").strip() or (ligand["name"] if ligand else "")
         )
-        if not ligand_name:
+        if not ligand_name or not ligand:
             continue
-
         units = (row.get("Affinity Units") or "").strip().lower()
         p_value = to_float(row.get("Affinity Median"))
-        # GtoPdb affinities are p-scale (-log10 M); convert to nanomolar.
         value_nm = round(10 ** (9 - p_value), 4) if p_value is not None else None
-
         pmid = (row.get("PubMed ID") or "").strip() or None
-        action = classify_action(row.get("Type", ""), row.get("Action", ""))
-
         rid = receptor["_id"]
-        # Row index guarantees uniqueness: GtoPdb occasionally carries genuine
-        # near-duplicate rows that would otherwise collide on a content hash.
         digest = hashlib.sha1(
             f"{idx}|{rid}|{lid}|{units}|{p_value}|{pmid}".encode()
         ).hexdigest()[:20]
-
-        bioactivities.append(
+        interactions.append(
             {
                 "_id": digest,
                 "receptorId": rid,
                 "receptorUniprot": receptor["uniprot"],
                 "receptorGene": receptor["gene"],
-                "ligandId": ligand["_id"] if ligand else f"gtopdb:name:{ligand_name}",
+                "ligandId": ligand["_id"],
                 "ligandName": ligand_name,
                 "ligandType": (row.get("Ligand Type") or "").strip() or None,
-                "action": action,
+                "action": classify_action(row.get("Type", ""), row.get("Action", "")),
                 "actionRaw": (row.get("Action") or "").strip() or None,
                 "typeRaw": (row.get("Type") or "").strip() or None,
                 "assayType": ASSAY_FROM_UNITS.get(units, "Other"),
@@ -208,39 +221,67 @@ def main() -> None:
                 "isPrimaryTarget": (row.get("Primary Target") or "").lower() == "true",
                 "isApprovedDrug": (row.get("Approved") or "").lower() == "true",
                 "selectivity": (row.get("Selectivity") or "").strip() or None,
+                "gtopdbTargetId": (row.get("Target ID") or "").strip() or None,
                 "referencePmid": pmid,
                 "source": "GtoPdb",
             }
         )
+        used[ligand["_id"]] = ligand
+    info = {
+        "mode": "live download",
+        "version": banner(int_path),
+        "retrievedAt": RETRIEVED,
+        "files": [INTERACTIONS_URL, LIGANDS_URL],
+    }
+    return interactions, list(used.values()), info
 
-        if ligand:
-            used_ligands[ligand["_id"]] = ligand
-        per_receptor[rid].add(ligand["_id"] if ligand else ligand_name)
-        if pmid:
-            refs_per_receptor[rid].add(pmid)
-        if (row.get("Approved") or "").lower() == "true":
-            approved_per_receptor[rid].add(ligand_name)
 
-    print(f"\n{len(bioactivities)} interactions mapped onto {len(per_receptor)} receptors")
-    print(f"  {len(used_ligands)} distinct ligands")
-    print(f"  {sum(1 for b in bioactivities if b['valueNm'] is not None)} with a quantitative affinity")
-    print(f"  {sum(1 for b in bioactivities if b['referencePmid'])} with a PubMed reference")
+def load_pinned(receptors: list[dict]) -> tuple[list[dict], list[dict], dict]:
+    """The last GtoPdb data Helix7 could download, kept in the repository."""
+    raw = gzip.decompress(PINNED.read_bytes())
+    snap = json.loads(raw)
+    # Join on the UniProt accession: GPCRdb renamed entries after the snapshot
+    # was taken (crfr1_human -> crhr1_human), the accession did not change.
+    by_uniprot = {r["uniprot"]: r for r in receptors if r.get("uniprot")}
+    interactions = []
+    for i in snap["interactions"]:
+        rec = by_uniprot.get((i.get("receptorUniprot") or "").split("-")[0])
+        if rec is None:
+            continue
+        i = dict(i, receptorId=rec["_id"], receptorUniprot=rec["uniprot"], receptorGene=rec["gene"])
+        interactions.append(i)
+    used = {i["ligandId"] for i in interactions}
+    ligands = [l for l in snap["ligands"] if l["_id"] in used]
+    info = {
+        "mode": "pinned snapshot",
+        "version": "not recorded (files downloaded no later than 2026-08-13)",
+        "retrievedAt": snap["retrievedNoLaterThan"],
+        "file": f"etl/pinned/{PINNED.name}",
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "droppedForUnknownReceptor": len(snap["interactions"]) - len(interactions),
+    }
+    return interactions, ligands, info
 
-    # Fold per-receptor rollups back onto the receptor documents.
-    for r in receptors:
-        rid = r["_id"]
-        r["ligandCount"] = len(per_receptor.get(rid, ()))
-        r["approvedDrugCount"] = len(approved_per_receptor.get(rid, ()))
-        r["approvedDrugs"] = sorted(approved_per_receptor.get(rid, ()))[:25]
-        r["gtopdbReferenceCount"] = len(refs_per_receptor.get(rid, ()))
-        # Seed the key-reference library; stage 5 tops it up from PubMed.
-        r["keyReferences"] = sorted(refs_per_receptor.get(rid, ()))[:40]
-        if per_receptor.get(rid):
-            r["provenance"].append(PROVENANCE)
 
-    write_out("receptors.json", receptors)
-    write_out("ligands.json", list(used_ligands.values()))
-    write_out("bioactivities.json", bioactivities)
+def main() -> None:
+    print("=== Helix7 ETL stage 3: Guide to Pharmacology ===")
+    receptors = read_out("receptors.json")
+    try:
+        interactions, ligands, info = parse_live(receptors)
+    except GtopdbUnavailable as exc:
+        print(f"  ! GtoPdb download unavailable: {exc}")
+        print(f"  ! using the pinned snapshot {PINNED.name} instead")
+        interactions, ligands, info = load_pinned(receptors)
+        info["liveDownloadError"] = str(exc)
+
+    if not interactions:
+        raise SystemExit("GtoPdb stage produced no interactions; refusing to continue")
+
+    print(f"\n{len(interactions)} human-GPCR interactions, {len(ligands)} distinct ligands")
+    print(f"  {sum(1 for b in interactions if b['valueNm'] is not None)} with a quantitative affinity")
+    print(f"  {sum(1 for b in interactions if b['referencePmid'])} with a PubMed reference")
+    record_source("GtoPdb", **info, interactions=len(interactions), ligands=len(ligands))
+    write_out("src_gtopdb.json", {"ligands": ligands, "interactions": interactions})
 
 
 if __name__ == "__main__":

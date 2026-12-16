@@ -21,7 +21,7 @@ import datetime as dt
 import math
 from collections import defaultdict
 
-from common import fetch_json, read_out, write_out
+from common import fetch_json, read_out, record_report, record_source, write_out
 
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 RETRIEVED = dt.datetime.now(dt.timezone.utc).isoformat()
@@ -41,14 +41,18 @@ WEIGHTS = {
 POTENT_P = 6.0
 
 
-def pubmed_count(gene: str, name: str) -> int:
-    """Publications mentioning this receptor in title/abstract."""
+def literature_query(gene: str, name: str) -> str:
     terms = [f'"{gene}"[Title/Abstract]']
     if name and name.lower() != gene.lower():
         clean = name.replace('"', "").strip()
         if clean:
             terms.append(f'"{clean}"[Title/Abstract]')
-    query = " OR ".join(terms)
+    return " OR ".join(terms)
+
+
+def pubmed_count(gene: str, name: str) -> int:
+    """Publications mentioning this receptor in title/abstract."""
+    query = literature_query(gene, name)
 
     data = fetch_json(
         EUTILS,
@@ -58,8 +62,9 @@ def pubmed_count(gene: str, name: str) -> int:
     )
     try:
         return int(data["esearchresult"]["count"])
-    except (TypeError, KeyError, ValueError):
-        return 0
+    except (TypeError, KeyError, ValueError) as exc:
+        # A failed request must not become a literature count of zero.
+        raise SystemExit(f"PubMed count failed for {gene}: {query}") from exc
 
 
 def normalise(values: dict[str, float]) -> dict[str, float]:
@@ -145,6 +150,7 @@ def main() -> None:
             "weights": WEIGHTS,
             "raw": {
                 "citationCount": citations[rid],
+                "literatureQuery": literature_query(r["gene"], r.get("name", "")),
                 "ligandCount": r.get("ligandCount") or 0,
                 "approvedDrugCount": r.get("approvedDrugCount") or 0,
                 "structureCount": r.get("structureCount") or 0,
@@ -171,6 +177,24 @@ def main() -> None:
         tdl_counts[r["devInterest"]["tdl"]] += 1
     print("\nTDL distribution:", dict(tdl_counts))
 
+    record_source(
+        "PubMed literature counts", version="live E-utilities esearch", retrievedAt=RETRIEVED,
+        query='"<gene symbol>"[Title/Abstract] OR "<GPCRdb receptor name>"[Title/Abstract]',
+    )
+    record_report(
+        "score",
+        {
+            "weights": WEIGHTS,
+            "potentThresholdP": POTENT_P,
+            "tdl": dict(tdl_counts),
+            "tdlDefinition": {
+                "Tclin": "at least one approved drug with a GtoPdb-curated interaction or a ChEMBL drug mechanism on the receptor",
+                "Tchem": "no such drug, and at least one record with potency p >= 6",
+                "Tbio": "neither, and a disease association or tissue expression is recorded",
+                "Tdark": "none of the above",
+            },
+        },
+    )
     write_out("receptors.json", receptors)
 
 

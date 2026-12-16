@@ -28,3 +28,4 @@ paper/
 
 # logo source art (regenerate transparent assets from this)
 helix7-logo-source.png
+etl/out-warm/

@@ -59,6 +59,10 @@ CREATE TABLE IF NOT EXISTS bioactivities (
   receptor_id VARCHAR(128) NOT NULL,
   ligand_id VARCHAR(128) NULL,
   action VARCHAR(128) NULL,
+  assay_type VARCHAR(16) NULL,
+  source VARCHAR(16) NULL,
+  is_approved_drug TINYINT(1) NOT NULL DEFAULT 0,
+  default_view TINYINT(1) NOT NULL DEFAULT 1,
   p_value DECIMAL(12,5) NULL,
   reference_pmid VARCHAR(512) NULL,
   payload_json LONGTEXT NOT NULL,
@@ -79,4 +83,29 @@ CREATE TABLE IF NOT EXISTS dataset_meta (
   id VARCHAR(32) NOT NULL,
   payload_json LONGTEXT NOT NULL,
   PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
+-- One row per PubMed reference cited by a record (validated against NCBI).
+CREATE TABLE IF NOT EXISTS refs (
+  pmid VARCHAR(16) NOT NULL,
+  year INT NULL,
+  payload_json LONGTEXT NOT NULL,
+  PRIMARY KEY (pmid)
+) ENGINE=InnoDB;
+
+-- GPCRdb residue table per receptor: [[sequence number, amino acid, segment, generic number]].
+CREATE TABLE IF NOT EXISTS residues (
+  receptor_id VARCHAR(128) NOT NULL,
+  payload_json LONGTEXT NOT NULL,
+  PRIMARY KEY (receptor_id)
+) ENGINE=InnoDB;
+
+-- ClinVar variants per receptor gene (with gnomAD allele frequency where matched).
+CREATE TABLE IF NOT EXISTS variants (
+  id VARCHAR(64) NOT NULL,
+  receptor_id VARCHAR(128) NOT NULL,
+  significance VARCHAR(64) NULL,
+  payload_json LONGTEXT NOT NULL,
+  PRIMARY KEY (id, receptor_id),
+  KEY idx_variants_receptor (receptor_id, significance)
 ) ENGINE=InnoDB;

@@ -18,10 +18,9 @@ import io
 import zipfile
 from collections import defaultdict
 
-from common import CACHE_DIR, post_json, read_out, write_out
+from common import post_json, read_out, record_report, record_source, write_out
 
 API = "https://api.platform.opentargets.org/api/v4/graphql"
-ARCHIVE = CACHE_DIR / "bulk" / "rna_tissue_consensus.tsv.zip"
 RETRIEVED = dt.datetime.now(dt.timezone.utc).isoformat()
 BATCH_SIZE = 20
 TOP_DISEASES = 25
@@ -52,42 +51,32 @@ query Targets($ids: [String!]!, $size: Int!) {
 """
 
 
-def ensembl_map() -> dict[str, str]:
-    """gene symbol -> Ensembl gene id, from the HPA consensus file."""
-    if not ARCHIVE.exists():
-        raise SystemExit("HPA archive missing; run s02_hpa.py first")
-    mapping: dict[str, str] = {}
-    with zipfile.ZipFile(ARCHIVE) as zf:
-        name = next(n for n in zf.namelist() if n.endswith(".tsv"))
-        with zf.open(name) as fh:
-            reader = csv.DictReader(io.TextIOWrapper(fh, "utf-8"), delimiter="\t")
-            for row in reader:
-                sym = (row.get("Gene name") or "").strip()
-                ens = (row.get("Gene") or "").strip()
-                if sym and ens and sym not in mapping:
-                    mapping[sym] = ens
-    return mapping
+META_QUERY = "{ meta { apiVersion { x y z } dataVersion { year month iteration } } }"
+
+
+def release() -> str | None:
+    data = post_json(API, {"query": META_QUERY}, use_cache=False)
+    try:
+        v = data["data"]["meta"]["dataVersion"]
+        return f"{v['year']}.{v['month']}" + (f".{v['iteration']}" if v.get("iteration") else "")
+    except (TypeError, KeyError):
+        return None
 
 
 def main() -> None:
     print("=== Helix7 ETL stage 4: Open Targets ===")
     receptors = read_out("receptors.json")
-    symbol_to_ens = ensembl_map()
-    print(f"· Ensembl map: {len(symbol_to_ens)} symbols")
+    version = release()
+    print(f"· Open Targets Platform data release {version}")
 
-    # Resolve an Ensembl id per receptor.
+    # The Ensembl gene id comes from UniProt (stage 1b) / HPA (stage 2).
     ens_for: dict[str, str] = {}
     for r in receptors:
-        ens = symbol_to_ens.get(r["gene"])
-        if not ens:
-            for syn in r.get("geneSynonyms") or []:
-                if syn in symbol_to_ens:
-                    ens = symbol_to_ens[syn]
-                    break
+        ens = r.get("ensemblId") or next(iter(r.get("ensemblIds") or []), None)
         if ens:
             ens_for[r["_id"]] = ens
             r["ensemblId"] = ens
-    print(f"· resolved Ensembl ids for {len(ens_for)}/{len(receptors)} receptors")
+    print(f"· Ensembl ids for {len(ens_for)}/{len(receptors)} receptors")
 
     unique_ids = sorted(set(ens_for.values()))
     results: dict[str, dict] = {}
@@ -135,6 +124,7 @@ def main() -> None:
                         for ds in (row.get("datatypeScores") or [])
                     },
                     "source": "OpenTargets",
+                    "release": version,
                 }
             )
         r["diseases"] = diseases
@@ -151,6 +141,20 @@ def main() -> None:
             with_disease += 1
             r["provenance"].append(PROVENANCE)
 
+    record_source("Open Targets Platform", version=version, retrievedAt=RETRIEVED, endpoint=API)
+    record_report(
+        "openTargets",
+        {
+            "receptorsWithEnsemblId": len(ens_for),
+            "targetsReturned": len(results),
+            "ensemblIdsNotReturned": sorted(
+                f"{r['gene']} ({ens_for[r['_id']]})" for r in receptors
+                if r["_id"] in ens_for and ens_for[r["_id"]] not in results
+            ),
+            "receptorsWithDisease": with_disease,
+            "topDiseasesStoredPerReceptor": TOP_DISEASES,
+        },
+    )
     print(f"\n{with_disease}/{len(receptors)} receptors have disease associations")
     write_out("receptors.json", receptors)
 
