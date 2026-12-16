@@ -63,15 +63,15 @@ clinvar_day = parsedate_to_datetime(src["ClinVar"]["version"].split("last modifi
 gnomad = src["gnomAD"]["version"].split(" ")[0]
 
 ax.text(0.5, 118.2, "A", fontsize=11, fontweight="bold", color=INK)
-ax.text(7, 118.5, "Ligand sources (version or date read)", fontsize=7.4, fontweight="bold", color=INK)
-ax.text(62, 118.5, "Processing", fontsize=7.4, fontweight="bold", color=INK)
-ax.text(126, 118.5, "Output", fontsize=7.4, fontweight="bold", color=INK)
+ax.text(7, 118.5, "Ligand sources", fontsize=7.4, fontweight="bold", color=INK)
+ax.text(60, 118.5, "Processing", fontsize=7.4, fontweight="bold", color=INK)
+ax.text(127, 118.5, "Output", fontsize=7.4, fontweight="bold", color=INK)
 
 # ---- ligand sources -----------------------------------------------------------
 h2 = height(2)
 box(1, 100, 50, h2, "ChEMBL " + src["ChEMBL"]["version"].replace("CHEMBL_", ""),
     [f"{f(cf['activitiesOfKeptTypes'])} activities read", f"{f(cf['kept'])} kept"], BLUE)
-box(1, 81, 50, h2, "PubChem BioAssay, read " + day(src["PubChem"]["retrievedAt"]),
+box(1, 81, 50, h2, "PubChem, read " + day(src["PubChem"]["retrievedAt"]),
     [f"{f(pf['candidateRows'])} candidate rows", f"{f(pf['kept'])} kept"], BLUE)
 box(1, 58, 50, h2, "GtoPdb, snapshot " + day(src["GtoPdb"]["retrievedAt"]),
     [f"{f(src['GtoPdb']['interactions'])} curated interactions", "enter the merge unfiltered"], BLUE)
@@ -79,7 +79,7 @@ box(1, 58, 50, h2, "GtoPdb, snapshot " + day(src["GtoPdb"]["retrievedAt"]),
 # ---- processing ---------------------------------------------------------------
 hf, hm, hr = height(5), height(5), height(2)
 yf = 114.5 - hf
-box(62, yf, 56, hf, "Per-source filters", [
+box(60, yf, 62, hf, "Per-source filters", [
     "single human protein target",
     "exact value; no mutant receptor",
     "no ChEMBL duplicate or validity warning",
@@ -87,45 +87,45 @@ box(62, yf, 56, hf, "Per-source filters", [
     f"assay constants withheld: {f(shared)}",
 ], ORANGE)
 ym = yf - 6 - hm
-box(62, ym, 56, hm, "Merge", [
+box(60, ym, 62, hm, "Merge", [
     "identity: InChIKey, then name",
-    "one record per receptor, compound, assay type",
+    "one record per receptor, compound, assay",
     "action: only as annotated by the source",
     f"{f(mg['compounds'])} compounds in the release",
     f"{f(mg['records'])} records in the release",
 ], ORANGE)
 yr = ym - 6 - hr
-box(62, yr, 56, hr, "Reference check", [
+box(60, yr, 62, hr, "Reference check", [
     f"{f(rep['references']['validPmids'])} PubMed ids resolved at NCBI, "
     f"{f(len(rep['references']['invalidPmids']))} invalid",
     "each value: PMID, DOI, patent or source record",
 ], ORANGE)
-arrow(90, yf, 90, ym + hm)
-arrow(90, ym, 90, yr + hr)
+arrow(91, yf, 91, ym + hm)
+arrow(91, ym, 91, yr + hr)
 # ChEMBL and PubChem join and enter the filters; GtoPdb enters the merge.
-line([51, 56.5], [100 + h2 / 2, 100 + h2 / 2])
-line([51, 56.5], [81 + h2 / 2, 81 + h2 / 2])
-line([56.5, 56.5], [81 + h2 / 2, 100 + h2 / 2])
-arrow(56.5, 97, 62, 97)
-arrow(51, 58 + h2 / 2, 62, 58 + h2 / 2)
+line([51, 55.5], [100 + h2 / 2, 100 + h2 / 2])
+line([51, 55.5], [81 + h2 / 2, 81 + h2 / 2])
+line([55.5, 55.5], [81 + h2 / 2, 100 + h2 / 2])
+arrow(55.5, 97, 60, 97)
+arrow(51, 58 + h2 / 2, 60, 58 + h2 / 2)
 
 # ---- output --------------------------------------------------------------------
 hrel, hacc = height(5), height(3)
 yrel = yr + hr / 2 - hrel / 2 + 4
-box(126, yrel, 53, hrel, "Release " + m["release"]["id"], [
-    "manifest: source versions; what each",
+box(127, yrel, 52, hrel, "Release " + m["release"]["id"], [
+    "manifest: source versions, what each",
     "  stage kept, dropped and withheld",
-    f"{f(counts['receptorCount'])} receptors; development-interest score",
+    f"{f(counts['receptorCount'])} receptors, each with a score",
     "bulk files with SHA-256 checksums",
     "MariaDB",
 ], GREEN)
 yacc = yrel + hrel + 8
-box(126, yacc, 53, hacc, "Access", ["web interface", "REST API", "versioned downloads"], GREEN)
-arrow(118, yr + hr / 2, 126, yr + hr / 2)
-arrow(152.5, yrel + hrel, 152.5, yacc)
+box(127, yacc, 52, hacc, "Access", ["web interface", "REST API", "versioned downloads"], GREEN)
+arrow(122, yr + hr / 2, 127, yr + hr / 2)
+arrow(153, yrel + hrel, 153, yacc)
 
 # ---- receptor annotation --------------------------------------------------------
-ax.text(1, 27.3, "Receptor annotation (version or date read)", fontsize=7.4, fontweight="bold", color=INK)
+ax.text(1, 27.3, "Receptor annotation", fontsize=7.4, fontweight="bold", color=INK)
 ann = [
     ("GPCRdb", ["read " + day(src["GPCRdb"]["retrievedAt"]), f"{f(rep['gpcrdb']['receptors'])} receptors",
                 f"{f(rep['gpcrdb']['structures'])} structures"]),
@@ -133,7 +133,7 @@ ann = [
     ("RCSB PDB", ["read " + day(src["RCSB PDB"]["retrievedAt"]), "every structure", "cross-checked"]),
     ("HPA", ["version " + str(src["Human Protein Atlas"]["version"]), f"{counts['tissueCount']} tissues"]),
     ("Open Targets", ["release " + str(src["Open Targets Platform"]["version"]), f"{f(counts['diseaseCount'])} diseases"]),
-    ("ClinVar, gnomAD", ["ClinVar " + clinvar_day, "gnomAD " + gnomad, f"{f(rep['variants']['variants'])} variants"]),
+    ("Variants", ["ClinVar " + clinvar_day[:7], "gnomAD " + gnomad, f"{f(rep['variants']['variants'])} variants"]),
     ("PubMed", ["read " + day(src["PubMed literature counts"]["retrievedAt"]), "literature counts", "(score input)"]),
 ]
 gap = 2.0
@@ -144,8 +144,8 @@ for i, (title, lines) in enumerate(ann):
     box(x, 1, w, ha, title, lines, BLUE)
     line([x + w / 2, x + w / 2], [1 + ha, 23.5])
 line([1 + w / 2, 1 + 6 * (w + gap) + w / 2], [23.5, 23.5])
-line([122, 122], [23.5, yrel + 4])
-arrow(122, yrel + 4, 126, yrel + 4)
+line([124.5, 124.5], [23.5, yrel + 4])
+arrow(124.5, yrel + 4, 127, yrel + 4)
 fig.subplots_adjust(0, 0, 1, 1)
 fig.savefig(out / "fig1a_pipeline.png", dpi=600)
 fig.savefig(out / "fig1a_pipeline.pdf")
