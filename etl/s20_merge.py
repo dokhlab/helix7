@@ -51,7 +51,7 @@ import re
 from collections import Counter, defaultdict
 
 from common import ETL_DIR, OUT_DIR, norm_name, read_out, record_report, write_out
-from rules import doc_key, load_excluded, out_of_range, text_rules, unit_candidates
+from rules import UnionFind, doc_key, load_excluded, out_of_range, text_rules, unit_candidates
 
 EXCLUDED = load_excluded(ETL_DIR / "curated" / "excluded_measurements.tsv")
 # assays the non-human rule fires on although the animal phrase belongs to another assay of the same text
@@ -82,29 +82,6 @@ def usable_name(name: str | None) -> str:
     if len(n) < 4 or _TRIVIAL.match(n):
         return ""
     return n
-
-
-class UnionFind:
-    def __init__(self) -> None:
-        self.parent: dict[str, str] = {}
-
-    def add(self, x: str) -> None:
-        self.parent.setdefault(x, x)
-
-    def find(self, x: str) -> str:
-        root = x
-        while self.parent[root] != root:
-            root = self.parent[root]
-        while self.parent[x] != root:
-            self.parent[x], x = root, self.parent[x]
-        return root
-
-    def union(self, a: str, b: str) -> bool:
-        ra, rb = self.find(a), self.find(b)
-        if ra == rb:
-            return False
-        self.parent[max(ra, rb)] = min(ra, rb)
-        return True
 
 
 def split_pmids(value: str | None) -> list[str]:

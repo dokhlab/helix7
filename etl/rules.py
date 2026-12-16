@@ -131,3 +131,27 @@ def text_rules(description: str | None) -> dict:
     stored excerpt misses a species named further down."""
     return {"nonhuman": nonhuman_source(description), "speciesInText": species_in_text(description),
             "receptorState": receptor_state(description)}
+
+
+# ---- compound identity ---------------------------------------------------------
+class UnionFind:
+    def __init__(self) -> None:
+        self.parent: dict[str, str] = {}
+
+    def add(self, x: str) -> None:
+        self.parent.setdefault(x, x)
+
+    def find(self, x: str) -> str:
+        root = x
+        while self.parent[root] != root:
+            root = self.parent[root]
+        while self.parent[x] != root:
+            self.parent[x], x = root, self.parent[x]
+        return root
+
+    def union(self, a: str, b: str) -> bool:
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return False
+        self.parent[max(ra, rb)] = min(ra, rb)
+        return True
