@@ -3,7 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Pause, Play, RotateCcw } from "lucide-react";
 import { ligandSelection } from "@/lib/hetGroups";
-import type { StructureLigand } from "@/lib/types";
+import type { ResidueRow, StructureLigand } from "@/lib/types";
+import {
+  helixEnds,
+  membraneAxis,
+  quaternionBetween,
+  type CaAtom,
+  type MembraneAxis,
+} from "@/lib/membraneOrientation";
 
 declare global {
   interface Window {
@@ -22,13 +29,62 @@ interface Molstar3DViewer {
   addSurface?: (type: unknown, cfg: Record<string, unknown>) => void;
   zoomTo: () => void;
   render: () => void;
-  spin: (axis: boolean | string) => void;
+  spin: (axis: boolean | string | { x: number; y: number; z: number }) => void;
+  addLabel?: (text: string, options: Record<string, unknown>) => unknown;
   clear: () => void;
   setBackgroundColor: (c: number, a?: number) => void;
   getView: () => number[];
   setView: (view: number[]) => void;
-  selectedAtoms: (sel: Record<string, unknown>) => { chain?: string; resn?: string }[];
+  selectedAtoms: (sel: Record<string, unknown>) => ViewerAtom[];
 }
+
+interface ViewerAtom {
+  chain?: string;
+  resn?: string;
+  resi?: number;
+  hetflag?: boolean;
+  x?: number;
+  y?: number;
+  z?: number;
+}
+
+/**
+ * Membrane normal of the loaded model, from the residue table. Only the
+ * preferred chain is tried when GPCRdb names one; otherwise every chain is
+ * tried and the one matching the most helices wins. Null means "not
+ * determined", and the caller must then leave the view alone.
+ */
+function findMembraneAxis(
+  viewer: Molstar3DViewer,
+  residues: ResidueRow[] | null | undefined,
+  preferredChain: string | undefined,
+): (MembraneAxis & { chain: string }) | null {
+  if (!residues?.length) return null;
+  const ends = helixEnds(residues);
+  if (!ends.length) return null;
+  const byChain = new Map<string, CaAtom[]>();
+  for (const a of viewer.selectedAtoms({ atom: "CA" })) {
+    if (a.hetflag || a.resi == null || a.x == null || a.y == null || a.z == null) continue;
+    const chain = a.chain ?? "";
+    if (preferredChain && chain !== preferredChain) continue;
+    const list = byChain.get(chain) ?? [];
+    list.push({ resi: Number(a.resi), resn: a.resn ?? "", x: a.x, y: a.y, z: a.z });
+    byChain.set(chain, list);
+  }
+  let best: (MembraneAxis & { chain: string }) | null = null;
+  for (const [chain, atoms] of byChain) {
+    const axis = membraneAxis(ends, atoms);
+    if (!axis) continue;
+    if (!best || axis.helices.length > best.helices.length || (axis.helices.length === best.helices.length && axis.matched > best.matched)) {
+      best = { ...axis, chain };
+    }
+  }
+  return best;
+}
+
+/** The rotation axis that keeps the membrane normal vertical: the normal itself when known, else 3Dmol's default. */
+const spinAxis = (axis: MembraneAxis | null) =>
+  axis ? { x: axis.up[0], y: axis.up[1], z: axis.up[2] } : "y";
 
 type Coloring = "spectrum" | "chain";
 
@@ -96,6 +152,23 @@ function load3Dmol(): Promise<void> {
   return scriptPromise;
 }
 
+/** The current model file of the AlphaFold DB entry named in a stored file URL (AF-<accession>-F1). */
+async function currentAlphaFoldModel(storedUrl: string): Promise<{ cifUrl: string; version?: string } | null> {
+  const entry = /\/(AF-([A-Z0-9]+)-F1)-model_v\d+\.cif$/.exec(storedUrl);
+  if (!entry) return null;
+  try {
+    const res = await fetch(`https://alphafold.ebi.ac.uk/api/prediction/${entry[2]}`);
+    if (!res.ok) return null;
+    const models = (await res.json()) as { modelEntityId?: string; cifUrl?: string; latestVersion?: number }[];
+    const model = Array.isArray(models) ? models.find((m) => m.modelEntityId === entry[1] && m.cifUrl) : undefined;
+    return model?.cifUrl
+      ? { cifUrl: model.cifUrl, version: model.latestVersion != null ? String(model.latestVersion) : undefined }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Interactive 3D cartoon of a GPCR, rendered with 3Dmol.js. Falls back from an
  * experimental PDB structure to the AlphaFold model when no structure exists,
@@ -107,12 +180,18 @@ export function StructureViewer({
   alphafoldUrl,
   gene,
   ligands: curated = [],
+  residues,
+  preferredChain,
 }: {
   pdbId?: string;
   alphafoldUrl?: string;
   gene: string;
   /** GPCRdb's curated ligands for this structure; only these are drawn. */
   ligands?: StructureLigand[];
+  /** GPCRdb residue table of this receptor; used to put the extracellular side up. */
+  residues?: ResidueRow[] | null;
+  /** Receptor chain of the experimental structure, as curated by GPCRdb. */
+  preferredChain?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Molstar3DViewer | null>(null);
@@ -123,6 +202,10 @@ export function StructureViewer({
   const [ligands, setLigands] = useState(true);
   const [content, setContent] = useState({ chains: 0, hasLigands: false });
   const homeView = useRef<number[] | null>(null);
+  const axisRef = useRef<MembraneAxis | null>(null);
+  const [oriented, setOriented] = useState<{ chain: string; helices: string[] } | null>(null);
+  const residuesRef = useRef(residues);
+  residuesRef.current = residues;
   // "alprenolol (antagonist)"; GPCRdb sometimes names a ligand only by its ChEMBL id, so use the PDB code then.
   const ligandLabel = curated
     .filter((l) => l.pdbChemId)
@@ -166,11 +249,20 @@ export function StructureViewer({
           data = await res.text();
           setSource(`PDB ${pdbId}`);
         } else if (alphafoldUrl) {
-          const res = await fetch(alphafoldUrl);
+          let res = await fetch(alphafoldUrl);
+          let version = /model_v(\d+)\.cif$/.exec(alphafoldUrl)?.[1];
+          if (!res.ok) {
+            // The stored file name carries a database version that AlphaFold DB may have retired;
+            // ask the database for the current file of the same entry.
+            const current = await currentAlphaFoldModel(alphafoldUrl);
+            if (!current) throw new Error("alphafold fetch failed");
+            res = await fetch(current.cifUrl);
+            version = current.version;
+          }
           if (!res.ok) throw new Error("alphafold fetch failed");
           data = await res.text();
           format = "cif";
-          setSource("AlphaFold model");
+          setSource(version ? `AlphaFold model (AlphaFold DB v${version})` : "AlphaFold model");
         } else {
           throw new Error("no structure");
         }
@@ -185,13 +277,53 @@ export function StructureViewer({
         const { coloring: c, ligands: l, spinning: sp, ligandSel: sel } = styleRef.current;
         applyStyle(viewer, c, l, sel);
         viewer.zoomTo();
+        // Default view: membrane normal vertical, extracellular side at the top.
+        // The file's own frame is arbitrary, so without an axis nothing is rotated.
+        const axis = findMembraneAxis(viewer, residuesRef.current, pdbId ? preferredChain : undefined);
+        axisRef.current = axis;
+        if (axis) {
+          const view = viewer.getView();
+          const q = quaternionBetween(axis.up, [0, 1, 0]);
+          view[4] = q[0];
+          view[5] = q[1];
+          view[6] = q[2];
+          view[7] = q[3];
+          viewer.setView(view);
+          const at = (sign: number) => ({
+            x: axis.center[0] + sign * (axis.span / 2 + 14) * axis.up[0],
+            y: axis.center[1] + sign * (axis.span / 2 + 14) * axis.up[1],
+            z: axis.center[2] + sign * (axis.span / 2 + 14) * axis.up[2],
+          });
+          const label = {
+            fontSize: 11,
+            fontColor: "#93a3b8",
+            backgroundColor: "#04060a",
+            backgroundOpacity: 0.7,
+            borderThickness: 0,
+            inFront: true,
+            alignment: "center",
+          };
+          viewer.addLabel?.("extracellular", { ...label, position: at(1) });
+          viewer.addLabel?.("intracellular", { ...label, position: at(-1) });
+        }
         viewer.render();
         homeView.current = viewer.getView();
-        viewer.spin(sp ? "y" : false);
+        viewer.spin(sp ? spinAxis(axis) : false);
+        if (hostRef.current) {
+          // Read by the browser checks: the oriented home view and what it was computed from.
+          hostRef.current.dataset.orientation = axis ? "oriented" : "undetermined";
+          hostRef.current.dataset.homeView = JSON.stringify(homeView.current);
+          hostRef.current.dataset.membraneUp = axis ? JSON.stringify(axis.up) : "";
+          hostRef.current.dataset.orientationChain = axis?.chain ?? "";
+          hostRef.current.dataset.orientationHelices = axis?.helices.join(",") ?? "";
+          // Handle for the browser checks, which project residues with the library's own camera.
+          (hostRef.current as HTMLDivElement & { __helix7Viewer?: Molstar3DViewer }).__helix7Viewer = viewer;
+        }
         const chains = new Set(viewer.selectedAtoms({}).map((a) => a.chain)).size;
         const hasLigands = viewer.selectedAtoms(sel).length > 0;
         if (!cancelled) {
           setContent({ chains, hasLigands });
+          setOriented(axis ? { chain: axis.chain, helices: axis.helices } : null);
           setStatus("ready");
         }
       } catch {
@@ -208,10 +340,10 @@ export function StructureViewer({
         /* noop */
       }
     };
-  }, [pdbId, alphafoldUrl]);
+  }, [pdbId, alphafoldUrl, preferredChain]);
 
   useEffect(() => {
-    if (status === "ready") viewerRef.current?.spin(spinning ? "y" : false);
+    if (status === "ready") viewerRef.current?.spin(spinning ? spinAxis(axisRef.current) : false);
   }, [spinning, status]);
 
   useEffect(() => {
@@ -260,7 +392,10 @@ export function StructureViewer({
               {spinning ? <Pause size={13} /> : <Play size={13} />}
               {spinning ? "Stop" : "Spin"}
             </ControlButton>
-            <ControlButton onClick={resetView} title="Reset orientation and zoom">
+            <ControlButton
+              onClick={resetView}
+              title={oriented ? "Reset to the default view (extracellular side up) and zoom" : "Reset orientation and zoom"}
+            >
               <RotateCcw size={13} />
               Reset
             </ControlButton>
@@ -277,7 +412,7 @@ export function StructureViewer({
                 <ControlButton
                   onClick={() => setColoring("chain")}
                   pressed={coloring === "chain"}
-                  title="One colour per chain (receptor, G protein, antibody…)"
+                  title="One color per chain (receptor, G protein, antibody…)"
                 >
                   Chains
                 </ControlButton>
@@ -295,6 +430,17 @@ export function StructureViewer({
                 </ControlButton>
               </>
             )}
+          </div>
+          <div
+            className="absolute right-3 top-3 max-w-[45%] cursor-help rounded-md bg-[color-mix(in_oklab,var(--color-void)_70%,transparent)] px-2 py-1 text-right text-[10px] text-[var(--color-ink-faint)] backdrop-blur"
+            data-testid="orientation-note"
+            title={
+              oriented
+                ? `Membrane normal from the ends of ${oriented.helices.join(", ")} (chain ${oriented.chain}), using GPCRdb segment annotation.`
+                : "The transmembrane helices could not be matched to this structure by residue number, so the file's own orientation is shown."
+            }
+          >
+            {oriented ? "default view: extracellular side up" : "orientation not determined"}
           </div>
           <div className="pointer-events-none absolute bottom-3 right-3 hidden rounded-md bg-[color-mix(in_oklab,var(--color-void)_70%,transparent)] px-2 py-1 text-[10px] text-[var(--color-ink-faint)] backdrop-blur sm:block">
             drag to rotate · scroll to zoom

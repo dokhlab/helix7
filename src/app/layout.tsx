@@ -53,7 +53,7 @@ export default function RootLayout({
 function SiteHeader() {
   const nav = [
     { href: "/browse", label: "Browse" },
-    { href: "/tree", label: "Phylogeny" },
+    { href: "/tree", label: "Classification tree" },
     { href: "/classes", label: "Classes" },
     { href: "/docs", label: "Docs" },
   ];

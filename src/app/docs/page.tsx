@@ -72,7 +72,7 @@ export default async function DocsPage() {
           {stats ? nf.format(stats.nonOlfactoryCount) : "~400"} non-olfactory
           receptors receive full treatment. The{" "}
           {stats ? nf.format(stats.olfactoryCount) : "~400"} olfactory receptors
-          are included for completeness and for the phylogeny, but carry sparse
+          are included for completeness and for the classification tree, but carry sparse
           pharmacology and are hidden from browse by default.
         </p>
       </Doc>

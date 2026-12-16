@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
-import { getBioactivities, getReceptor, getVariants } from "@/lib/data";
+import { getBioactivities, getReceptor, getResidues, getVariants } from "@/lib/data";
 import { CLASS_LABEL } from "@/lib/constants";
 import { ClassBadge, TdlBadge, SectionTitle, EmptyNote, OrphanBadge, ProvenanceStrip } from "@/components/ui";
 import { ScoreGauge } from "@/components/ScoreGauge";
 import { ExpressionPanel } from "@/components/ExpressionPanel";
 import { StructureViewer } from "@/components/StructureViewer";
+import { SequencePanel } from "@/components/SequencePanel";
 import { PharmacologyPanel } from "@/components/PharmacologyPanel";
 import { Tabs, type Tab } from "@/components/Tabs";
 import { DiseasePanel } from "@/components/DiseasePanel";
@@ -30,8 +31,10 @@ export async function generateMetadata({
 
 export default async function ReceptorPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ structure?: string | string[] }>;
 }) {
   const { id } = await params;
   const receptor = await getReceptor(id);
@@ -39,8 +42,14 @@ export default async function ReceptorPage({
 
   const { records, total, totalCompounds } = await getBioactivities(receptor._id);
   const variants = await getVariants(receptor._id);
+  // A missing table or row means "not loaded"; the panel and the viewer say so.
+  const residueTable = await getResidues(receptor._id).catch(() => null);
   const c = receptor.classification;
-  const bestStructure = receptor.structures?.[0];
+  // ?structure=6CM4 shows that entry of this receptor; ?structure=alphafold shows the model.
+  const wanted = [(await searchParams).structure].flat()[0]?.toUpperCase();
+  const requested = wanted ? receptor.structures?.find((s) => s.pdbId.toUpperCase() === wanted) : undefined;
+  const forceModel = wanted === "ALPHAFOLD" && !!receptor.alphafoldUrl;
+  const bestStructure = forceModel ? undefined : requested ?? receptor.structures?.[0];
 
   const tabs: Tab[] = [
     {
@@ -53,6 +62,7 @@ export default async function ReceptorPage({
       label: "Structure",
       count: receptor.structureCount || undefined,
       content: (
+        <div className="space-y-6">
         <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
           <div>
             <StructureViewer
@@ -60,11 +70,17 @@ export default async function ReceptorPage({
               alphafoldUrl={receptor.alphafoldUrl}
               gene={receptor.gene}
               ligands={bestStructure?.ligands}
+              residues={residueTable?.residues}
+              preferredChain={bestStructure?.preferredChain}
             />
             <p className="mt-2 text-xs text-[var(--color-ink-faint)]">
-              {bestStructure
-                ? `Showing best-resolution experimental structure. AlphaFold model available as fallback.`
-                : `No experimental structure solved — showing the AlphaFold predicted model.`}
+              {requested
+                ? `Showing experimental structure ${requested.pdbId}.`
+                : forceModel
+                  ? `Showing the AlphaFold predicted model.`
+                  : bestStructure
+                    ? `Showing best-resolution experimental structure. AlphaFold model available as fallback.`
+                    : `No experimental structure solved — showing the AlphaFold predicted model.`}
             </p>
           </div>
           <div>
@@ -130,6 +146,13 @@ export default async function ReceptorPage({
               </div>
             ) : null}
           </div>
+        </div>
+        <SequencePanel
+          table={residueTable}
+          entryName={receptor.entryName}
+          gene={receptor.gene}
+          uniprotSequence={receptor.sequence}
+        />
         </div>
       ),
     },
@@ -238,7 +261,7 @@ export default async function ReceptorPage({
       </div>
 
       <div className="mt-8">
-        <Tabs tabs={tabs} />
+        <Tabs tabs={tabs} initial={requested || forceModel ? "structure" : undefined} />
       </div>
 
       <ProvenanceStrip provenance={receptor.provenance ?? []} />

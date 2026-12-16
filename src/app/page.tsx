@@ -49,7 +49,7 @@ export default async function HomePage() {
               href="/tree"
               className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-line-bright)] px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-surface-2)]"
             >
-              Phylogenetic tree
+              Classification tree
             </Link>
           </div>
         </div>
