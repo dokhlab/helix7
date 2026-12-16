@@ -74,7 +74,7 @@ box(1, 100, 50, h2, "ChEMBL " + src["ChEMBL"]["version"].replace("CHEMBL_", ""),
 box(1, 81, 50, h2, "PubChem, read " + day(src["PubChem"]["retrievedAt"]),
     [f"{f(pf['candidateRows'])} candidate rows", f"{f(pf['kept'])} kept after filters"], BLUE)
 box(1, 58, 50, h2, "GtoPdb, snapshot " + day(src["GtoPdb"]["retrievedAt"]),
-    [f"{f(src['GtoPdb']['interactions'])} curated interactions", "enter the merge unfiltered"], BLUE)
+    [f"{f(src['GtoPdb']['interactions'])} human-receptor interactions", "no value filters applied"], BLUE)
 
 # ---- processing ---------------------------------------------------------------
 hf, hm, hr = height(5), height(5), height(2)
@@ -89,7 +89,7 @@ box(60, yf, 62, hf, "Per-source filters", [
 ym = yf - 6 - hm
 box(60, ym, 62, hm, "Merge", [
     "identity: InChIKey, then name",
-    "one record per receptor, compound, assay",
+    "one record per receptor, compound, assay type",
     "action: only as annotated by the source",
     f"{f(mg['compounds'])} compounds in the release",
     f"{f(mg['records'])} records in the release",

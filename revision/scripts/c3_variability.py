@@ -13,7 +13,7 @@ patent family or deposit can appear under several identifiers, so they cannot
 be shown to be independent. Measurements from the same paper are first reduced
 to their median p-value, so replicate rows of one paper do not count twice.
 A second table repeats the analysis without triples whose papers report the
-identical value (spread <= 0.01), which are likely one measurement re-reported
+identical value (spread 0), which are likely one measurement re-reported
 (a reference compound quoted from an earlier paper).
 Per triple the spread is max - min of the per-document p-values (log10 units).
 Reported per assay type: number of triples, median spread, IQR, fraction of
@@ -102,7 +102,7 @@ def table(drop_identical):
         x = np.array([v for k in keys for v in spread[k]])
         sd = np.array([v for k in keys for v in sds[k]])
         if drop_identical:
-            keep = x > 0.01
+            keep = x > 1e-9
             x, sd = x[keep], sd[keep]
         k = int((x > 1).sum())
         lo, hi = wilson(k, len(x))
@@ -137,11 +137,13 @@ for t in types:
     x = np.sort(np.array(spread[t]))
     k = int((x > 1).sum())
     lo, hi = wilson(k, len(x))
-    ax1.plot(grid, 1 - np.searchsorted(x, grid, side="right") / len(x), color=colors[t], lw=1.4, ls=styles[t],
-             label=f"{t}: n = {len(x):,}; {k / len(x):.2f} ({lo:.2f}\u2013{hi:.2f})", zorder=3, clip_on=False)
+    g = grid[grid <= x[-1]]
+    ax1.plot(g, 1 - np.searchsorted(x, g, side="right") / len(x), color=colors[t], lw=1.4, ls=styles[t],
+             label=f"{t}: n = {len(x):,}; {k / len(x):.2f} ({lo:.2f}\u2013{hi:.2f})")
 ax1.axvline(1, color="0.45", lw=0.6, ls=(0, (3, 2)))
 ax1.set_xlim(0, xmax)
-ax1.set_ylim(0, 1)
+ax1.set_ylim(-0.03, 1)
+ax1.spines["left"].set_bounds(0, 1)
 ax1.set_xlabel("Spread across papers, max \u2212 min (log units)")
 ax1.set_ylabel("Fraction of triples\nexceeding the spread")
 ax1.legend(frameon=False, loc="upper right", handlelength=2.6, fontsize=6.5,

@@ -1,0 +1,40 @@
+-    any remaining tags, and normalise whitespace.
++    any remaining tags, and normalize whitespace.
+-    """Compound name normalised for matching: case, whitespace and punctuation
++    """Compound name normalized for matching: case, whitespace and punctuation
+-    "licence": "CC BY 4.0 — cite Kooistra et al. Nucleic Acids Res 2021",
++    "license": "CC BY 4.0 — cite Kooistra et al. Nucleic Acids Res 2021",
+-an organ system so the anatomical view can colour whole regions.
++an organ system so the anatomical view can color whole regions.
+-    "licence": "CC BY-SA 4.0 — Human Protein Atlas",
++    "license": "CC BY-SA 4.0 — Human Protein Atlas",
+-    "licence": "CC BY-SA 4.0 — Human Protein Atlas (single-cell type)",
++    "license": "CC BY-SA 4.0 — Human Protein Atlas (single-cell type)",
+-# Broad cell-class grouping for colour/interpretation in the UI.
++# Broad cell-class grouping for color/interpretation in the UI.
+-            # value column is "nCPM" (normalised counts per million)
++            # value column is "nCPM" (normalized counts per million)
+-    "licence": "CC BY-SA 4.0 — IUPHAR/BPS Guide to PHARMACOLOGY",
++    "license": "CC BY-SA 4.0 — IUPHAR/BPS Guide to PHARMACOLOGY",
+-# (Type, Action) -> normalised pharmacological action.
++# (Type, Action) -> normalized pharmacological action.
+-def load_ligand_catalogue() -> dict[str, dict]:
++def load_ligand_catalog() -> dict[str, dict]:
+-    catalogue: dict[str, dict] = {}
++    catalog: dict[str, dict] = {}
+-        catalogue[lid] = {
++        catalog[lid] = {
+-    print(f"  ligand catalogue: {len(catalogue)} entries")
+-    return catalogue
++    print(f"  ligand catalog: {len(catalog)} entries")
++    return catalog
+-    catalogue = load_ligand_catalogue()
++    catalog = load_ligand_catalog()
+-        ligand = catalogue.get(lid)
++        ligand = catalog.get(lid)
+-    "licence": "CC0 1.0 — Open Targets Platform",
++    "license": "CC0 1.0 — Open Targets Platform",
+-# Standardised potency types we keep, mapped to Helix7 assay types.
++# Standardized potency types we keep, mapped to Helix7 assay types.
+-    # ---- normalised measurements -------------------------------------------
++    # ---- normalized measurements -------------------------------------------
