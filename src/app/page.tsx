@@ -35,7 +35,7 @@ export default async function HomePage() {
             every class — structures, ligand pharmacology with assay-level
             references, tissue expression, disease associations, and a
             transparent development-interest score. Explore the druggable
-            frontier of human signalling.
+            frontier of human signaling.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
@@ -49,7 +49,7 @@ export default async function HomePage() {
               href="/tree"
               className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-line-bright)] px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-surface-2)]"
             >
-              Phylogenetic tree
+              Classification tree
             </Link>
           </div>
         </div>
@@ -98,17 +98,17 @@ export default async function HomePage() {
           {
             icon: Microscope,
             title: "Structure",
-            body: "Experimental PDB structures and AlphaFold models, with an interactive 3D viewer and 2D snake-plot topology.",
+            body: "Experimental PDB structures and AlphaFold models in an interactive 3D viewer, with GPCRdb generic residue numbers on the sequence.",
           },
           {
             icon: FlaskConical,
             title: "Pharmacology",
-            body: "Ligands typed by action — agonist, antagonist, partial, inverse, allosteric — with Ki/IC50/EC50 and source references.",
+            body: "Ligands with Ki, Kd, IC50 and EC50 values, each traced to its publication or source record. Action is shown where the source annotates it.",
           },
           {
             icon: Activity,
             title: "Expression & disease",
-            body: "Tissue expression across 50 organs, mapped onto the body, plus scored disease associations from Open Targets.",
+            body: `Tissue expression${stats?.tissueCount ? ` across ${stats?.tissueCount} tissues` : ""}, mapped onto the body, disease associations from Open Targets, and ClinVar variants.`,
           },
           {
             icon: Dna,

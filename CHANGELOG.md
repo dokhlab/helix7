@@ -4,6 +4,60 @@ All notable changes to Helix7 are recorded here. Dates are ISO‑8601.
 
 ## [Unreleased]
 
+### Data pipeline (revision of December 2026)
+Counts for each item are in the release manifest (`manifest.json` in every
+release directory) and in `REVISION_REPORT.md`; none is repeated here.
+
+- **One documented merge step** (`etl/s20_merge.py`). GtoPdb, ChEMBL and PubChem
+  are read into untouched per-source files and merged once. Compound identity is
+  the full InChIKey, then a ChEMBL id named by GtoPdb, then the normalized name
+  when no structure conflicts. A receptor page carries one record per compound
+  and assay type; the record lists every measurement behind it.
+- **Values that are not measurements are withheld and counted**: a value shared
+  by many molecules of one assay (an assay constant), a value quoted by a review
+  for a receptor of unstated origin, and an assay whose text gives an animal
+  tissue or receptor and never names human. Each rule writes its list
+  (`shared_value_withheld`, `review_withheld.tsv`, `nonhuman_withheld.tsv`).
+- **Cross-database copies of one measurement are collapsed**, so a BindingDB
+  record read through both ChEMBL and PubChem counts once.
+- **Action labels come only from the source**: GtoPdb action, then ChEMBL drug
+  mechanism, then ChEMBL activity `action_type`; otherwise "Not annotated". An
+  action is never inferred from the assay type.
+- **Every PubMed id is validated** with NCBI E-utilities (`etl/s21_references.py`);
+  reference lists carry authors, title, journal and year, ranked by the number
+  of records citing the paper. Reviews are flagged.
+- **Structures are cross-checked against RCSB** (`etl/s11_structures.py`): every
+  GPCRdb structure must resolve; entries RCSB maps to the accession and GPCRdb
+  does not list are shown separately and not counted.
+- **Identifiers from UniProtKB** (`etl/s01b_uniprot.py`): Ensembl gene, NCBI
+  Gene and HGNC ids per accession; ambiguous and absent mappings are counted.
+- **GPCRdb generic residue numbers** for every receptor (`etl/s12_numbering.py`).
+- **ClinVar variants with gnomAD v4 allele frequencies** (`etl/s13_variants.py`).
+- **Release manifest and versioned bulk files** (`etl/s80_release.py`): the
+  version or retrieval date of every source, and what each stage kept, dropped
+  and withheld. Earlier releases stay in the release directory.
+- The approved-drug count of a receptor is the number of approved compounds with
+  a GtoPdb-curated interaction or a ChEMBL drug mechanism on it. TDL is assigned
+  by the rule in `etl/s05_score.py`; it is not copied from Pharos.
+- AlphaFold models are read at database version 6 (version 4 files were retired).
+- Fixed: a GraphQL error body returned with HTTP 200 was cached as a result.
+
+### Site
+- Pharmacology table: one row per compound and assay type, with action and its
+  source, value, number and range of measurements, species, reference, and the
+  source record. "Load all" lists every compound; "Approved drugs only" filters.
+- Structure viewer opens extracellular side up (membrane normal computed from
+  the GPCRdb segment annotation); sequence panel with generic numbers.
+- "Phylogeny" is renamed "Classification tree" (it draws the GPCRdb
+  classification, not a sequence phylogeny); zoom, pan, fold and unfold.
+- Light theme, with a toggle in the header.
+- Sources page: GPCRdb 2025, UniProt, ClinVar and gnomAD citations added; the
+  AlphaFold DOI corrected; ChEMBL license corrected to CC BY-SA 3.0; the Pharos
+  entry states that no Pharos or TCRD record is redistributed.
+- American spelling throughout.
+
+### Earlier, unreleased
+
 ### Added
 - **Phylogeny tree search by gene or name.** Autocomplete over gene symbols,
   previous symbols and receptor names/synonyms ("dopamine receptor", "mu
@@ -11,13 +65,13 @@ All notable changes to Helix7 are recorded here. Dates are ISO‑8601.
   can be highlighted at once, a family can be highlighted in one click, and the
   selection is kept in the URL (`/tree?genes=ADRB2,DRD2`). Unknown terms say
   they are not a human GPCR, with the non-GPCR notes below where they apply.
-- **Tree redesign.** Class names curved along a coloured outer ring (no
+- **Tree redesign.** Class names curved along a colored outer ring (no
   clipping), gene callouts fanned out with leader lines, lineage drawn for every
-  highlighted receptor, and a centre readout of the focused receptor.
+  highlighted receptor, and a center readout of the focused receptor.
 - **Structure viewer controls.** Stop/spin (still by default under
-  reduced-motion), reset view, rainbow vs. per-chain colouring, ligand toggle.
+  reduced-motion), reset view, rainbow vs. per-chain coloring, ligand toggle.
   Only GPCRdb's curated ligand is drawn, named in the corner label; lipids,
-  detergents, glycans, water and crystallisation additives stay hidden
+  detergents, glycans, water and crystallization additives stay hidden
   (`src/lib/hetGroups.ts`).
 
 ### Changed
@@ -25,7 +79,7 @@ All notable changes to Helix7 are recorded here. Dates are ISO‑8601.
   (`src/lib/mongo.ts` now opens a mysql2 pool; `etl/schema.sql`; `etl/s90_load.py`
   loads MariaDB). Connection settings come from `DBHOST`/`DBPORT`/`HELIX7_DB*`.
 - Fuzzy search moved to `src/lib/fuzzySearch.ts` (pure, shared with the tree
-  search) and reads its index from MariaDB; behaviour unchanged.
+  search) and reads its index from MariaDB; behavior unchanged.
 - New "h7" logo (`public/h7-new-logo.png`, favicon `src/app/icon.png`).
 
 - **Fuzzy, typo-tolerant search.** Receptor search now scores every receptor in
@@ -39,7 +93,7 @@ All notable changes to Helix7 are recorded here. Dates are ISO‑8601.
 - **Name-variant receptor search.** The global search box now matches gene
   symbols and their aliases, the systematic GPCRdb name, and the biological and
   common names curated by UniProt (e.g. "beta-2 adrenergic receptor",
-  "serotonin 2A", "mu opioid"). Queries are normalised so Greek letters and
+  "serotonin 2A", "mu opioid"). Queries are normalized so Greek letters and
   subscripts ("β₂"), spacing ("beta 2" / "beta2") and condensed forms ("5ht2a")
   all resolve. New ETL stage `etl/s10_synonyms.py`.
 - **Pharmacology table search, filters and pagination.** A search box (ligand
@@ -51,12 +105,12 @@ All notable changes to Helix7 are recorded here. Dates are ISO‑8601.
   header in the receptor Pharmacology tab to widen it, so long ligand names
   (e.g. IUPAC chemical names) can be read without truncation.
 - **Primary G-protein coupling** (`etl/s09_coupling.py`) — curated canonical
-  transducer (Gs/Gi-Go/Gq-G11/G12-13) for the well-characterised receptor
-  families; the Signalling panel now shows real coupling with a GPCRdb link
+  transducer (Gs/Gi-Go/Gq-G11/G12-13) for the well-characterized receptor
+  families; the Signaling panel now shows real coupling with a GPCRdb link
   instead of a placeholder.
 - **HPA single-cell expression layer** (`etl/s02b_hpa_singlecell.py`). A
   cell-resolution complement to tissue RNA: per-cell-type nCPM across ~150 human
-  cell types, coloured by broad cell class. The receptor Expression tab now has
+  cell types, colored by broad cell class. The receptor Expression tab now has
   a Tissue / Single-cell toggle.
 - **Organ-system summary** on the tissue view and an expandable full tissue
   list, so finely-subdivided regions (e.g. brain subregions) are never hidden
@@ -64,7 +118,7 @@ All notable changes to Helix7 are recorded here. Dates are ISO‑8601.
 
 - **ChEMBL as a ligand/assay source** (`etl/s07_chembl.py`). Resolves each
   receptor's ChEMBL single‑protein human target from its UniProt accession and
-  ingests standardised, pChEMBL‑qualified activities (Ki/IC50/EC50/Kd/AC50),
+  ingests standardized, pChEMBL‑qualified activities (Ki/IC50/EC50/Kd/AC50),
   capped at 500 molecules per receptor and linked to their PubMed references.
 - **PubChem BioAssay as a ligand/assay source** (`etl/s08_pubchem.py`).
   Ingests target‑mapped bioassays and deposited high‑throughput screens,

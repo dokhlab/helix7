@@ -27,15 +27,18 @@ COUNT_COLLECTIONS = ["receptors", "ligands", "bioactivities"]
 
 SOURCE_LABELS = [
     "GPCRdb",
+    "UniProtKB",
+    "RCSB PDB",
     "Human Protein Atlas",
     "HPA single-cell",
     "Guide to PHARMACOLOGY",
-    "Curated G-protein coupling",
-    "Open Targets",
     "ChEMBL",
     "PubChem",
-    "UniProt",
+    "Open Targets",
+    "ClinVar",
+    "gnomAD",
     "PubMed",
+    "Helix7 curation (G-protein coupling)",
 ]
 
 
@@ -143,7 +146,11 @@ def main() -> int:
     # Decide which stages to run. A targeted refresh still needs the derive +
     # load stages so aggregates and the DB reflect the new data.
     if args.stages:
-        wanted = set(args.stages) | {"s05_score", "s06_derive", "s90_load"}
+        # Anything that changes a source must pass through the merge, the
+        # reference check, the score, the aggregates and the release files.
+        wanted = set(args.stages) | {
+            "s20_merge", "s21_references", "s05_score", "s06_derive", "s80_release", "s90_load",
+        }
         names = [s for s, _ in run_all.STAGES if s in wanted]
     else:
         names = [s for s, _ in run_all.STAGES]

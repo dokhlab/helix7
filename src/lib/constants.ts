@@ -1,6 +1,6 @@
 import type { ClassCode, LigandAction, Tdl } from "./types";
 
-/** Class metadata: colour token, short + long label. Order = display order. */
+/** Class metadata: color token, short + long label. Order = display order. */
 export const CLASSES: {
   code: ClassCode;
   short: string;
@@ -16,7 +16,8 @@ export const CLASSES: {
   { code: "O1", short: "O1", label: "Odorant (class I)", color: "var(--color-class-o1)" },
   { code: "O2", short: "O2", label: "Odorant (class II)", color: "var(--color-class-o2)" },
   { code: "D1", short: "D1", label: "Fungal pheromone", color: "var(--color-class-d1)" },
-  { code: "Other", short: "—", label: "Other", color: "var(--color-class-other)" },
+  { code: "V1", short: "V1", label: "Vomeronasal 1", color: "var(--color-class-other)" },
+  { code: "Other", short: "—", label: "Unclassified", color: "var(--color-class-other)" },
 ];
 
 export const CLASS_COLOR: Record<string, string> = Object.fromEntries(
@@ -27,7 +28,7 @@ export const CLASS_LABEL: Record<string, string> = Object.fromEntries(
   CLASSES.map((c) => [c.code, c.label]),
 );
 
-/** Target Development Level — description + colour. */
+/** Target Development Level — description + color. */
 export const TDL_META: Record<Tdl, { label: string; color: string; blurb: string }> = {
   Tclin: {
     label: "Tclin",
@@ -42,7 +43,7 @@ export const TDL_META: Record<Tdl, { label: string; color: string; blurb: string
   Tbio: {
     label: "Tbio",
     color: "var(--color-tbio)",
-    blurb: "Biology is characterised, but no potent ligand.",
+    blurb: "Biology is characterized, but no potent ligand.",
   },
   Tdark: {
     label: "Tdark",
@@ -52,7 +53,7 @@ export const TDL_META: Record<Tdl, { label: string; color: string; blurb: string
   Unknown: { label: "—", color: "var(--color-ink-faint)", blurb: "Unclassified." },
 };
 
-/** Pharmacological action colours, matching the CSS tokens. */
+/** Pharmacological action colors, matching the CSS tokens. */
 export const ACTION_COLOR: Record<string, string> = {
   Agonist: "var(--color-agonist)",
   "Partial agonist": "var(--color-partial)",
@@ -61,7 +62,7 @@ export const ACTION_COLOR: Record<string, string> = {
   "Allosteric modulator": "var(--color-allosteric)",
   "Positive allosteric modulator": "var(--color-allosteric)",
   "Negative allosteric modulator": "var(--color-allosteric)",
-  Unknown: "var(--color-ink-faint)",
+  "Not annotated": "var(--color-ink-faint)",
 };
 
 export const ACTION_ORDER: LigandAction[] = [
@@ -72,10 +73,10 @@ export const ACTION_ORDER: LigandAction[] = [
   "Positive allosteric modulator",
   "Negative allosteric modulator",
   "Allosteric modulator",
-  "Unknown",
+  "Not annotated",
 ];
 
-/** Organ systems for the body map, with a representative colour. */
+/** Organ systems for the body map, with a representative color. */
 export const ORGAN_SYSTEMS = [
   "Nervous",
   "Cardiovascular",

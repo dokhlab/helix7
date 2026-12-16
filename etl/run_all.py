@@ -17,16 +17,23 @@ import time
 
 STAGES = [
     ("s01_gpcrdb", "GPCRdb receptors, classification, structures"),
+    ("s01b_uniprot", "UniProtKB names and identifier cross-references"),
+    ("s11_structures", "RCSB PDB cross-check of every structure"),
+    ("s12_numbering", "GPCRdb generic residue numbering"),
     ("s02_hpa", "Human Protein Atlas tissue expression"),
     ("s02b_hpa_singlecell", "Human Protein Atlas single-cell expression"),
-    ("s03_gtopdb", "Guide to Pharmacology ligands and assays"),
-    ("s07_chembl", "ChEMBL bioactivities and ligands"),
-    ("s08_pubchem", "PubChem bioactivities and ligands"),
+    ("s03_gtopdb", "Guide to PHARMACOLOGY ligands and interactions"),
+    ("s07_chembl", "ChEMBL measurements (pinned local release)"),
+    ("s08_pubchem", "PubChem measurements from other depositors"),
+    ("s20_merge", "Merge ligand sources: identity, records, actions"),
+    ("s21_references", "Validate PubMed ids; per-receptor reference lists"),
     ("s04_opentargets", "Open Targets disease associations"),
+    ("s13_variants", "ClinVar variants with gnomAD allele frequencies"),
     ("s05_score", "Development-interest score"),
-    ("s06_derive", "Classification tree and global stats"),
     ("s09_coupling", "Curated primary G-protein coupling"),
-    ("s10_synonyms", "UniProt biological and common name synonyms"),
+    ("s10_synonyms", "Search synonyms"),
+    ("s06_derive", "Classification tree and global stats"),
+    ("s80_release", "Release manifest and bulk download files"),
     ("s90_load", "Load into MariaDB"),
 ]
 
@@ -43,7 +50,7 @@ def run(names: list[str]) -> int:
         except SystemExit as exc:
             if exc.code:
                 print(f"\n! {name} stopped: {exc}")
-                return int(exc.code)
+                return exc.code if isinstance(exc.code, int) else 1
         except Exception as exc:  # noqa: BLE001
             print(f"\n! {name} failed: {type(exc).__name__}: {exc}")
             return 1
@@ -67,6 +74,10 @@ def main() -> int:
         names = order[order.index(args.start) :]
     else:
         names = order
+        # A full build starts a new manifest, so nothing from an earlier run
+        # can be mistaken for this one.
+        from common import MANIFEST, OUT_DIR
+        (OUT_DIR / MANIFEST).unlink(missing_ok=True)
 
     return run(names)
 

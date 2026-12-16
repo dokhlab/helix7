@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
-import { getBioactivities, getReceptor } from "@/lib/data";
+import { getBioactivities, getReceptor, getResidues, getVariants } from "@/lib/data";
 import { CLASS_LABEL } from "@/lib/constants";
 import { ClassBadge, TdlBadge, SectionTitle, EmptyNote, OrphanBadge, ProvenanceStrip } from "@/components/ui";
 import { ScoreGauge } from "@/components/ScoreGauge";
 import { ExpressionPanel } from "@/components/ExpressionPanel";
 import { StructureViewer } from "@/components/StructureViewer";
+import { SequencePanel } from "@/components/SequencePanel";
 import { PharmacologyPanel } from "@/components/PharmacologyPanel";
 import { Tabs, type Tab } from "@/components/Tabs";
 import { DiseasePanel } from "@/components/DiseasePanel";
@@ -30,16 +31,25 @@ export async function generateMetadata({
 
 export default async function ReceptorPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ structure?: string | string[] }>;
 }) {
   const { id } = await params;
   const receptor = await getReceptor(id);
   if (!receptor) notFound();
 
-  const { groups, total } = await getBioactivities(receptor._id);
+  const { records, total, totalCompounds } = await getBioactivities(receptor._id);
+  const variants = await getVariants(receptor._id);
+  // A missing table or row means "not loaded"; the panel and the viewer say so.
+  const residueTable = await getResidues(receptor._id).catch(() => null);
   const c = receptor.classification;
-  const bestStructure = receptor.structures?.[0];
+  // ?structure=6CM4 shows that entry of this receptor; ?structure=alphafold shows the model.
+  const wanted = [(await searchParams).structure].flat()[0]?.toUpperCase();
+  const requested = wanted ? receptor.structures?.find((s) => s.pdbId.toUpperCase() === wanted) : undefined;
+  const forceModel = wanted === "ALPHAFOLD" && !!receptor.alphafoldUrl;
+  const bestStructure = forceModel ? undefined : requested ?? receptor.structures?.[0];
 
   const tabs: Tab[] = [
     {
@@ -52,6 +62,7 @@ export default async function ReceptorPage({
       label: "Structure",
       count: receptor.structureCount || undefined,
       content: (
+        <div className="space-y-6">
         <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
           <div>
             <StructureViewer
@@ -59,21 +70,27 @@ export default async function ReceptorPage({
               alphafoldUrl={receptor.alphafoldUrl}
               gene={receptor.gene}
               ligands={bestStructure?.ligands}
+              residues={residueTable?.residues}
+              preferredChain={bestStructure?.preferredChain}
             />
             <p className="mt-2 text-xs text-[var(--color-ink-faint)]">
-              {bestStructure
-                ? `Showing best-resolution experimental structure. AlphaFold model available as fallback.`
-                : `No experimental structure solved — showing the AlphaFold predicted model.`}
+              {requested
+                ? `Showing experimental structure ${requested.pdbId}.`
+                : forceModel
+                  ? `Showing the AlphaFold predicted model.`
+                  : bestStructure
+                    ? `Showing best-resolution experimental structure. AlphaFold model available as fallback.`
+                    : `No experimental structure solved — showing the AlphaFold predicted model.`}
             </p>
           </div>
           <div>
             <SectionTitle
               eyebrow="Experimental structures"
-              title={`${receptor.structureCount} in the PDB`}
+              title={`${receptor.structureCount} annotated by GPCRdb`}
             />
             {receptor.structures?.length ? (
               <div className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
-                {receptor.structures.slice(0, 40).map((s) => (
+                {receptor.structures.map((s) => (
                   <a
                     key={s.pdbId}
                     href={`https://www.rcsb.org/structure/${s.pdbId}`}
@@ -96,9 +113,46 @@ export default async function ReceptorPage({
                 ))}
               </div>
             ) : (
-              <EmptyNote>No experimental structures yet.</EmptyNote>
+              <EmptyNote>GPCRdb lists no experimental structure of the human receptor.</EmptyNote>
             )}
+            {receptor.otherPdbEntries?.length ? (
+              <div className="mt-4">
+                <p className="mono-label mb-2">
+                  {receptor.otherPdbEntries.length} further PDB{" "}
+                  {receptor.otherPdbEntries.length === 1 ? "entry" : "entries"} mapped to{" "}
+                  {receptor.uniprot} at RCSB
+                </p>
+                <p className="mb-2 text-xs leading-relaxed text-[var(--color-ink-faint)]">
+                  RCSB maps these entries to this UniProt accession, and GPCRdb does not list them
+                  (entries newer than GPCRdb&apos;s release, and fragments or peptides of the receptor
+                  in complex with another protein). They are not counted in the structure total.
+                </p>
+                <div className="space-y-1.5">
+                  {receptor.otherPdbEntries.map((s) => (
+                    <a
+                      key={s.pdbId}
+                      href={`https://www.rcsb.org/structure/${s.pdbId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="panel panel-hover flex items-baseline gap-3 px-3 py-2 text-xs"
+                      title={s.title}
+                    >
+                      <span className="numeric font-semibold text-[var(--color-helix)]">{s.pdbId}</span>
+                      <span className="min-w-0 flex-1 truncate text-[var(--color-ink-muted)]">{s.title}</span>
+                      <span className="shrink-0 text-[var(--color-ink-faint)]">{s.releaseDate}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
+        </div>
+        <SequencePanel
+          table={residueTable}
+          entryName={receptor.entryName}
+          gene={receptor.gene}
+          uniprotSequence={receptor.sequence}
+        />
         </div>
       ),
     },
@@ -123,9 +177,9 @@ export default async function ReceptorPage({
     {
       id: "pharmacology",
       label: "Pharmacology",
-      count: total || undefined,
+      count: totalCompounds || undefined,
       content: total ? (
-        <PharmacologyPanel groups={groups} total={total} />
+        <PharmacologyPanel records={records} receptorId={receptor._id} totalCompounds={totalCompounds} />
       ) : (
         <EmptyNote>
           No ligand interaction data — common for sensory and orphan receptors.
@@ -136,13 +190,19 @@ export default async function ReceptorPage({
       id: "disease",
       label: "Disease & variants",
       count: receptor.diseases?.length || undefined,
-      content: <DiseasePanel receptor={receptor} />,
+      content: <DiseasePanel receptor={receptor} variants={variants} />,
     },
     {
       id: "references",
       label: "References",
-      count: receptor.keyReferences?.length || undefined,
-      content: <ReferenceList pmids={receptor.keyReferences ?? []} gene={receptor.gene} />,
+      count: receptor.referenceCount ?? (receptor.keyReferences?.length || undefined),
+      content: (
+        <ReferenceList
+          references={receptor.keyReferences ?? []}
+          total={receptor.referenceCount ?? receptor.keyReferences?.length ?? 0}
+          gene={receptor.gene}
+        />
+      ),
     },
   ];
 
@@ -201,7 +261,7 @@ export default async function ReceptorPage({
       </div>
 
       <div className="mt-8">
-        <Tabs tabs={tabs} />
+        <Tabs tabs={tabs} initial={requested || forceModel ? "structure" : undefined} />
       </div>
 
       <ProvenanceStrip provenance={receptor.provenance ?? []} />
@@ -222,7 +282,7 @@ function OverviewTab({
 
       <div className="space-y-4">
         <div className="panel p-5">
-          <SectionTitle eyebrow="Signalling" title="Signal transduction" />
+          <SectionTitle eyebrow="Signaling" title="Signal transduction" />
           {coupling.length ? (
             <>
               <p className="mb-2.5 text-xs text-[var(--color-ink-faint)]">

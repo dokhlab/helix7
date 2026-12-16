@@ -14,7 +14,7 @@ const DESCRIPTIONS: Record<string, string> = {
   B1: "Secretin-family receptors for large peptide hormones such as GLP-1, glucagon, and PTH. Major metabolic and endocrine targets.",
   B2: "Adhesion GPCRs with large extracellular domains and self-cleaving GAIN domains. Roles in development and immunity; largely under-explored.",
   C: "Dimeric receptors with large Venus-flytrap ligand domains — metabotropic glutamate, GABA-B, calcium-sensing, and taste-1 receptors.",
-  F: "Frizzled and Smoothened receptors transducing Wnt and Hedgehog signalling. Central to development and oncology.",
+  F: "Frizzled and Smoothened receptors transducing Wnt and Hedgehog signaling. Central to development and oncology.",
   T2: "Bitter taste receptors, expressed in the tongue and, surprisingly, throughout the body.",
   O1: "Human class I odorant receptors (the OR51/52/56 families) — the ancestral “fish-like” clade humans share with aquatic vertebrates. A small group, but all human genes.",
   O2: "Human class II (“tetrapod”) odorant receptors — the single largest gene family in the human genome.",

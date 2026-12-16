@@ -5,7 +5,7 @@
  *
  * Dark-first "instrument panel" aesthetic: near-black field, a single
  * luminous teal accent for interaction, and a categorical palette keyed
- * to the seven GPCR classes so colour means the same thing everywhere.
+ * to the seven GPCR classes so color means the same thing everywhere.
  * ------------------------------------------------------------------ */
 
 @theme {
@@ -69,6 +69,50 @@ html {
   color-scheme: dark;
   scroll-behavior: smooth;
 }
+
+/* Light theme: the same tokens on a white field. Class, level and action
+ * hues are darkened so each keeps at least 3:1 contrast against white, and
+ * the set stays distinguishable for color-vision deficiencies (Okabe-Ito
+ * based). Chosen with the header toggle or ?theme=light. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-void: #ffffff;
+  --color-abyss: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f5f9;
+  --color-surface-3: #e2e8f0;
+  --color-line: #d5dde8;
+  --color-line-bright: #b4c0d0;
+  --color-ink: #0f172a;
+  --color-ink-muted: #3f4d61;
+  --color-ink-faint: #5d6b80;
+  --color-helix: #0b7a70;
+  --color-helix-bright: #0f766e;
+  --color-helix-deep: #115e59;
+  --color-plasma: #6d28d9;
+  --color-plasma-bright: #6d28d9;
+  --color-class-a: #00796b;
+  --color-class-b1: #0072b2;
+  --color-class-b2: #7b3fb5;
+  --color-class-c: #a86a00;
+  --color-class-d1: #b8327a;
+  --color-class-f: #c0392b;
+  --color-class-t2: #4d7c0f;
+  --color-class-o1: #55657a;
+  --color-class-o2: #7c8da3;
+  --color-class-other: #475569;
+  --color-tclin: #047857;
+  --color-tchem: #0369a1;
+  --color-tbio: #a86a00;
+  --color-tdark: #475569;
+  --color-agonist: #047857;
+  --color-partial: #4d7c0f;
+  --color-antagonist: #c0392b;
+  --color-inverse: #c2540a;
+  --color-allosteric: #7b3fb5;
+}
+html[data-theme="light"] body::before { display: none; }
+html[data-theme="light"] ::selection { color: #0f172a; }
 
 body {
   background: var(--color-void);

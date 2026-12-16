@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { GlobalSearch } from "@/components/GlobalSearch";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { getMeta } from "@/lib/data";
 import "./globals.css";
 
@@ -36,6 +37,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Set the theme before first paint: ?theme=light|dark wins, then the saved choice. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var q=new URLSearchParams(location.search).get('theme');var t=(q==='light'||q==='dark')?q:localStorage.getItem('helix7-theme');if(t==='light')document.documentElement.dataset.theme='light';}catch(e){}",
+          }}
+        />
+      </head>
       {/* suppressHydrationWarning: browser extensions (Grammarly, etc.) inject
           attributes on <body> before React hydrates, which would otherwise
           trip a benign hydration mismatch warning. */}
@@ -53,8 +63,9 @@ export default function RootLayout({
 function SiteHeader() {
   const nav = [
     { href: "/browse", label: "Browse" },
-    { href: "/tree", label: "Phylogeny" },
+    { href: "/tree", label: "Classification tree" },
     { href: "/classes", label: "Classes" },
+    { href: "/download", label: "Download" },
     { href: "/docs", label: "Docs" },
   ];
   return (
@@ -99,6 +110,7 @@ function SiteHeader() {
         <div className="ml-auto w-full max-w-xs">
           <GlobalSearch />
         </div>
+        <ThemeToggle />
       </div>
     </header>
   );
@@ -176,6 +188,24 @@ async function SiteFooter() {
               className="text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-helix)]"
             >
               Documentation
+            </Link>
+            <Link
+              href="/docs/api"
+              className="text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-helix)]"
+            >
+              API
+            </Link>
+            <Link
+              href="/download"
+              className="text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-helix)]"
+            >
+              Download
+            </Link>
+            <Link
+              href="/releases"
+              className="text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-helix)]"
+            >
+              Releases
             </Link>
             <Link
               href="/docs/licenses"

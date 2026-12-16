@@ -1,12 +1,12 @@
 /**
- * Structural anatomy of a GPCR — a detailed, labelled cross-section through the
+ * Structural anatomy of a GPCR — a detailed, labeled cross-section through the
  * plasma membrane. Cylindrical seven-transmembrane helices sit in a
  * phospholipid bilayer; the extracellular face carries the N-terminus and the
  * orthosteric/allosteric ligand pockets; the intracellular face couples to the
  * heterotrimeric G protein and, once the C-terminal tail is phosphorylated, to
  * β-arrestin.
  *
- * Pure SVG so it renders on the server. The bundle is centred in the canvas and
+ * Pure SVG so it renders on the server. The bundle is centered in the canvas and
  * all callout labels sit clear of the drawing with dedicated leader lines.
  */
 
@@ -19,10 +19,10 @@ const MEM_MID = 232;
 const HELIX_TOP = 151;
 const HELIX_BOT = 313;
 
-// Seven helices, centred in the canvas.
+// Seven helices, centered in the canvas.
 const HELIX_W = 44;
 const STEP = 60;
-const HX = Array.from({ length: 7 }, (_, i) => 280 + i * STEP); // 280..640, centre 460
+const HX = Array.from({ length: 7 }, (_, i) => 280 + i * STEP); // 280..640, center 460
 const CAP_DY = [0, -6, 3, -5, 3, -6, 0];
 
 const C = {
@@ -39,7 +39,7 @@ const C = {
   faint: "var(--color-ink-faint)",
 };
 
-const ORTHO_X = (HX[3] + HX[4]) / 2; // pocket centre between TM4 and TM5
+const ORTHO_X = (HX[3] + HX[4]) / 2; // pocket center between TM4 and TM5
 
 export function ReceptorAnatomy() {
   return (
@@ -141,7 +141,7 @@ export function ReceptorAnatomy() {
             <circle cx="452" cy="382" r="40" fill="url(#gAlpha)" />
             <text x="452" y="389" textAnchor="middle" style={sub(18)}>α</text>
           </g>
-          {/* label centred directly beneath the G protein, clear of every line */}
+          {/* label centered directly beneath the G protein, clear of every line */}
           <text x="466" y="446" textAnchor="middle" style={{ fontSize: 12, fill: C.intra }}>
             Heterotrimeric G protein (α, β, γ)
           </text>

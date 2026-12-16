@@ -2,7 +2,7 @@
 
 Neither the GPCRdb REST API nor the GtoPdb CSVs expose G-protein coupling in an
 ingestible form, so Helix7 assigns the *primary* transducer for the
-well-characterised receptor families from canonical pharmacology (the coupling
+well-characterized receptor families from canonical pharmacology (the coupling
 of, e.g., β-adrenoceptors to Gs or µ-opioid to Gi/o is textbook and stable).
 Receptors outside the curated set are left unannotated rather than guessed, and
 the UI links out to GPCRdb for those.
@@ -16,14 +16,16 @@ from __future__ import annotations
 
 import datetime as dt
 
-from common import read_out, write_out
+from common import read_out, record_report, write_out
 
 RETRIEVED = dt.datetime.now(dt.timezone.utc).isoformat()
 
+# This table is typed by hand in this file. It is not read from any database
+# and carries no per-receptor reference; the site says so wherever it is shown.
 PROVENANCE = {
-    "source": "GtoPdb",
-    "url": "https://www.guidetopharmacology.org",
-    "licence": "Curated from canonical pharmacology (IUPHAR/BPS)",
+    "source": "Helix7 curation",
+    "url": "https://github.com/dokhlab/helix7/blob/main/etl/s09_coupling.py",
+    "license": "Hand-curated table of primary transducers; no per-receptor reference",
     "retrievedAt": RETRIEVED,
 }
 
@@ -124,11 +126,19 @@ def main() -> None:
             r["gProteinCoupling"] = []
             continue
         r["gProteinCoupling"] = [
-            {"family": f, "primary": True, "source": "GtoPdb"} for f in fams
+            {"family": f, "primary": True, "source": "Helix7 curation"} for f in fams
         ]
         if PROVENANCE not in r["provenance"]:
             r["provenance"].append(PROVENANCE)
         n += 1
+    record_report(
+        "coupling",
+        {
+            "receptorsAnnotated": n,
+            "source": "hand-curated table in etl/s09_coupling.py",
+            "perRecordReference": False,
+        },
+    )
     print(f"annotated primary coupling for {n}/{len(receptors)} receptors")
     write_out("receptors.json", receptors)
 

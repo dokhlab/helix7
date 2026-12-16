@@ -11,7 +11,7 @@ import { DocsNav } from "@/components/edu/DocsNav";
 export const metadata = {
   title: "Citation & Licenses",
   description:
-    "Data sources, licences, and required attributions for Helix7, plus how to cite the resource.",
+    "Data sources, licenses, and required attributions for Helix7, plus how to cite the resource.",
 };
 
 export default function LicensesPage() {
@@ -25,7 +25,7 @@ export default function LicensesPage() {
       <h1 className="text-3xl font-bold tracking-tight">Citation &amp; licenses</h1>
       <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[var(--color-ink-muted)]">
         Helix7 integrates and redistributes data from established public
-        resources. Each is credited below with its licence and required citation.
+        resources. Each is credited below with its license and required citation.
         Every receptor page also carries source links for the specific values it
         shows, so attribution travels with the data.
       </p>
@@ -53,7 +53,7 @@ export default function LicensesPage() {
               {HELIX7_LICENSE}
             </a>
             <span className="text-[var(--color-ink-faint)]">
-              — the most restrictive of the licences it builds on, to remain
+              — the most restrictive of the licenses it builds on, to remain
               compatible with the ShareAlike sources.
             </span>
           </div>
@@ -62,7 +62,7 @@ export default function LicensesPage() {
 
       {/* Per-source table */}
       <section className="mt-10">
-        <SectionTitle eyebrow="Provenance" title="Data sources & licences" />
+        <SectionTitle eyebrow="Provenance" title="Data sources & licenses" />
         <div className="space-y-3">
           {SOURCES.map((s) => {
             const lic = LICENSES[s.license];
@@ -111,6 +111,14 @@ export default function LicensesPage() {
                     </>
                   )}
                 </p>
+                {s.moreCitations?.map((c) => (
+                  <p key={c.citationUrl} className="mt-1 text-xs leading-relaxed text-[var(--color-ink-faint)]">
+                    {c.citation}{" "}
+                    <a href={c.citationUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--color-helix)] hover:underline">
+                      link
+                    </a>
+                  </p>
+                ))}
               </div>
             );
           })}

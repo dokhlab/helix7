@@ -36,11 +36,11 @@ MAX_CELL_TYPES = 160
 PROVENANCE = {
     "source": "HPA",
     "url": "https://www.proteinatlas.org",
-    "licence": "CC BY-SA 4.0 — Human Protein Atlas (single-cell type)",
+    "license": "CC BY-SA 4.0 — Human Protein Atlas (single-cell type)",
     "retrievedAt": RETRIEVED,
 }
 
-# Broad cell-class grouping for colour/interpretation in the UI.
+# Broad cell-class grouping for color/interpretation in the UI.
 CELL_CLASS: dict[str, str] = {}
 
 
@@ -80,9 +80,9 @@ def load_single_cell(genes: set[str]) -> dict[str, list[dict]]:
         name = next(n for n in zf.namelist() if n.endswith(".tsv"))
         with zf.open(name) as fh:
             reader = csv.DictReader(io.TextIOWrapper(fh, "utf-8"), delimiter="\t")
-            # value column is "nCPM" (normalised counts per million)
+            # value column is "nCPM" (normalized counts per million)
             for row in reader:
-                gene = (row.get("Gene name") or "").strip()
+                gene = (row.get("Gene") or "").strip()
                 if gene not in genes:
                     continue
                 cell = (row.get("Cell type") or "").strip()
@@ -108,21 +108,13 @@ def main() -> None:
     print("=== Helix7 ETL stage 2b: HPA single-cell expression ===")
     receptors = read_out("receptors.json")
 
-    wanted: set[str] = set()
-    for r in receptors:
-        wanted.add(r["gene"])
-        wanted.update(r.get("geneSynonyms") or [])
-
+    wanted = {e for r in receptors for e in r.get("ensemblIds") or []}
     sc = load_single_cell(wanted)
 
     matched = 0
     for r in receptors:
-        rows = sc.get(r["gene"])
-        if not rows:
-            for syn in r.get("geneSynonyms") or []:
-                if syn in sc:
-                    rows = sc[syn]
-                    break
+        ens = next((e for e in r.get("ensemblIds") or [] if e in sc), None)
+        rows = sc.get(ens) if ens else None
         if not rows:
             r["singleCell"] = []
             continue

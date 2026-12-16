@@ -4,9 +4,9 @@ import { ClassificationGuide } from "@/components/edu/ClassificationGuide";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Phylogeny",
+  title: "Classification tree",
   description:
-    "A radial dendrogram of the entire human GPCRome, organised by classification and coloured by receptor class.",
+    "A radial tree of the entire human GPCRome, laid out by the GPCRdb classification hierarchy (class, ligand type, family, receptor) and colored by receptor class. It is not a sequence phylogeny.",
 };
 
 export default async function TreePage() {
@@ -18,13 +18,18 @@ export default async function TreePage() {
 
   return (
     <div className="mx-auto max-w-[1100px] px-5 py-8">
-      <div className="mono-label mb-1">Phylogeny</div>
-      <h1 className="text-2xl font-semibold tracking-tight">The GPCRome tree</h1>
-      <p className="mt-1 max-w-2xl text-sm text-[var(--color-ink-muted)]">
-        Every human GPCR arranged by classification. Leaf size scales with
-        development interest, colour marks the class. Search by gene symbol or
-        receptor name (e.g. ADRB2, dopamine receptor, mu opioid) to highlight one or more receptors and trace their lineage; hover to
-        inspect, click a leaf to open it.
+      <div className="mono-label mb-1">Classification tree</div>
+      <h1 className="text-2xl font-semibold tracking-tight">Classification tree of the human GPCRome</h1>
+      <p className="mt-1 max-w-2xl text-sm text-[var(--color-ink-muted)]" data-testid="tree-basis">
+        The layout follows the GPCRdb classification hierarchy (class → ligand type → family → receptor) and
+        is not a sequence phylogeny.
+      </p>
+      <p className="mt-2 max-w-2xl text-sm text-[var(--color-ink-muted)]">
+        Leaf size scales with development interest, color marks the class. Search by gene symbol or
+        receptor name (e.g. ADRB2, dopamine receptor, mu opioid) to highlight one or more receptors and trace
+        their path through the hierarchy; hover to inspect, click a leaf to open it. Click a class, ligand-type
+        or family node to collapse or expand its branch; zoom with the mouse wheel, a pinch or the buttons, and
+        drag to pan.
       </p>
 
       <div className="mt-6">

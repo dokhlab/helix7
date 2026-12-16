@@ -3,6 +3,7 @@ import Link from "next/link";
 const PAGES = [
   { href: "/docs", label: "About & Methods" },
   { href: "/docs/biology", label: "GPCR Biology" },
+  { href: "/docs/api", label: "API" },
   { href: "/docs/licenses", label: "Citation & Licenses" },
 ];
 

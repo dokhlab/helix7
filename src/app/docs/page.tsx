@@ -65,14 +65,14 @@ export default async function DocsPage() {
           classic <strong className="text-[var(--color-ink)]">A–F</strong>{" "}
           nomenclature and the{" "}
           <strong className="text-[var(--color-ink)]">GRAFS</strong> grouping are
-          stored, and colour is used consistently across the site to mean class.
+          stored, and color is used consistently across the site to mean class.
         </p>
         <p>
           Two tiers are treated differently. The{" "}
           {stats ? nf.format(stats.nonOlfactoryCount) : "~400"} non-olfactory
           receptors receive full treatment. The{" "}
           {stats ? nf.format(stats.olfactoryCount) : "~400"} olfactory receptors
-          are included for completeness and for the phylogeny, but carry sparse
+          are included for completeness and for the classification tree, but carry sparse
           pharmacology and are hidden from browse by default.
         </p>
       </Doc>
@@ -93,68 +93,109 @@ export default async function DocsPage() {
 
       <Doc id="structure" title="Structure">
         <p>
-          Each receptor lists every experimental structure solved for it in the
-          PDB, sorted by resolution, with method and activation state. The 3D
-          viewer renders the best-resolution structure as an interactive cartoon;
-          when no experimental structure exists, it falls back to the receptor’s
-          AlphaFold model, so every receptor shows something. The chain is
-          rainbow-coloured N→C so the seven transmembrane helices read clearly.
+          The structure count of a receptor is the number of experimental
+          structures of the <em>human</em> receptor that GPCRdb has annotated,
+          listed with method, resolution and activation state. Every listed
+          entry is checked against RCSB PDB when the release is built: it must
+          resolve there and RCSB must map it to the receptor&rsquo;s UniProt
+          accession. PDB entries that RCSB maps to the accession and GPCRdb does
+          not list (entries newer than GPCRdb&rsquo;s release, and receptor
+          fragments or peptides in complex with another protein) are shown in a
+          separate list and are not counted. The 3D viewer renders the
+          best-resolution structure; when none exists it shows the
+          receptor&rsquo;s AlphaFold model. Where GPCRdb provides them, generic
+          residue numbers are shown with the sequence.
         </p>
       </Doc>
 
       <Doc id="ligands" title="Ligands & pharmacology">
         <p>
-          Ligand interactions are integrated from three sources: the{" "}
-          <strong>Guide to Pharmacology</strong> (expert-curated, with clean
-          mechanism-of-action typing), <strong>ChEMBL</strong> (comprehensive
-          quantitative medicinal-chemistry data, target-mapped to the human
-          receptor), and <strong>PubChem BioAssay</strong> (additional
-          target-mapped assays and deposited screens). Where a source classifies
-          it, each ligand is typed by pharmacological action —{" "}
+          Ligand data come from three sources, each read separately and merged
+          in one documented step: the <strong>Guide to Pharmacology</strong>{" "}
+          (expert-curated interactions), <strong>ChEMBL</strong> (exact values
+          with a pChEMBL, assigned to the single human protein target with
+          confidence score 9, no mutant receptor, no ChEMBL validity warning or
+          duplicate flag; salts are folded into the parent molecule), and{" "}
+          <strong>PubChem BioAssay</strong> (active or unspecified outcomes with
+          an exact value, excluding assays that ChEMBL or the Guide deposited
+          there, which are read from the source instead).
+        </p>
+        <p>
+          <strong>One compound, one row.</strong> Two source entries are the same
+          compound when their full InChIKeys are equal, when the Guide names the
+          ChEMBL identifier, or when they share a normalized name and do not
+          carry different InChIKeys. Compounds with different InChIKeys (salts,
+          stereoisomers) are never merged by name.
+        </p>
+        <p>
+          <strong>One record per receptor, compound and assay type.</strong> The
+          value shown is a real measurement with its own reference, not an
+          average: the Guide&rsquo;s value where it curated one, otherwise the
+          median of the independent measurements. The number of measurements and
+          their range are shown beside it, and every measurement can be listed.
+          A value that many molecules of one assay share is an assay constant
+          (for example the radioligand&rsquo;s K<sub>d</sub>), not a measurement
+          of those molecules, and is withheld; the rule and the counts are in
+          the release manifest.
+        </p>
+        <p>
+          <strong>Action</strong> (
           <ActionSwatch color="var(--color-agonist)">agonist</ActionSwatch>,{" "}
           <ActionSwatch color="var(--color-partial)">partial agonist</ActionSwatch>,{" "}
           <ActionSwatch color="var(--color-antagonist)">antagonist</ActionSwatch>,{" "}
-          <ActionSwatch color="var(--color-inverse)">inverse agonist</ActionSwatch>,
-          and{" "}
+          <ActionSwatch color="var(--color-inverse)">inverse agonist</ActionSwatch>,{" "}
           <ActionSwatch color="var(--color-allosteric)">allosteric modulator</ActionSwatch>
-          . Affinities (Ki, IC50, EC50, Kd) are normalised to nanomolar, and each
-          measurement links to the PubMed paper it was reported in. Because these
-          sources overlap, ligands are de-duplicated across them by InChIKey and
-          name, and equivalent measurements are merged — so counts reflect
-          distinct compounds, not repeated records. The potency strip plot shows
-          every quantitative measurement on the −log₁₀(M) scale, where higher
-          means more potent. The atlas currently holds{" "}
-          {stats ? nf.format(stats.bioactivityCount) : "tens of thousands of"}{" "}
-          interaction records across{" "}
-          {stats ? nf.format(stats.ligandCount) : "thousands of"} distinct
-          ligands.
+          ) is taken, in this order, from the Guide, from ChEMBL&rsquo;s curated
+          drug mechanism for the receptor, or from ChEMBL&rsquo;s action type on
+          the activity. It is never inferred from an assay description; a
+          compound with none of these is labeled <em>Not annotated</em>, and
+          disagreements between sources are shown.
+        </p>
+        <p>
+          <strong>Every value is traceable.</strong> Each record carries the
+          species of the receptor as the source states it, the publication (PMID,
+          DOI or patent) where the source gives one, and always the identifier of
+          the source record it was read from. Every PubMed identifier is checked
+          against NCBI when the release is built. A compound is flagged{" "}
+          <em>approved</em> when ChEMBL lists it at maximum phase 4 or the Guide
+          marks it approved; a receptor&rsquo;s approved-drug count includes only
+          approved compounds with a Guide-curated interaction or a ChEMBL drug
+          mechanism at that receptor. The current release holds{" "}
+          {stats ? nf.format(stats.bioactivityCount) : "—"} records for{" "}
+          {stats ? nf.format(stats.ligandCount) : "—"} compounds.
         </p>
       </Doc>
 
       <Doc id="expression" title="Expression across the body">
         <p>
           Tissue expression is the Human Protein Atlas consensus RNA dataset
-          (normalised nTPM across 50 tissues). On each receptor page the values
-          drive two linked views: a stylised anatomical figure whose organ
-          systems are shaded by peak expression, and a ranked bar chart of the
-          top tissues. Tissues are rolled up into organ systems (nervous,
-          cardiovascular, digestive, and so on) so a receptor can be browsed by
-          the system it acts in.
+          (normalized nTPM
+          {stats?.tissueCount ? ` across ${stats.tissueCount} tissues` : ""}),
+          joined to each receptor by the Ensembl gene identifier that UniProt
+          gives for its accession, never by gene-symbol synonyms. On each
+          receptor page the values drive two linked views: a stylised anatomical
+          figure whose organ systems are shaded by peak expression, and a ranked
+          bar chart of the top tissues. Tissues are rolled up into organ systems
+          so a receptor can be browsed by the system it acts in.
         </p>
       </Doc>
 
       <Doc id="disease" title="Disease & genetic associations">
         <p>
           Disease links come from the Open Targets Platform, which integrates
-          genetic, clinical, literature, and animal-model evidence into a single
-          association score per target–disease pair. Helix7 shows each
-          receptor’s top-scoring diseases with the evidence datatypes behind the
-          score, plus the therapeutic areas they fall under. Across the atlas,
-          receptors connect to{" "}
-          {stats ? nf.format(stats.diseaseCount) : "thousands of"} distinct
-          diseases. Curated single-variant data (ClinVar/gnomAD) is a planned
-          addition; today the genetic signal is captured in the association
-          scores.
+          genetic, clinical, literature, and animal-model evidence into one
+          association score per target&ndash;disease pair. Helix7 shows each
+          receptor&rsquo;s top-scoring diseases, each linked by its Open Targets
+          disease identifier, and the therapeutic areas they fall under. Across
+          the atlas, receptors connect to{" "}
+          {stats ? nf.format(stats.diseaseCount) : "—"} distinct diseases.
+        </p>
+        <p>
+          Genetic variants are the ClinVar variation records of the receptor
+          gene (GRCh38, single-gene records), shown with ClinVar&rsquo;s own
+          classification, review status and conditions, and the gnomAD v4
+          allele frequency of the same allele where gnomAD holds it. Helix7 does
+          not reinterpret any classification.
         </p>
       </Doc>
 
@@ -173,24 +214,29 @@ export default async function DocsPage() {
             Target Development Level
           </strong>{" "}
           in the Pharos convention:{" "}
-          <strong style={{ color: "var(--color-tclin)" }}>Tclin</strong> (an
-          approved drug acts on it),{" "}
-          <strong style={{ color: "var(--color-tchem)" }}>Tchem</strong> (a
-          potent ligand exists),{" "}
-          <strong style={{ color: "var(--color-tbio)" }}>Tbio</strong> (biology
-          known, no potent ligand), and{" "}
-          <strong style={{ color: "var(--color-tdark)" }}>Tdark</strong>{" "}
-          (essentially unstudied).
+          <strong style={{ color: "var(--color-tclin)" }}>Tclin</strong> (at
+          least one approved drug with a Guide-curated interaction or a ChEMBL
+          drug mechanism at the receptor),{" "}
+          <strong style={{ color: "var(--color-tchem)" }}>Tchem</strong> (no such
+          drug, and at least one record with potency of 1 µM or better),{" "}
+          <strong style={{ color: "var(--color-tbio)" }}>Tbio</strong> (neither,
+          and a disease association or tissue expression is recorded), and{" "}
+          <strong style={{ color: "var(--color-tdark)" }}>Tdark</strong> (none of
+          these). The levels are assigned by Helix7 from its own data with these
+          rules; they are not copied from Pharos and can differ from it. The
+          literature count is the number of PubMed records matching the gene
+          symbol or the GPCRdb receptor name in title or abstract; the exact
+          query is stored with each receptor.
         </p>
       </Doc>
 
-      <Doc id="sources" title="Data sources & licences">
+      <Doc id="sources" title="Data sources & licenses">
         <p>
           Helix7 aggregates public data and preserves attribution on every
           record. Each receptor page carries source links, and the underlying
           databases are listed below — see the{" "}
           <Link href="/docs/licenses">Citation &amp; licenses</Link> page for the
-          full licences and required citations.
+          full licenses and required citations.
         </p>
         <div className="mt-4 space-y-2 not-prose">
           {SOURCES.map((s) => (
@@ -218,14 +264,26 @@ export default async function DocsPage() {
 
       <Doc id="pipeline" title="How the data is assembled">
         <p>
-          A reproducible Python pipeline builds the atlas in stages: it seeds the
-          receptor list and structures from GPCRdb, enriches with expression from
-          the Human Protein Atlas, adds ligands and assays from the Guide to
-          Pharmacology, layers disease associations from Open Targets, computes
-          literature counts from PubMed, derives the development-interest score,
-          and loads everything into MariaDB with a full-text index for search. Every
-          network response is cached, so the build is reproducible and re-runs
-          are cheap. The data is refreshed periodically as the sources update.
+          A staged Python pipeline builds each release. It takes the receptor
+          list, classification and structures from GPCRdb; resolves every
+          accession in UniProtKB for names and for the Ensembl, NCBI Gene and
+          HGNC identifiers that join the other sources; cross-checks structures
+          against RCSB PDB; reads expression from the Human Protein Atlas,
+          ligand data from the Guide to Pharmacology, ChEMBL and PubChem, disease
+          associations from Open Targets, and variants from ClinVar and gnomAD;
+          merges the ligand sources; validates every PubMed identifier; computes
+          the development-interest score; and loads MariaDB. Each stage records
+          the upstream version it read and what it kept, dropped and withheld in
+          a release manifest. Releases are versioned and archived; the manifest,
+          bulk files and the REST API are described under{" "}
+          <Link href="/download">Download</Link> and{" "}
+          <Link href="/docs/api">API</Link>.
+        </p>
+        <p>
+          A receptor is linked to ChEMBL only when its UniProt accession is a
+          component of exactly one single-protein human target; a receptor whose
+          accession UniProt maps to no Ensembl gene has no expression or disease
+          data. These cases are counted in the manifest rather than guessed.
         </p>
       </Doc>
 
@@ -270,7 +328,7 @@ const TOC = [
   ["expression", "Expression"],
   ["disease", "Disease"],
   ["score", "Development score"],
-  ["sources", "Sources & licences"],
+  ["sources", "Sources & licenses"],
   ["pipeline", "Pipeline"],
   ["limits", "Limitations"],
 ];

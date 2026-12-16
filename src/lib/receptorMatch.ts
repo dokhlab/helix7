@@ -9,9 +9,9 @@ export interface GeneOption {
   name: string;
   classCode?: string;
   aliases: string[];
-  /** Normalised words from the receptor's own symbol, names and synonyms. */
+  /** Normalized words from the receptor's own symbol, names and synonyms. */
   terms: Set<string>;
-  /** Normalised words from its family, ligand group and class ("dopamine", "peptide"). */
+  /** Normalized words from its family, ligand group and class ("dopamine", "peptide"). */
   groupTerms: Set<string>;
 }
 

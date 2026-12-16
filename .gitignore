@@ -28,3 +28,7 @@ paper/
 
 # logo source art (regenerate transparent assets from this)
 helix7-logo-source.png
+etl/out-warm/
+
+# Release archive written by the ETL (HELIX7_RELEASE_DIR)
+/releases/

@@ -18,7 +18,7 @@ interface Mechanism {
 }
 
 const BASAL = 0.18; // constitutive activity of a receptor with some basal tone
-const EC50 = 0; // log units, centred
+const EC50 = 0; // log units, centered
 
 function sigmoid(x: number, top: number, bottom: number, ec50 = EC50, n = 1) {
   return bottom + (top - bottom) / (1 + Math.pow(10, (ec50 - x) * n));

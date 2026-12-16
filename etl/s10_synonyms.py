@@ -8,12 +8,12 @@ antigens…). We pull UniProt's protein-name block per accession and fold every
 variant into two search fields on each receptor:
 
   searchTerms      – the readable list (kept for reference/debug)
-  searchNorm       – all terms normalised to lowercase latin words, Greek
+  searchNorm       – all terms normalized to lowercase latin words, Greek
                      letters spelled out and subscripts flattened, space-joined
   searchCondensed  – searchNorm with spaces removed, so "beta2" matches
                      "beta 2" and "5ht2a" matches "5-HT2A"
 
-Normalisation here MUST mirror `normalizeSearch()` in src/lib/data.ts.
+Normalization here MUST mirror `normalizeSearch()` in src/lib/data.ts.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from common import fetch_json, read_out, write_out
+from common import read_out, write_out
 
 UNIPROT_URL = "https://rest.uniprot.org/uniprotkb/{acc}.json"
 
@@ -47,40 +47,6 @@ def normalize(s: str | None) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-def uniprot_names(acc: str) -> list[str]:
-    """Recommended, alternative, short and CD-antigen names from UniProt."""
-    data = fetch_json(UNIPROT_URL.format(acc=acc))
-    if not data:
-        return []
-    names: list[str] = []
-    desc = data.get("proteinDescription") or {}
-
-    def take(block: dict) -> None:
-        full = (block.get("fullName") or {}).get("value")
-        if full:
-            names.append(full)
-        for sh in block.get("shortNames") or []:
-            if sh.get("value"):
-                names.append(sh["value"])
-
-    if desc.get("recommendedName"):
-        take(desc["recommendedName"])
-    for alt in desc.get("alternativeNames") or []:
-        take(alt)
-    for cd in desc.get("cdAntigenNames") or []:
-        if cd.get("value"):
-            names.append(cd["value"])
-    # gene-level names/synonyms too
-    for gene in data.get("genes") or []:
-        gn = (gene.get("geneName") or {}).get("value")
-        if gn:
-            names.append(gn)
-        for syn in gene.get("synonyms") or []:
-            if syn.get("value"):
-                names.append(syn["value"])
-    return names
-
-
 def main() -> None:
     print("=== Helix7 ETL stage 10: search synonyms (UniProt) ===")
     receptors = read_out("receptors.json")
@@ -89,9 +55,8 @@ def main() -> None:
         terms: list[str] = [r.get("gene", ""), r.get("name", ""), r.get("entryName", ""),
                             r.get("uniprot", "")]
         terms += r.get("geneSynonyms") or []
-        acc = r.get("uniprot")
-        if acc:
-            terms += uniprot_names(acc)
+        if r.get("uniprotNames"):  # fetched in batches by stage 1b
+            terms += r["uniprotNames"]
             enriched += 1
 
         # unique, order-preserving readable list
@@ -102,7 +67,7 @@ def main() -> None:
                 seen.add(t.lower())
                 readable.append(t)
 
-        # normalised word set (deduped) and condensed form
+        # normalized word set (deduped) and condensed form
         words: list[str] = []
         wseen = set()
         for t in readable:

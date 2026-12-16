@@ -1,7 +1,7 @@
 """Stage 2 — Human Protein Atlas: tissue expression for the body map.
 
 Uses the consensus RNA dataset (51 tissues, nTPM). Each tissue is rolled up into
-an organ system so the anatomical view can colour whole regions.
+an organ system so the anatomical view can color whole regions.
 
 Source: https://www.proteinatlas.org  (CC BY-SA 4.0)
 """
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import httpx
 
-from common import CACHE_DIR, USER_AGENT, read_out, write_out
+from common import CACHE_DIR, USER_AGENT, fetch_text, read_out, record_report, record_source, write_out
 
 HPA_URL = "https://www.proteinatlas.org/download/tsv/rna_tissue_consensus.tsv.zip"
 BULK = CACHE_DIR / "bulk"
@@ -29,7 +29,7 @@ RETRIEVED = dt.datetime.now(dt.timezone.utc).isoformat()
 PROVENANCE = {
     "source": "HPA",
     "url": "https://www.proteinatlas.org",
-    "licence": "CC BY-SA 4.0 — Human Protein Atlas",
+    "license": "CC BY-SA 4.0 — Human Protein Atlas",
     "retrievedAt": RETRIEVED,
 }
 
@@ -102,8 +102,17 @@ def ensure_archive() -> None:
         ARCHIVE.write_bytes(resp.content)
 
 
+def hpa_version() -> str | None:
+    """The release number printed on the HPA download page (e.g. "26.0")."""
+    import re as _re
+
+    page = fetch_text("https://www.proteinatlas.org/about/download") or ""
+    m = _re.search(r"Protein Atlas version\s*([0-9]+(?:\.[0-9]+)*)", page)
+    return m.group(1) if m else None
+
+
 def load_expression(genes: set[str]) -> dict[str, list[dict]]:
-    """gene symbol -> [{tissue, organSystem, value, unit, source}], desc by value."""
+    """Ensembl gene id -> [{tissue, organSystem, value, unit, source}], desc by value."""
     ensure_archive()
     print("· parsing HPA consensus TSV")
     by_gene: dict[str, list[dict]] = defaultdict(list)
@@ -113,7 +122,7 @@ def load_expression(genes: set[str]) -> dict[str, list[dict]]:
         with zf.open(name) as fh:
             reader = csv.DictReader(io.TextIOWrapper(fh, "utf-8"), delimiter="\t")
             for row in reader:
-                gene = (row.get("Gene name") or "").strip()
+                gene = (row.get("Gene") or "").strip()
                 if gene not in genes:
                     continue
                 tissue = (row.get("Tissue") or "").strip()
@@ -140,40 +149,56 @@ def main() -> None:
     print("=== Helix7 ETL stage 2: Human Protein Atlas expression ===")
     receptors = read_out("receptors.json")
 
-    # Match on primary gene symbol, falling back to synonyms.
-    wanted: set[str] = set()
-    for r in receptors:
-        wanted.add(r["gene"])
-        wanted.update(r.get("geneSynonyms") or [])
-
+    # Join on the Ensembl gene id UniProt cross-references (stage 1b), never on
+    # gene-symbol synonyms: a synonym of one gene can be the symbol of another.
+    wanted = {e for r in receptors for e in r.get("ensemblIds") or []}
     expr = load_expression(wanted)
 
     matched = 0
+    unmatched: list[str] = []
+    unmapped_tissues: set[str] = set()
+    tissues: set[str] = set()
     for r in receptors:
-        rows = expr.get(r["gene"])
-        if not rows:
-            for syn in r.get("geneSynonyms") or []:
-                if syn in expr:
-                    rows = expr[syn]
-                    break
-        if not rows:
+        ens = next((e for e in r.get("ensemblIds") or [] if e in expr), None)
+        if not ens:
+            if r.get("ensemblIds"):
+                unmatched.append(r["gene"])
+                r["ensemblId"] = r["ensemblIds"][0]
             continue
+        r["ensemblId"] = ens
+        rows = expr[ens]
         matched += 1
         r["expression"] = rows
-        systems = sorted(
+        tissues.update(row["tissue"] for row in rows)
+        unmapped_tissues.update(row["tissue"] for row in rows if row["organSystem"] == "Other")
+        r["organSystems"] = sorted(
             {
                 row["organSystem"]
                 for row in rows
                 if row["value"] >= EXPRESSION_THRESHOLD and row["organSystem"] != "Other"
             }
         )
-        r["organSystems"] = systems
         r["provenance"].append(PROVENANCE)
 
-    print(f"\n{matched}/{len(receptors)} receptors have HPA expression data")
-    non_olf = [r for r in receptors if not r["isOlfactory"]]
-    non_olf_matched = sum(1 for r in non_olf if r["expression"])
-    print(f"  non-olfactory coverage: {non_olf_matched}/{len(non_olf)}")
+    version = hpa_version()
+    record_source(
+        "Human Protein Atlas", version=version, retrievedAt=RETRIEVED, file=HPA_URL,
+        dataset="rna_tissue_consensus (nTPM)",
+    )
+    record_report(
+        "hpa",
+        {
+            "tissues": len(tissues),
+            "tissueNames": sorted(tissues),
+            "tissuesWithoutOrganSystem": sorted(unmapped_tissues),
+            "receptorsWithExpression": matched,
+            "receptorsWithEnsemblIdButNoHpaRow": sorted(unmatched),
+            "receptorsWithoutEnsemblId": sorted(r["gene"] for r in receptors if not r.get("ensemblIds")),
+        },
+    )
+    print(f"\n{matched}/{len(receptors)} receptors have HPA expression data (HPA version {version}, {len(tissues)} tissues)")
+    if unmapped_tissues:
+        print(f"  ! tissues with no organ system: {sorted(unmapped_tissues)}")
 
     write_out("receptors.json", receptors)
 

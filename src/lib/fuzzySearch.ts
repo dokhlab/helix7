@@ -13,7 +13,7 @@ const GREEK: Record<string, string> = {
   υ: "upsilon", φ: "phi", χ: "chi", ψ: "psi", ω: "omega",
 };
 
-/** Keep query normalisation identical to etl/s10_synonyms.py. */
+/** Keep query normalization identical to etl/s10_synonyms.py. */
 export function normalizeSearch(value: string): string {
   if (!value) return "";
   let normalized = "";

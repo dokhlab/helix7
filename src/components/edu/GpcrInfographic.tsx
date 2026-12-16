@@ -3,7 +3,7 @@ import { MiniReceptor, type CycleVariant } from "./MiniReceptor";
 
 /**
  * "GPCR — Structure and Function" infographic. Reproduces a single cohesive
- * poster: an intro + key features, the labelled structure diagram, the five-step
+ * poster: an intro + key features, the labeled structure diagram, the five-step
  * functional cycle with mini schematics, and the common Gα subfamilies.
  */
 
@@ -49,7 +49,7 @@ const CYCLE: {
   },
   {
     n: 4,
-    title: "Signalling & phosphorylation",
+    title: "Signaling & phosphorylation",
     variant: "signaling",
     accent: "var(--color-class-c)",
     body:
@@ -57,11 +57,11 @@ const CYCLE: {
   },
   {
     n: 5,
-    title: "Biased signalling",
+    title: "Biased signaling",
     variant: "biased",
     accent: "var(--color-plasma-bright)",
     body:
-      "G-protein and β-arrestin pathways can be engaged to different extents, producing distinct signalling outputs — biased signalling.",
+      "G-protein and β-arrestin pathways can be engaged to different extents, producing distinct signaling outputs — biased signaling.",
   },
 ];
 
@@ -86,7 +86,7 @@ export function GpcrInfographic() {
             <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
               G protein-coupled receptors are seven-transmembrane (7-TM) receptors
               that sense extracellular signals and activate heterotrimeric G
-              proteins to initiate intracellular signalling cascades.
+              proteins to initiate intracellular signaling cascades.
             </p>
           </div>
 
@@ -164,12 +164,12 @@ export function GpcrInfographic() {
   );
 }
 
-/** Step 5 — three parallel signalling outputs. */
+/** Step 5 — three parallel signaling outputs. */
 function BiasedFlow() {
   const rows = [
     { label: "α", sub: "GTP", color: "var(--color-plasma)", to: "Effector proteins" },
     { label: "βγ", sub: "", color: "var(--color-class-b1)", to: "Effector proteins" },
-    { label: "β-arr", sub: "", color: "var(--color-class-t2)", to: "Signalling pathways" },
+    { label: "β-arr", sub: "", color: "var(--color-class-t2)", to: "Signaling pathways" },
   ];
   return (
     <svg viewBox="0 0 220 168" className="w-full">
