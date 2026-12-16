@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { SingleCellExpression } from "@/lib/types";
 
-/** Colour per broad cell class, so the ranked list reads at a glance. */
+/** Color per broad cell class, so the ranked list reads at a glance. */
 const CLASS_COLOR: Record<string, string> = {
   Neural: "var(--color-plasma-bright)",
   Immune: "var(--color-class-f)",
@@ -15,7 +15,7 @@ const CLASS_COLOR: Record<string, string> = {
 
 /**
  * HPA single-cell type expression — a complementary layer to tissue RNA,
- * showing which cell types a receptor is enriched in (nCPM), coloured by
+ * showing which cell types a receptor is enriched in (nCPM), colored by
  * broad cell class.
  */
 export function SingleCellChart({ cells }: { cells: SingleCellExpression[] }) {

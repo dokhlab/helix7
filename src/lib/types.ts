@@ -6,7 +6,7 @@
  * collections (`bioactivities`, `ligands`, `references`).
  *
  * Every record carries `provenance` so the UI can attribute each value to its
- * source database and satisfy the share-alike licences of GtoPdb / ChEMBL / HPA.
+ * source database and satisfy the share-alike licenses of GtoPdb / ChEMBL / HPA.
  */
 
 /** GPCRdb top-level class codes. */
@@ -43,7 +43,7 @@ export type SourceName =
 export interface Provenance {
   source: SourceName;
   url?: string;
-  licence?: string;
+  license?: string;
   retrievedAt: string; // ISO-8601
 }
 
@@ -96,7 +96,7 @@ export interface Structure {
 }
 
 /* ------------------------------------------------------------------ *
- * Signalling
+ * Signaling
  * ------------------------------------------------------------------ */
 
 export interface GProteinCoupling {
@@ -114,7 +114,7 @@ export interface TissueExpression {
   tissue: string;
   /** Organ system this tissue rolls up into, for the body map. */
   organSystem?: string;
-  /** Normalised expression (nTPM from HPA). */
+  /** Normalized expression (nTPM from HPA). */
   value: number;
   unit: string;
   source: SourceName;
@@ -123,9 +123,9 @@ export interface TissueExpression {
 /** HPA single-cell type expression — a complementary, cell-resolution layer. */
 export interface SingleCellExpression {
   cellType: string;
-  /** Broad grouping for colour and interpretation in the UI. */
+  /** Broad grouping for color and interpretation in the UI. */
   cellClass?: string;
-  /** Normalised expression (nCPM from HPA single-cell). */
+  /** Normalized expression (nCPM from HPA single-cell). */
   value: number;
   unit: string;
   source: SourceName;
@@ -210,9 +210,9 @@ export interface Receptor {
   uniprot: string;
   /** Biological and common names used by the global search box. */
   searchTerms?: string[];
-  /** Normalised, space-joined search words. */
+  /** Normalized, space-joined search words. */
   searchNorm?: string;
-  /** Normalised words with spaces removed. */
+  /** Normalized words with spaces removed. */
   searchCondensed?: string;
   /** Display name with HTML subscripts stripped, e.g. "D2 receptor". */
   name: string;
@@ -330,7 +330,7 @@ export interface Bioactivity {
   isEndogenous?: boolean;
   isPrimaryTarget?: boolean;
   selectivity?: string | null;
-  /** Normalised to nanomolar. */
+  /** Normalized to nanomolar. */
   valueNm: number | null;
   /** -log10(M). */
   pValue?: number | null;

@@ -2,7 +2,7 @@ import { CLASS_COLOR, CLASS_LABEL, TDL_META } from "@/lib/constants";
 import { SOURCE_BY_ID, LICENSES } from "@/lib/sources";
 import type { Provenance } from "@/lib/types";
 
-/** GPCR class chip — coloured dot + code, colour consistent site-wide. */
+/** GPCR class chip — colored dot + code, color consistent site-wide. */
 export function ClassBadge({ code }: { code: string }) {
   const color = CLASS_COLOR[code] ?? "var(--color-ink-faint)";
   return (
@@ -75,7 +75,7 @@ export function SectionTitle({
   );
 }
 
-/** Big labelled stat used on the homepage counters. */
+/** Big labeled stat used on the homepage counters. */
 export function StatTile({
   value,
   label,
@@ -121,7 +121,7 @@ export function MiniBar({
 
 /**
  * Provenance strip — lists the sources whose data appears on the page, each with
- * its licence, so attribution travels with the record (required by the CC BY /
+ * its license, so attribution travels with the record (required by the CC BY /
  * CC BY-SA sources).
  */
 export function ProvenanceStrip({ provenance }: { provenance: Provenance[] }) {
@@ -170,7 +170,7 @@ export function ProvenanceStrip({ provenance }: { provenance: Provenance[] }) {
         })}
       </div>
       <p className="mt-2 text-[11px] text-[var(--color-ink-faint)]">
-        Data redistributed under each source&apos;s licence. See{" "}
+        Data redistributed under each source&apos;s license. See{" "}
         <a href="/docs/licenses" className="text-[var(--color-helix)] hover:underline">
           Citation &amp; licenses
         </a>

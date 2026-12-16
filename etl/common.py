@@ -166,7 +166,7 @@ def strip_html(text: str | None) -> str:
     Names carry HTML: subscript tags (5-HT<sub>1A</sub>) and Greek-letter
     entities (&beta;<sub>2</sub>-adrenoceptor). We convert subscripts to Unicode
     subscript characters, decode entities to their real glyphs (β, α, …), strip
-    any remaining tags, and normalise whitespace.
+    any remaining tags, and normalize whitespace.
     """
     if not text:
         return ""
@@ -272,7 +272,7 @@ _GREEK = {"alpha": "\u03b1", "beta": "\u03b2", "gamma": "\u03b3", "delta": "\u03
 
 
 def norm_name(name: str | None) -> str:
-    """Compound name normalised for matching: case, whitespace and punctuation
+    """Compound name normalized for matching: case, whitespace and punctuation
     removed; HTML markup stripped. Returns "" for names that are identifiers
     rather than names (CHEMBL…, CID …, SID …)."""
     if not name:

@@ -5,7 +5,7 @@
  *
  * Dark-first "instrument panel" aesthetic: near-black field, a single
  * luminous teal accent for interaction, and a categorical palette keyed
- * to the seven GPCR classes so colour means the same thing everywhere.
+ * to the seven GPCR classes so color means the same thing everywhere.
  * ------------------------------------------------------------------ */
 
 @theme {
@@ -72,7 +72,7 @@ html {
 
 /* Light theme: the same tokens on a white field. Class, level and action
  * hues are darkened so each keeps at least 3:1 contrast against white, and
- * the set stays distinguishable for colour-vision deficiencies (Okabe-Ito
+ * the set stays distinguishable for color-vision deficiencies (Okabe-Ito
  * based). Chosen with the header toggle or ?theme=light. */
 html[data-theme="light"] {
   color-scheme: light;

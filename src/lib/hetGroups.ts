@@ -4,12 +4,12 @@
  * Preferred: the ligands GPCRdb curates for that structure (their PDB chem
  * ids), so only the drug/agonist/antagonist is drawn. Fallback, for structures
  * with no curated small molecule: every hetero group except water and the
- * membrane-mimetic and crystallisation components below.
+ * membrane-mimetic and crystallization components below.
  */
 
 export const WATER = ["HOH", "WAT", "DOD"];
 
-/** Lipids and sterols from the membrane, LCP crystallisation or nanodiscs. */
+/** Lipids and sterols from the membrane, LCP crystallization or nanodiscs. */
 const LIPIDS = [
   "CLR", "Y01", "CHS", // cholesterol, cholesteryl hemisuccinate
   "OLA", "OLB", "OLC", "MPG", "MYS", "PLM", "STE", "MYR", "LNL", "ELA", "PAM", "DAO", "LAU",

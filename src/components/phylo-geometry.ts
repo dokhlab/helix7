@@ -45,7 +45,7 @@ export function textArc(a0: number, a1: number, radius: number): string {
 /**
  * Spread label angles so neighbours sit at least `gap` radians apart while
  * staying as close as possible to their leaves: overlapping labels merge into
- * groups, each centred on the mean of its members' true angles.
+ * groups, each centered on the mean of its members' true angles.
  */
 export function spreadAngles(angles: number[], gap: number): number[] {
   const order = angles.map((a, i) => ({ a, i })).sort((p, q) => p.a - q.a);

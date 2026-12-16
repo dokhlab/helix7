@@ -89,7 +89,7 @@ const spinAxis = (axis: MembraneAxis | null) =>
 type Coloring = "spectrum" | "chain";
 
 /**
- * Cartoon in the chosen colouring; the ligand(s) as sticks when shown. Every
+ * Cartoon in the chosen coloring; the ligand(s) as sticks when shown. Every
  * other hetero group (lipids, detergents, water, glycans…) stays hidden.
  */
 function applyStyle(
@@ -172,7 +172,7 @@ async function currentAlphaFoldModel(storedUrl: string): Promise<{ cifUrl: strin
 /**
  * Interactive 3D cartoon of a GPCR, rendered with 3Dmol.js. Falls back from an
  * experimental PDB structure to the AlphaFold model when no structure exists,
- * so every receptor shows something. Chain is rainbow-coloured N→C so the seven
+ * so every receptor shows something. Chain is rainbow-colored N→C so the seven
  * transmembrane helices read clearly.
  */
 export function StructureViewer({

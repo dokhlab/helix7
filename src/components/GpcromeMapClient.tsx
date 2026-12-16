@@ -24,7 +24,7 @@ export interface Petal {
 
 
 /**
- * Radial "GPCRome" — one spoke per receptor, grouped and coloured by class,
+ * Radial "GPCRome" — one spoke per receptor, grouped and colored by class,
  * length keyed to development interest. Hovering reveals the receptor; clicking
  * opens it. Doubles as a legend + entry point on the homepage.
  */

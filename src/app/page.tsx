@@ -35,7 +35,7 @@ export default async function HomePage() {
             every class — structures, ligand pharmacology with assay-level
             references, tissue expression, disease associations, and a
             transparent development-interest score. Explore the druggable
-            frontier of human signalling.
+            frontier of human signaling.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link

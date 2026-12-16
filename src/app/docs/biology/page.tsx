@@ -37,14 +37,14 @@ export default function BiologyPage() {
             GPCRs — also called seven-transmembrane (7TM) receptors — are the
             largest family of membrane proteins in the human genome, with roughly
             800 members. About half detect odours and tastes; the other ~400
-            respond to hormones, neurotransmitters, and other signalling
+            respond to hormones, neurotransmitters, and other signaling
             molecules, and it is these that dominate as drug targets. Roughly a
             third of all approved medicines act through a GPCR.
           </p>
           <p>
             Every GPCR shares the same core architecture: an extracellular face
-            that recognises the signal, seven α-helices that cross the membrane,
-            and an intracellular face that couples to signalling machinery — most
+            that recognizes the signal, seven α-helices that cross the membrane,
+            and an intracellular face that couples to signaling machinery — most
             famously the heterotrimeric G proteins that give the family its name.
           </p>
         </div>
@@ -70,7 +70,7 @@ export default function BiologyPage() {
         />
         <p className="mb-5 text-[15px] leading-relaxed text-[var(--color-ink-muted)]">
           Drugs are classified by <em>what they do</em> to the receptor, not
-          merely whether they bind. Two properties define the behaviour:{" "}
+          merely whether they bind. Two properties define the behavior:{" "}
           <strong className="text-[var(--color-ink)]">affinity</strong> (how
           tightly a ligand binds) and{" "}
           <strong className="text-[var(--color-ink)]">efficacy</strong> (how much

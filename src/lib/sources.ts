@@ -3,7 +3,7 @@ import type { SourceName } from "./types";
 /**
  * Single source of truth for data provenance and licensing.
  *
- * Every dataset Helix7 redistributes is registered here with its licence, the
+ * Every dataset Helix7 redistributes is registered here with its license, the
  * required attribution, and the primary citation. This drives the /docs/licenses
  * page, per-record attribution in the UI, and satisfies the share-alike terms of
  * the CC BY-SA sources by keeping attribution visible wherever their data appears.
@@ -23,7 +23,7 @@ export interface LicenseInfo {
   id: LicenseId;
   name: string;
   url: string;
-  /** Does the licence require derivative works to share alike? */
+  /** Does the license require derivative works to share alike? */
   shareAlike: boolean;
   /** Does it require attribution? */
   attribution: boolean;
@@ -254,7 +254,7 @@ export const SOURCE_BY_ID: Record<string, SourceRecord> = Object.fromEntries(
   SOURCES.map((s) => [s.id, s]),
 );
 
-/** Convenience: the licence that applies to a given source. */
+/** Convenience: the license that applies to a given source. */
 export function licenseForSource(id: string): LicenseInfo | undefined {
   const src = SOURCE_BY_ID[id];
   return src ? LICENSES[src.license] : undefined;
@@ -270,7 +270,7 @@ export const HELIX7_CITATION = {
 };
 
 /**
- * Helix7's own licence. Because it redistributes ShareAlike datasets, the
+ * Helix7's own license. Because it redistributes ShareAlike datasets, the
  * combined resource is offered under the most restrictive compatible terms.
  */
 export const HELIX7_LICENSE: LicenseId = "CC BY-SA 4.0";

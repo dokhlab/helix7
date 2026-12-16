@@ -67,7 +67,7 @@ def pubmed_count(gene: str, name: str) -> int:
         raise SystemExit(f"PubMed count failed for {gene}: {query}") from exc
 
 
-def normalise(values: dict[str, float]) -> dict[str, float]:
+def normalize(values: dict[str, float]) -> dict[str, float]:
     """Min-max a dict of raw values onto 0-1."""
     if not values:
         return {}
@@ -119,9 +119,9 @@ def main() -> None:
         for r in receptors
     }
 
-    n_lit, n_lig = normalise(raw_lit), normalise(raw_lig)
-    n_drg, n_str = normalise(raw_drg), normalise(raw_str)
-    n_dis = normalise(raw_dis)
+    n_lit, n_lig = normalize(raw_lit), normalize(raw_lig)
+    n_drg, n_str = normalize(raw_drg), normalize(raw_str)
+    n_dis = normalize(raw_dis)
 
     for r in receptors:
         rid = r["_id"]

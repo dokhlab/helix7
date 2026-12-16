@@ -1,6 +1,6 @@
 """Stage 6 — precomputed aggregates.
 
-Builds the classification tree used by the radial phylogeny visualisation and
+Builds the classification tree used by the radial phylogeny visualization and
 the global counters on the homepage. Doing this once at load time keeps the
 tree endpoint a single document read instead of an 800-document aggregation.
 """
@@ -216,7 +216,7 @@ def rebuild_provenance(receptors: list[dict], acts: list[dict]) -> None:
         if r.get("keyReferences"):
             present.append("PubMed")
         r["provenance"] = [
-            {"source": s, "url": LICENCES[s][0], "licence": LICENCES[s][1], "retrievedAt": RETRIEVED}
+            {"source": s, "url": LICENCES[s][0], "license": LICENCES[s][1], "retrievedAt": RETRIEVED}
             for s in present
         ]
 

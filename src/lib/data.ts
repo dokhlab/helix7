@@ -34,8 +34,12 @@ type ReceptorRow = RowDataPacket & {
 
 type BioactivityRow = RowDataPacket & { payload_json: string };
 
-function parseJson<T>(value: string | null | undefined, fallback: T): T {
+function parseJson<T>(value: unknown, fallback: T): T {
   if (!value) return fallback;
+  // The driver hands back text for a stored column, and a Buffer or an already
+  // parsed object for the result of a JSON function, depending on the server.
+  if (Buffer.isBuffer(value)) value = value.toString("utf8");
+  if (typeof value !== "string") return value as T;
   try {
     return JSON.parse(value) as T;
   } catch {
@@ -43,7 +47,7 @@ function parseJson<T>(value: string | null | undefined, fallback: T): T {
   }
 }
 
-// Normalisation and fuzzy scoring live in fuzzySearch.ts (pure, also used client-side).
+// Normalization and fuzzy scoring live in fuzzySearch.ts (pure, also used client-side).
 export { normalizeSearch };
 export { nonGpcrNote } from "./fuzzySearch";
 
@@ -265,7 +269,7 @@ export async function getTree(): Promise<TreeNode | null> {
 export interface TreeSearchEntry {
   /** Previous/alias gene symbols (payload.geneSynonyms; gene_synonyms_text also holds name words and accessions). */
   aliases: string[];
-  /** Normalised name words: UniProt/IUPHAR names and synonyms ("mu opioid", "dopamine d2", "serotonin"). */
+  /** Normalized name words: UniProt/IUPHAR names and synonyms ("mu opioid", "dopamine d2", "serotonin"). */
   terms: string;
 }
 

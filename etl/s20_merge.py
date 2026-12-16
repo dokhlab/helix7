@@ -8,7 +8,7 @@ is counted in the manifest.
 COMPOUND IDENTITY — two source entries are the same compound when
   1. their full standard InChIKeys are equal; or
   2. the Guide to PHARMACOLOGY names the ChEMBL id of the other entry; or
-  3. they share a normalised name (case, whitespace and punctuation removed;
+  3. they share a normalized name (case, whitespace and punctuation removed;
      primary name, INN, or a curated synonym) AND the merged entry would carry
      at most one InChIKey. Two entries with different InChIKeys are never merged
      by name — they are different structures (salts, stereoisomers).
@@ -46,6 +46,7 @@ import datetime as dt
 import gzip
 import hashlib
 import json
+import html
 import re
 from collections import Counter, defaultdict
 
@@ -107,14 +108,14 @@ def split_pmids(value: str | None) -> list[str]:
 
 
 def load_sources() -> tuple[dict[str, dict], list[dict], list[dict]]:
-    """Source entries keyed by source-local id, and the normalised measurements."""
+    """Source entries keyed by source-local id, and the normalized measurements."""
     entries: dict[str, dict] = {}
     measurements: list[dict] = []
 
     g = read_out("src_gtopdb.json")
     for l in g["ligands"]:
         entries[l["_id"]] = {
-            "key": l["_id"], "source": "GtoPdb", "name": l["name"], "hasName": True,
+            "key": l["_id"], "source": "GtoPdb", "name": plain_name(l["name"]), "hasName": True,
             "inchiKey": l.get("inchiKey"), "smiles": l.get("smiles"),
             "chemblId": l.get("chemblId"), "gtopdbId": l.get("gtopdbId"),
             "names": [l["name"], l.get("innName"), *(l.get("synonyms") or [])],
@@ -217,7 +218,7 @@ def resolve_identity(entries: dict[str, dict]) -> tuple[UnionFind, dict]:
             continue
         for other in roots[1:]:
             if uf.union(roots[0], other):
-                unions["normalised name, no structural conflict"] += 1
+                unions["normalized name, no structural conflict"] += 1
         merged_root = uf.find(roots[0])
         merged = [k for r in roots for k in members.pop(r)]
         members[merged_root] = merged
@@ -275,6 +276,12 @@ def canonical_ligands(entries: dict[str, dict], uf: UnionFind) -> tuple[dict[str
         for m in members:
             canon_of[m["key"]] = doc["_id"]
     return ligands, canon_of
+
+
+def plain_name(name: str) -> str:
+    """GtoPdb writes names with HTML markup and entities ([<sup>3</sup>H], &beta;).
+    The site shows plain text: tags are dropped, entities become their characters."""
+    return html.unescape(re.sub(r"</?(?:sup|sub|i|small|b|em)>", "", name or "")).strip()
 
 
 def collapse_same_measurement(group: list[dict]) -> tuple[list[dict], Counter]:

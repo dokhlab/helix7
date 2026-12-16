@@ -15,7 +15,7 @@ import { MAX_ZOOM, useTreeZoom } from "./useTreeZoom";
 /* Layout, in SVG units (the viewBox is 2·HALF square). */
 const HALF = 450;
 const R = 388; // leaves
-const BAND = [R + 9, R + 19] as const; // class colour band
+const BAND = [R + 9, R + 19] as const; // class color band
 const CLASS_FONT = 18;
 const CLASS_TEXT_R = R + 25; // baseline of top-half class names (bottom adds a cap height)
 const GENE_FONT = 15;
@@ -49,11 +49,11 @@ const classColor = (code?: string) => CLASS_COLOR[code ?? ""] ?? "var(--color-cl
 /**
  * Radial classification tree of the whole GPCRome (class → ligand type →
  * family → receptor, as classified by GPCRdb; not a sequence phylogeny).
- * Leaves are receptors; a coloured band names each class around the rim.
+ * Leaves are receptors; a colored band names each class around the rim.
  * Branch nodes fold and unfold on click; the wheel, a pinch or the buttons
  * zoom and a drag pans. Genes chosen in the search (or previewed while
  * typing) get a callout, their path to the root drawn, and their branches
- * kept open; the hub in the centre reads out whatever is in focus.
+ * kept open; the hub in the center reads out whatever is in focus.
  */
 export function PhyloTree({
   tree,
@@ -533,7 +533,7 @@ export function PhyloTree({
             })}
           </g>
 
-          {/* gene callouts: leader from the leaf, fanned inward, label in the class colour */}
+          {/* gene callouts: leader from the leaf, fanned inward, label in the class color */}
           <g style={{ pointerEvents: "none" }}>
             {callouts.map(({ leaf, angle }) => {
               const color = classColor(leaf.data.classCode);
@@ -576,7 +576,7 @@ export function PhyloTree({
             })}
           </g>
 
-          {/* centre hub: a readout of whatever is in focus */}
+          {/* center hub: a readout of whatever is in focus */}
           <circle r={HUB_R} fill={`url(#${uid}-hub)`} stroke="var(--color-line-bright)" strokeWidth={1} />
           <foreignObject x={-HUB_R + 6} y={-HUB_R + 6} width={2 * HUB_R - 12} height={2 * HUB_R - 12}>
             <div className="flex h-full flex-col items-center justify-center text-center leading-tight">
@@ -627,7 +627,7 @@ export function PhyloTree({
                   </div>
                   {highlighted.size > MAX_LABELS && (
                     <div className="mt-1 text-[var(--color-ink-faint)]" style={{ fontSize: 10 }}>
-                      first {MAX_LABELS} labelled
+                      first {MAX_LABELS} labeled
                     </div>
                   )}
                 </>

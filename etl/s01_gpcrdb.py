@@ -44,7 +44,7 @@ ORPHAN_NODE_NAME = "Orphan receptors"
 PROVENANCE = {
     "source": "GPCRdb",
     "url": "https://gpcrdb.org",
-    "licence": "CC BY 4.0 — cite Kooistra et al. Nucleic Acids Res 2021",
+    "license": "CC BY 4.0 — cite Kooistra et al. Nucleic Acids Res 2021",
     "retrievedAt": RETRIEVED,
 }
 

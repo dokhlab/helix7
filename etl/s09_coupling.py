@@ -2,7 +2,7 @@
 
 Neither the GPCRdb REST API nor the GtoPdb CSVs expose G-protein coupling in an
 ingestible form, so Helix7 assigns the *primary* transducer for the
-well-characterised receptor families from canonical pharmacology (the coupling
+well-characterized receptor families from canonical pharmacology (the coupling
 of, e.g., β-adrenoceptors to Gs or µ-opioid to Gi/o is textbook and stable).
 Receptors outside the curated set are left unannotated rather than guessed, and
 the UI links out to GPCRdb for those.
@@ -25,7 +25,7 @@ RETRIEVED = dt.datetime.now(dt.timezone.utc).isoformat()
 PROVENANCE = {
     "source": "Helix7 curation",
     "url": "https://github.com/dokhlab/helix7/blob/main/etl/s09_coupling.py",
-    "licence": "Hand-curated table of primary transducers; no per-receptor reference",
+    "license": "Hand-curated table of primary transducers; no per-receptor reference",
     "retrievedAt": RETRIEVED,
 }
 

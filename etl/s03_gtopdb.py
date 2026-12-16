@@ -32,11 +32,11 @@ RETRIEVED = dt.datetime.now(dt.timezone.utc).isoformat()
 PROVENANCE = {
     "source": "GtoPdb",
     "url": "https://www.guidetopharmacology.org",
-    "licence": "CC BY-SA 4.0 — IUPHAR/BPS Guide to PHARMACOLOGY",
+    "license": "CC BY-SA 4.0 — IUPHAR/BPS Guide to PHARMACOLOGY",
     "retrievedAt": RETRIEVED,
 }
 
-# (Type, Action) -> normalised pharmacological action.
+# (Type, Action) -> normalized pharmacological action.
 ACTION_FROM_ACTION = {
     "full agonist": "Agonist",
     "agonist": "Agonist",
@@ -133,15 +133,15 @@ def to_float(value: str | None) -> float | None:
         return None
 
 
-def load_ligand_catalogue() -> dict[str, dict]:
+def load_ligand_catalog() -> dict[str, dict]:
     path = download(LIGANDS_URL, BULK / "ligands.csv")
     rows = read_gtopdb_csv(path)
-    catalogue: dict[str, dict] = {}
+    catalog: dict[str, dict] = {}
     for row in rows:
         lid = (row.get("Ligand ID") or "").strip()
         if not lid:
             continue
-        catalogue[lid] = {
+        catalog[lid] = {
             "_id": f"gtopdb:{lid}",
             "name": (row.get("Name") or "").strip(),
             "smiles": (row.get("SMILES") or "").strip() or None,
@@ -157,8 +157,8 @@ def load_ligand_catalogue() -> dict[str, dict]:
             "innName": (row.get("INN") or "").strip() or None,
             "source": "GtoPdb",
         }
-    print(f"  ligand catalogue: {len(catalogue)} entries")
-    return catalogue
+    print(f"  ligand catalog: {len(catalog)} entries")
+    return catalog
 
 
 def parse_live(receptors: list[dict]) -> tuple[list[dict], list[dict], dict]:
@@ -169,7 +169,7 @@ def parse_live(receptors: list[dict]) -> tuple[list[dict], list[dict], dict]:
             by_uniprot[r["uniprotIsoform"]] = r
     lig_path = download(LIGANDS_URL, BULK / "ligands.csv")
     int_path = download(INTERACTIONS_URL, BULK / "interactions.csv")
-    catalogue = load_ligand_catalogue()
+    catalog = load_ligand_catalog()
     rows = read_gtopdb_csv(int_path)
     print(f"  {len(rows)} interaction records")
 
@@ -186,7 +186,7 @@ def parse_live(receptors: list[dict]) -> tuple[list[dict], list[dict], dict]:
         if receptor is None:
             continue
         lid = (row.get("Ligand ID") or "").strip()
-        ligand = catalogue.get(lid)
+        ligand = catalog.get(lid)
         ligand_name = strip_html(
             (row.get("Ligand") or "").strip() or (ligand["name"] if ligand else "")
         )

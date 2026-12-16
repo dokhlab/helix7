@@ -65,7 +65,7 @@ export default async function DocsPage() {
           classic <strong className="text-[var(--color-ink)]">A–F</strong>{" "}
           nomenclature and the{" "}
           <strong className="text-[var(--color-ink)]">GRAFS</strong> grouping are
-          stored, and colour is used consistently across the site to mean class.
+          stored, and color is used consistently across the site to mean class.
         </p>
         <p>
           Two tiers are treated differently. The{" "}
@@ -123,7 +123,7 @@ export default async function DocsPage() {
         <p>
           <strong>One compound, one row.</strong> Two source entries are the same
           compound when their full InChIKeys are equal, when the Guide names the
-          ChEMBL identifier, or when they share a normalised name and do not
+          ChEMBL identifier, or when they share a normalized name and do not
           carry different InChIKeys. Compounds with different InChIKeys (salts,
           stereoisomers) are never merged by name.
         </p>
@@ -148,7 +148,7 @@ export default async function DocsPage() {
           ) is taken, in this order, from the Guide, from ChEMBL&rsquo;s curated
           drug mechanism for the receptor, or from ChEMBL&rsquo;s action type on
           the activity. It is never inferred from an assay description; a
-          compound with none of these is labelled <em>Not annotated</em>, and
+          compound with none of these is labeled <em>Not annotated</em>, and
           disagreements between sources are shown.
         </p>
         <p>
@@ -169,7 +169,7 @@ export default async function DocsPage() {
       <Doc id="expression" title="Expression across the body">
         <p>
           Tissue expression is the Human Protein Atlas consensus RNA dataset
-          (normalised nTPM
+          (normalized nTPM
           {stats?.tissueCount ? ` across ${stats.tissueCount} tissues` : ""}),
           joined to each receptor by the Ensembl gene identifier that UniProt
           gives for its accession, never by gene-symbol synonyms. On each
@@ -230,13 +230,13 @@ export default async function DocsPage() {
         </p>
       </Doc>
 
-      <Doc id="sources" title="Data sources & licences">
+      <Doc id="sources" title="Data sources & licenses">
         <p>
           Helix7 aggregates public data and preserves attribution on every
           record. Each receptor page carries source links, and the underlying
           databases are listed below — see the{" "}
           <Link href="/docs/licenses">Citation &amp; licenses</Link> page for the
-          full licences and required citations.
+          full licenses and required citations.
         </p>
         <div className="mt-4 space-y-2 not-prose">
           {SOURCES.map((s) => (
@@ -328,7 +328,7 @@ const TOC = [
   ["expression", "Expression"],
   ["disease", "Disease"],
   ["score", "Development score"],
-  ["sources", "Sources & licences"],
+  ["sources", "Sources & licenses"],
   ["pipeline", "Pipeline"],
   ["limits", "Limitations"],
 ];

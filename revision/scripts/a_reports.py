@@ -10,7 +10,7 @@ No network. Writes a_reports.json and a1_residual_*.tsv.
 Residual duplicate rate (A1), computed on the NEW build:
   (a) two compounds with the same full InChIKey           -> must be 0
   (b) per receptor, one compound name on several compound ids
-      (normalised name: case, whitespace, punctuation removed); these are
+      (normalized name: case, whitespace, punctuation removed); these are
       distinct structures by rule (their InChIKeys differ) and are listed
   (c) per receptor, compounds sharing the InChIKey connectivity block (first 14
       characters) but not the full key: stereoisomers / isotopologues / charge
@@ -75,7 +75,7 @@ def named(acts, receptor="drd2_human"):
 
 
 def dup_names(acts):
-    """(receptor, normalised name) carried by more than one compound id."""
+    """(receptor, normalized name) carried by more than one compound id."""
     ids = defaultdict(set)
     for a in acts:
         n = norm_name(a["ligandName"])
@@ -131,7 +131,7 @@ result["residualDuplicates"] = {
               "receptorConnectivityGroupsWithSeveralStereoOrIsotopeForms": len(block_multi)},
 }
 with open(out / "a1_residual_same_name.tsv", "w") as fh:
-    fh.write("receptor_id\tnormalised_name\tcompound_ids\tinchikeys\n")
+    fh.write("receptor_id\tnormalized_name\tcompound_ids\tinchikeys\n")
     for (rid, n), ids in sorted(new_dups.items()):
         fh.write(f"{rid}\t{n}\t{','.join(ids)}\t{','.join(str(lig[i].get('inchiKey')) for i in ids)}\n")
 with open(out / "a1_residual_same_connectivity.tsv", "w") as fh:

@@ -8,12 +8,12 @@ antigens…). We pull UniProt's protein-name block per accession and fold every
 variant into two search fields on each receptor:
 
   searchTerms      – the readable list (kept for reference/debug)
-  searchNorm       – all terms normalised to lowercase latin words, Greek
+  searchNorm       – all terms normalized to lowercase latin words, Greek
                      letters spelled out and subscripts flattened, space-joined
   searchCondensed  – searchNorm with spaces removed, so "beta2" matches
                      "beta 2" and "5ht2a" matches "5-HT2A"
 
-Normalisation here MUST mirror `normalizeSearch()` in src/lib/data.ts.
+Normalization here MUST mirror `normalizeSearch()` in src/lib/data.ts.
 """
 
 from __future__ import annotations
@@ -67,7 +67,7 @@ def main() -> None:
                 seen.add(t.lower())
                 readable.append(t)
 
-        # normalised word set (deduped) and condensed form
+        # normalized word set (deduped) and condensed form
         words: list[str] = []
         wseen = set()
         for t in readable:

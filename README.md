@@ -101,7 +101,7 @@ GitHub Actions schedules (a monthly cadence matches the upstream release rate).
 
 Helix7 integrates and redistributes public data from GPCRdb, the IUPHAR/BPS Guide
 to PHARMACOLOGY, the Human Protein Atlas, Open Targets, ChEMBL, PubMed, the RCSB
-PDB, AlphaFold DB and Pharos/TCRD. Each source is credited with its licence on the
+PDB, AlphaFold DB and Pharos/TCRD. Each source is credited with its license on the
 [Citation & Licenses](https://helix7.dokhlab.org/docs/licenses) page and in
 [`src/lib/sources.ts`](src/lib/sources.ts).
 

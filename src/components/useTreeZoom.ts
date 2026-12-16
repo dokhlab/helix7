@@ -14,7 +14,7 @@ export const MAX_ZOOM = 12;
 
 /**
  * Wheel / pinch zoom and drag pan for an SVG with a square viewBox of
- * half-width `half` centred on the origin. Returns the transform to apply to
+ * half-width `half` centered on the origin. Returns the transform to apply to
  * the drawing group and the actions behind the buttons and keys.
  *
  * A one-finger touch pans only once the tree is zoomed in, so that at 1× a

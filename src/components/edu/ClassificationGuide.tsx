@@ -42,7 +42,7 @@ const CLASS_INFO: {
     af: "Class F",
     grafs: "Frizzled",
     senses:
-      "Frizzled and Smoothened receptors transducing Wnt and Hedgehog signalling in development and cancer.",
+      "Frizzled and Smoothened receptors transducing Wnt and Hedgehog signaling in development and cancer.",
   },
   {
     code: "T2",
@@ -69,7 +69,7 @@ const CLASS_INFO: {
 
 /**
  * Explains the two GPCR classification systems and how the radial tree above is
- * organised. Counts come from the live stats document.
+ * organized. Counts come from the live stats document.
  */
 export function ClassificationGuide({ stats }: { stats: GlobalStats | null }) {
   const counts = new Map<string, number>(
@@ -111,7 +111,7 @@ export function ClassificationGuide({ stats }: { stats: GlobalStats | null }) {
             <strong className="text-[var(--color-ink)]">A</strong>dhesion,{" "}
             <strong className="text-[var(--color-ink)]">F</strong>rizzled/Taste2, and{" "}
             <strong className="text-[var(--color-ink)]">S</strong>ecretin. These are
-            the coloured groups in the tree.
+            the colored groups in the tree.
           </p>
         </div>
       </div>

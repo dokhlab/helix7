@@ -282,7 +282,7 @@ function OverviewTab({
 
       <div className="space-y-4">
         <div className="panel p-5">
-          <SectionTitle eyebrow="Signalling" title="Signal transduction" />
+          <SectionTitle eyebrow="Signaling" title="Signal transduction" />
           {coupling.length ? (
             <>
               <p className="mb-2.5 text-xs text-[var(--color-ink-faint)]">

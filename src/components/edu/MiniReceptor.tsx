@@ -23,7 +23,7 @@ const C = {
   phos: "var(--color-class-c)",
 };
 
-// Seven helices, centred; a small outward stagger when activated.
+// Seven helices, centered; a small outward stagger when activated.
 const BASE_HX = [40, 60, 80, 100, 120, 140, 160];
 const SPREAD_HX = [36, 57, 78, 100, 122, 143, 164];
 

@@ -28,7 +28,7 @@ TOP_DISEASES = 25
 PROVENANCE = {
     "source": "OpenTargets",
     "url": "https://platform.opentargets.org",
-    "licence": "CC0 1.0 — Open Targets Platform",
+    "license": "CC0 1.0 — Open Targets Platform",
     "retrievedAt": RETRIEVED,
 }
 

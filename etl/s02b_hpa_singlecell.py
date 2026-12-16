@@ -36,11 +36,11 @@ MAX_CELL_TYPES = 160
 PROVENANCE = {
     "source": "HPA",
     "url": "https://www.proteinatlas.org",
-    "licence": "CC BY-SA 4.0 — Human Protein Atlas (single-cell type)",
+    "license": "CC BY-SA 4.0 — Human Protein Atlas (single-cell type)",
     "retrievedAt": RETRIEVED,
 }
 
-# Broad cell-class grouping for colour/interpretation in the UI.
+# Broad cell-class grouping for color/interpretation in the UI.
 CELL_CLASS: dict[str, str] = {}
 
 
@@ -80,7 +80,7 @@ def load_single_cell(genes: set[str]) -> dict[str, list[dict]]:
         name = next(n for n in zf.namelist() if n.endswith(".tsv"))
         with zf.open(name) as fh:
             reader = csv.DictReader(io.TextIOWrapper(fh, "utf-8"), delimiter="\t")
-            # value column is "nCPM" (normalised counts per million)
+            # value column is "nCPM" (normalized counts per million)
             for row in reader:
                 gene = (row.get("Gene") or "").strip()
                 if gene not in genes:

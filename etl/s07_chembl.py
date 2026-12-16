@@ -50,7 +50,7 @@ from common import (
 
 RETRIEVED = dt.datetime.now(dt.timezone.utc).isoformat()
 
-# Standardised potency types we keep, mapped to Helix7 assay types.
+# Standardized potency types we keep, mapped to Helix7 assay types.
 ASSAY_FROM_TYPE = {
     "Ki": "Ki",
     "IC50": "IC50",
@@ -321,7 +321,7 @@ def main() -> None:
             )
     print(f"· {len(mechanisms)} curated drug-mechanism rows across {len({m['receptorId'] for m in mechanisms})} receptors")
 
-    # ---- normalised measurements -------------------------------------------
+    # ---- normalized measurements -------------------------------------------
     out_rows = []
     for r in measured:
         rec = receptor_of_tid[r["tid"]]
