@@ -126,9 +126,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8.5, "axes.linewidth": 0.6,
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7, "axes.linewidth": 0.6,
                      "pdf.fonttype": 42, "savefig.facecolor": "white"})
-colors = {"Ki": "#0072B2", "Kd": "#009E73", "IC50": "#D55E00", "EC50": "#CC79A7"}
+colors = {"Ki": "#0072B2", "Kd": "#00735A", "IC50": "#D55E00", "EC50": "#CC79A7"}
 styles = {"Ki": "-", "Kd": (0, (5, 2)), "IC50": (0, (5, 1.5, 1, 1.5)), "EC50": (0, (1.2, 1.2))}
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(180 / 25.4, 3.0), gridspec_kw={"width_ratios": [1.5, 1]})
 xmax = float(np.ceil(max(max(spread[t]) for t in types) * 2) / 2)
@@ -138,17 +138,24 @@ for t in types:
     k = int((x > 1).sum())
     lo, hi = wilson(k, len(x))
     ax1.plot(grid, 1 - np.searchsorted(x, grid, side="right") / len(x), color=colors[t], lw=1.4, ls=styles[t],
-             label=f"{t}: n = {len(x):,}; {k / len(x):.2f} ({lo:.2f}\u2013{hi:.2f}) above 1")
+             label=f"{t}: n = {len(x):,}; {k / len(x):.2f} ({lo:.2f}\u2013{hi:.2f})", zorder=3, clip_on=False)
 ax1.axvline(1, color="0.45", lw=0.6, ls=(0, (3, 2)))
 ax1.set_xlim(0, xmax)
 ax1.set_ylim(0, 1)
 ax1.set_xlabel("Spread across papers, max \u2212 min (log units)")
-ax1.set_ylabel("Fraction of triples with a larger spread")
-ax1.legend(frameon=False, loc="upper right", handlelength=2.6, fontsize=7.5)
-ax1.text(-0.16, 1.07, "A", transform=ax1.transAxes, fontsize=11, fontweight="bold")
+ax1.set_ylabel("Fraction of triples\nexceeding the spread")
+ax1.legend(frameon=False, loc="upper right", handlelength=2.6, fontsize=6.5,
+           title="n; fraction above 1 log unit (95% CI)", title_fontsize=6.5)
+ax1.text(-0.16, 1.07, "A", transform=ax1.transAxes, fontsize=11, fontweight="bold", color="#111827")
 pos = np.arange(len(types))
-bp = ax2.boxplot([spread[t] for t in types], positions=pos, widths=0.55, whis=(5, 95), showfliers=False,
-                 patch_artist=True, medianprops={"color": "black", "lw": 1})
+# Whiskers end exactly at the 5th and 95th percentiles (boxplot's whis=(5, 95)
+# would stop at the most extreme data point inside them).
+stats = []
+for t in types:
+    p5, q1, med, q3, p95 = np.percentile(spread[t], [5, 25, 50, 75, 95])
+    stats.append({"whislo": p5, "q1": q1, "med": med, "q3": q3, "whishi": p95, "fliers": []})
+bp = ax2.bxp(stats, positions=pos, widths=0.55, showfliers=False, patch_artist=True,
+             medianprops={"color": "black", "lw": 1})
 for patch, t in zip(bp["boxes"], types):
     patch.set(facecolor=colors[t], alpha=0.55, lw=0.6)
 ax2.set_xticks(pos, types)
@@ -156,7 +163,7 @@ ax2.set_ylabel("Spread (log units)")
 ax2.set_xlabel("Assay type")
 ax2.axhline(1, color="0.45", lw=0.6, ls=(0, (3, 2)))
 ax2.set_ylim(-0.12, None)
-ax2.text(-0.24, 1.07, "B", transform=ax2.transAxes, fontsize=11, fontweight="bold")
+ax2.text(-0.24, 1.07, "B", transform=ax2.transAxes, fontsize=11, fontweight="bold", color="#111827")
 for ax in (ax1, ax2):
     ax.spines[["top", "right"]].set_visible(False)
 fig.tight_layout()

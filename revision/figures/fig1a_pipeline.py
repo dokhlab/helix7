@@ -70,9 +70,9 @@ ax.text(127, 118.5, "Output", fontsize=7.4, fontweight="bold", color=INK)
 # ---- ligand sources -----------------------------------------------------------
 h2 = height(2)
 box(1, 100, 50, h2, "ChEMBL " + src["ChEMBL"]["version"].replace("CHEMBL_", ""),
-    [f"{f(cf['activitiesOfKeptTypes'])} activities read", f"{f(cf['kept'])} kept"], BLUE)
+    [f"{f(cf['activitiesOfKeptTypes'])} activities read", f"{f(cf['kept'])} kept after filters"], BLUE)
 box(1, 81, 50, h2, "PubChem, read " + day(src["PubChem"]["retrievedAt"]),
-    [f"{f(pf['candidateRows'])} candidate rows", f"{f(pf['kept'])} kept"], BLUE)
+    [f"{f(pf['candidateRows'])} candidate rows", f"{f(pf['kept'])} kept after filters"], BLUE)
 box(1, 58, 50, h2, "GtoPdb, snapshot " + day(src["GtoPdb"]["retrievedAt"]),
     [f"{f(src['GtoPdb']['interactions'])} curated interactions", "enter the merge unfiltered"], BLUE)
 
