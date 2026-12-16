@@ -6,10 +6,14 @@ Input : etl/out/measurements.jsonl.gz of the build under test (argv[1]) - every
 Output: argv[2]/c3_variability.tsv, c3_pairs.tsv.gz, c3_variability.png/.pdf
 
 Unit of analysis: a (receptor, compound, assay type) triple with quantitative
-measurements from >= 2 DIFFERENT documents. A document is a PubMed id, else a
-DOI, else a patent id, else the source's document/assay id. Measurements from
-the same document are first reduced to their median p-value, so replicate rows
-of one paper do not count as independent.
+measurements from >= 2 DIFFERENT PAPERS. A paper is a PubMed id, else a DOI.
+Measurements with neither (patents, database deposits) are left out: the same
+patent family or deposit can appear under several identifiers, so they cannot
+be shown to be independent. Measurements from the same paper are first reduced
+to their median p-value, so replicate rows of one paper do not count twice.
+A second table repeats the analysis without triples whose papers report the
+identical value (spread <= 0.01), which are likely one measurement re-reported
+(a reference compound quoted from an earlier paper).
 Per triple the spread is max - min of the per-document p-values (log10 units).
 Reported per assay type: number of triples, median spread, IQR, fraction of
 triples whose spread exceeds 1 log unit (with a Wilson 95% interval), and the
@@ -32,14 +36,16 @@ import numpy as np
 src, out = sys.argv[1], Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 by = defaultdict(lambda: defaultdict(list))
-n_meas = 0
+n_meas = n_unpublished = 0
 with gzip.open(src, "rt") as fh:
     for line in fh:
         m = json.loads(line)
         if m.get("pValue") is None:
             continue
-        doc = (",".join(m.get("pmids") or []) or m.get("doi") or m.get("patentId")
-               or m.get("docId") or m.get("assayId") or m["id"])
+        doc = ",".join(m.get("pmids") or []) or m.get("doi")
+        if not doc:
+            n_unpublished += 1
+            continue
         by[(m["receptorId"], m["ligandId"], m["assayType"])][doc].append(m["pValue"])
         n_meas += 1
 
@@ -66,22 +72,37 @@ def wilson(k, n, z=1.959964):
     return c - h, c + h
 
 
-types = [t for t in ("Ki", "Kd", "IC50", "EC50") if spread.get(t)] + sorted(t for t in spread if t not in ("Ki", "Kd", "IC50", "EC50"))
-rows = []
-for t in types + ["all"]:
-    x = np.array(sum((spread[k] for k in types), []) if t == "all" else spread[t])
-    sd = np.array(sum((sds[k] for k in types), []) if t == "all" else sds[t])
-    k = int((x > 1).sum())
-    lo, hi = wilson(k, len(x))
-    q1, med, q3 = np.percentile(x, [25, 50, 75])
-    rows.append([t, sum(triples_total.values()) if t == "all" else triples_total[t], len(x), f"{med:.2f}", f"{q1:.2f}", f"{q3:.2f}",
-                 k, f"{k / len(x):.4f}", f"{lo:.4f}", f"{hi:.4f}", f"{np.median(sd):.3f}"])
-head = ["assay_type", "triples_with_a_value", "triples_with_2plus_documents", "median_spread_log10", "q1", "q3",
+types = [t for t in ("Ki", "Kd", "IC50", "EC50") if len(spread.get(t, [])) >= 30]
+head = ["assay_type", "triples_with_a_published_value", "triples_with_2plus_papers", "median_spread_log10", "q1", "q3",
         "n_spread_gt_1", "fraction_gt_1", "wilson95_low", "wilson95_high", "median_sd_log10"]
-txt = "\n".join("\t".join(map(str, r)) for r in [head] + rows)
+
+
+def table(drop_identical):
+    rows = []
+    for t in types + ["all"]:
+        keys = types if t == "all" else [t]
+        x = np.array([v for k in keys for v in spread[k]])
+        sd = np.array([v for k in keys for v in sds[k]])
+        if drop_identical:
+            keep = x > 0.01
+            x, sd = x[keep], sd[keep]
+        k = int((x > 1).sum())
+        lo, hi = wilson(k, len(x))
+        q1, med, q3 = np.percentile(x, [25, 50, 75])
+        rows.append([t, sum(triples_total[k2] for k2 in keys), len(x), f"{med:.2f}", f"{q1:.2f}", f"{q3:.2f}",
+                     k, f"{k / len(x):.4f}", f"{lo:.4f}", f"{hi:.4f}", f"{np.median(sd):.3f}"])
+    return "\n".join("\t".join(map(str, r)) for r in [head] + rows)
+
+
+txt = table(False)
+txt2 = table(True)
 (out / "c3_variability.tsv").write_text(txt + "\n")
-print(f"measurements with a value: {n_meas}")
-print(txt)
+(out / "c3_variability_without_identical.tsv").write_text(txt2 + "\n")
+print(f"measurements with a value and a paper: {n_meas}; with a value and no paper (left out): {n_unpublished}")
+print("assay types with fewer than 30 triples are not tabulated:",
+      {t: len(v) for t, v in spread.items() if t not in types})
+print("ALL TRIPLES WITH >= 2 PAPERS\n" + txt)
+print("WITHOUT TRIPLES WHOSE PAPERS REPORT THE IDENTICAL VALUE\n" + txt2)
 
 import matplotlib
 matplotlib.use("Agg")

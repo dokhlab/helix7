@@ -119,6 +119,9 @@ def main() -> None:
             "PubMed" if b["referencePmids"] else "DOI" if b.get("referenceDoi")
             else "patent" if b.get("referencePatent") else "source record"
         )
+        # PubMed's own publication type: a value cited from a review is a
+        # secondary report of a measurement made elsewhere. Shown, not removed.
+        b["referenceIsReview"] = any("Review" in (info[p].get("pubTypes") or []) for p in b["referencePmids"])
         for p in b["referencePmids"]:
             per_receptor[b["receptorId"]][p] += 1
 
@@ -135,7 +138,8 @@ def main() -> None:
         ranked = sorted(counts, key=lambda p: (-counts[p], -(info[p].get("year") or 0), -int(p)))
         r["referenceCount"] = len(ranked)
         r["keyReferences"] = [
-            {"pmid": p, "nRecords": counts[p], **{k: info[p].get(k) for k in ("title", "firstAuthor", "authorCount", "journal", "year", "doi")}}
+            {"pmid": p, "nRecords": counts[p], **{k: info[p].get(k) for k in ("title", "firstAuthor", "authorCount", "journal", "year", "doi")},
+             "isReview": "Review" in (info[p].get("pubTypes") or [])}
             for p in ranked[:REFERENCES_PER_RECEPTOR]
         ]
 
@@ -146,6 +150,9 @@ def main() -> None:
         "references",
         {
             "distinctPmidsCited": len(cited),
+            "validPmids": len(cited) - len(set(invalid)),
+            "recordsCitingAReview": sum(1 for b in acts if b.get("referenceIsReview")),
+            "reviewsAmongReferences": sum(1 for p in cited - bad if "Review" in (info[p].get("pubTypes") or [])),
             "malformedIds": sorted(set(malformed))[:50],
             "malformedCount": len(malformed),
             "invalidPmids": invalid,

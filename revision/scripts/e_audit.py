@@ -74,11 +74,11 @@ if variants is not None:
 quant = [a for a in acts if a.get("valueNm") is not None]
 qual = [a for a in acts if a.get("valueNm") is None]
 kinds = Counter(a.get("referenceKind") for a in quant)
-pub = sum(v for k, v in kinds.items() if k in ("pmid", "doi", "patent"))
+pub = sum(v for k, v in kinds.items() if k in ("PubMed", "DOI", "patent"))
 withheld_meas = (sum(v for k, v in rep["chemblFilter"]["dropped"].items() if "shared" in k)
                  + sum(v for k, v in rep["pubchemFilter"]["dropped"].items() if "shared" in k))
-row("Quantitative pharmacology records", len(quant), len(quant) - kinds.get(None, 0) - kinds.get("none", 0),
-    kinds.get(None, 0) + kinds.get("none", 0), rep["merge"].get("recordsWithheldNoReferenceNoSourceId", 0),
+row("Quantitative pharmacology records", len(quant), sum(1 for a in quant if a.get("referenceKind") in ("PubMed", "DOI", "patent") or a.get("sourceRecordId")),
+    sum(1 for a in quant if not (a.get("referenceKind") in ("PubMed", "DOI", "patent") or a.get("sourceRecordId"))), rep["merge"].get("recordsWithheldNoReferenceNoSourceId", 0),
     f"by reference kind: {dict(kinds)}; {pub} carry a publication or patent")
 row("Qualitative records (action or mechanism, no value)", len(qual),
     sum(1 for a in qual if a.get("referencePmids") or a.get("sourceRecordId")),
@@ -171,7 +171,7 @@ zero = {
     "receptorsWithChemblTargetButNoRecord": rep.get("chemblFilter", {}).get("targetsWithActivitiesButNoKeptMeasurement"),
 }
 
-result = {"build": {k: manifest.get(k) for k in ("release", "gitCommit", "builtAt")}, "classes": classes,
+result = {"build": manifest.get("release"), "classes": classes,
           "approvedFlag": approved, "sanity": checks, "zeroData": zero, "hpaTissues": len(tissues),
           "sources": manifest["sources"]}
 (out / "e_audit.json").write_text(json.dumps(result, indent=1))

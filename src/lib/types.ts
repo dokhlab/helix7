@@ -358,8 +358,12 @@ export interface Bioactivity {
   referenceDoi?: string;
   referencePatent?: string;
   referenceYear?: number | null;
-  /** "pmid" | "doi" | "patent" | "source-record" — what backs the value. */
+  /** "PubMed" | "DOI" | "patent" | "source record": what backs the value. */
   referenceKind?: string;
+  /** PubMed types the cited paper as a review: the value is a secondary report. */
+  referenceIsReview?: boolean;
+  /** False for records a receptor page shows only after "Load all". */
+  inDefaultView?: boolean;
   measurements?: Measurement[];
 }
 
@@ -372,6 +376,7 @@ export interface KeyReference {
   journal?: string | null;
   year?: number | null;
   doi?: string | null;
+  isReview?: boolean;
 }
 
 export interface OtherPdbEntry {

@@ -14,9 +14,11 @@ COMPOUND IDENTITY — two source entries are the same compound when
      by name — they are different structures (salts, stereoisomers).
 
 SAME MEASUREMENT — within one receptor, compound and assay type, measurements
-that cite the same PubMed id and agree within 0.05 log units are one measurement
-reported by several databases; the copy from the more curated source is kept
-(GtoPdb, then ChEMBL, then PubChem) and the others are listed under it.
+from different databases that agree within 0.05 log units are one measurement
+when they cite the same PubMed id, or when one of them carries no publication
+of its own (a PubChem deposit by BindingDB beside ChEMBL's import of the same
+record). The copy from the more curated source is kept (GtoPdb, then ChEMBL,
+then PubChem) and the others are listed under it.
 
 ONE RECORD per receptor, compound and assay type. Its value is a real
 measurement with its own reference, never an average: the GtoPdb value when the
@@ -49,6 +51,7 @@ from collections import Counter, defaultdict
 
 from common import OUT_DIR, norm_name, read_out, record_report, write_out
 from s07_chembl import action_label
+from s21_references import summarize
 
 RETRIEVED = dt.datetime.now(dt.timezone.utc).isoformat()
 
@@ -274,28 +277,44 @@ def canonical_ligands(entries: dict[str, dict], uf: UnionFind) -> tuple[dict[str
     return ligands, canon_of
 
 
-def collapse_same_measurement(group: list[dict]) -> tuple[list[dict], int]:
-    """Drop cross-database copies of one measurement (same PMID, same value)."""
+def collapse_same_measurement(group: list[dict]) -> tuple[list[dict], Counter]:
+    """Drop cross-database copies of one measurement.
+
+    Two measurements of one receptor, compound and assay type that come from
+    DIFFERENT databases and agree within SAME_MEASUREMENT_TOLERANCE are one
+    measurement when
+      (a) they cite the same PubMed id; or
+      (b) one of them carries no publication of its own (no PMID, DOI or
+          patent): a PubChem deposit by BindingDB next to ChEMBL's import of
+          the same BindingDB patent record is the common case.
+    Two values that agree but cite different publications stay separate.
+    """
     group.sort(key=lambda m: (SOURCE_RANK[m["source"]], m["id"]))
     kept: list[dict] = []
-    copies = 0
+    copies: Counter = Counter()
+
+    def unpublished(m: dict) -> bool:
+        return not (m["pmids"] or m.get("doi") or m.get("patentId"))
+
     for m in group:
-        twin = None
-        if m.get("pValue") is not None and m["pmids"]:
+        twin, why = None, None
+        if m.get("pValue") is not None:
             for k in kept:
-                if (
-                    k["source"] != m["source"]
-                    and k.get("pValue") is not None
-                    and set(k["pmids"]) & set(m["pmids"])
-                    and abs(k["pValue"] - m["pValue"]) <= SAME_MEASUREMENT_TOLERANCE + 1e-9
-                ):
-                    twin = k
+                if k["source"] == m["source"] or k.get("pValue") is None:
+                    continue
+                if abs(k["pValue"] - m["pValue"]) > SAME_MEASUREMENT_TOLERANCE + 1e-9:
+                    continue
+                if set(k["pmids"]) & set(m["pmids"]):
+                    twin, why = k, "same PubMed id"
+                    break
+                if unpublished(m) or unpublished(k):
+                    twin, why = k, "same value, one copy without a publication"
                     break
         if twin is None:
             kept.append(m)
         else:
             twin.setdefault("alsoReportedBy", []).append({"source": m["source"], "id": m["id"]})
-            copies += 1
+            copies[why] += 1
     return kept, copies
 
 
@@ -304,7 +323,7 @@ def pick_representative(members: list[dict]) -> dict:
     if not quantitative:
         return members[0]
     curated = [m for m in quantitative if m["source"] == "GtoPdb"]
-    pool = curated or quantitative
+    pool = curated or [m for m in quantitative if not m.get("fromReview")] or quantitative
     pool = sorted(pool, key=lambda m: (m["pValue"], m["id"]))
     return pool[(len(pool) - 1) // 2]
 
@@ -384,6 +403,30 @@ def main() -> None:
     }
     print(f"· {len(entries)} source entries -> {len(ligands)} compounds; unions {identity['unions']}")
 
+    # ---- secondary reports ---------------------------------------------------
+    # PubMed's publication type says which cited papers are reviews. A value a
+    # review quotes is a secondary report. It is kept and flagged, EXCEPT when
+    # the assay record also does not state where the receptor came from: then
+    # neither the primary paper nor the species is traceable, and the value is
+    # withheld (listed in out/review_withheld.tsv, counted in the manifest).
+    pub = summarize(sorted({p for m in measurements for p in m["pmids"] if re.fullmatch(r"[1-9]\d{0,8}", p)}, key=int))
+    reviews = {p for p, v in pub.items() if v and "Review" in (v.get("pubTypes") or [])}
+    review_withheld: list[dict] = []
+    kept_measurements: list[dict] = []
+    for m in measurements:
+        m["fromReview"] = any(p in reviews for p in m["pmids"])
+        if m["fromReview"] and not m.get("speciesStated") and m.get("valueNm") is not None:
+            review_withheld.append(m)
+        else:
+            kept_measurements.append(m)
+    measurements = kept_measurements
+    with (OUT_DIR / "review_withheld.tsv").open("w") as fh:
+        fh.write("measurement_id\treceptor_id\tcompound_key\tassay_type\tvalue_nM\tpmid\tassay_id\tassay_description\n")
+        for m in review_withheld:
+            fh.write("\t".join(str(x) for x in (m["id"], m["receptorId"], m["ligandKey"], m["assayType"], m["valueNm"],
+                                                ",".join(m["pmids"]), m.get("assayId"), m.get("assayDescription"))) + "\n")
+    print(f"· {len(review_withheld)} values withheld: cited from a review and the receptor's origin is not stated")
+
     # ---- group measurements ---------------------------------------------------
     by_triple: dict[tuple[str, str, str], list[dict]] = defaultdict(list)
     for m in measurements:
@@ -392,11 +435,12 @@ def main() -> None:
         m["ligandId"] = canon_of[m["ligandKey"]]
         by_triple[(m["receptorId"], m["ligandId"], m["assayType"])].append(m)
 
-    copies_total = 0
+    copies_by_rule: Counter = Counter()
     for key in list(by_triple):
         by_triple[key], copies = collapse_same_measurement(by_triple[key])
-        copies_total += copies
-    print(f"· {copies_total} cross-database copies of the same measurement collapsed")
+        copies_by_rule.update(copies)
+    copies_total = sum(copies_by_rule.values())
+    print(f"· {copies_total} cross-database copies of the same measurement collapsed: {dict(copies_by_rule)}")
 
     # ---- actions per receptor-compound pair ----------------------------------
     annotations: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
@@ -476,7 +520,7 @@ def main() -> None:
                     "patentId": m.get("patentId"), "docId": m.get("docId"),
                     "assayId": m.get("assayId"), "species": m.get("species"),
                     "speciesStated": bool(m.get("speciesStated")), "year": m.get("year"),
-                    "alsoReportedBy": m.get("alsoReportedBy"),
+                    "fromReview": bool(m.get("fromReview")), "alsoReportedBy": m.get("alsoReportedBy"),
                 }
                 for m in sorted(members, key=lambda m: (-(m.get("pValue") or -1), m["id"]))[:MAX_MEASUREMENTS_PER_RECORD]
             ],
@@ -592,7 +636,10 @@ def main() -> None:
         "identity": identity,
         "compoundsAfterIdentity": len(ligands),
         "compoundsWithSeveralEntriesOfOneSource": multi,
+        "withheldReviewValuesWithoutStatedOrigin": len(review_withheld),
+        "measurementsCitedFromAReview": sum(1 for m in measurements if m["fromReview"]),
         "crossDatabaseCopiesCollapsed": copies_total,
+        "crossDatabaseCopiesByRule": dict(copies_by_rule),
         "independentMeasurements": n_meas,
         "recordsOutsideDefaultView": beyond_cap_records,
         "compoundReceptorPairsOutsideDefaultView": beyond_cap_compounds,

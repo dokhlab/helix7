@@ -60,6 +60,12 @@ export function RecordReference({ record: r }: { record: Bioactivity }) {
         patent={r.referencePatent}
       />
       {r.referenceYear ? <span className={faint}> · {r.referenceYear}</span> : null}
+      {r.referenceIsReview ? (
+        <span className={faint} title="PubMed types this paper as a review: the value is a secondary report of a measurement made elsewhere.">
+          {" "}
+          · review
+        </span>
+      ) : null}
     </span>
   );
 }

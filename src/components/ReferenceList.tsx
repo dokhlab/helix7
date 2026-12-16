@@ -76,6 +76,7 @@ export function ReferenceList({
                 <span>
                   cited by {ref.nRecords} record{ref.nRecords === 1 ? "" : "s"} here
                 </span>
+                {ref.isReview && <span>review</span>}
               </p>
             </div>
           </li>
