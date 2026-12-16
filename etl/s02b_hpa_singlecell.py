@@ -5,7 +5,7 @@ per-cell-type expression across ~150 human cell types, so a receptor's
 expression can be read at cellular resolution (e.g. which neuron subtype,
 immune cell, or epithelial cell it is enriched in).
 
-Source: https://www.proteinatlas.org  (CC BY-SA 4.0)
+Source: https://www.proteinatlas.org  (CC BY 4.0)
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ MAX_CELL_TYPES = 160
 PROVENANCE = {
     "source": "HPA",
     "url": "https://www.proteinatlas.org",
-    "license": "CC BY-SA 4.0 — Human Protein Atlas (single-cell type)",
+    "license": "CC BY 4.0 — Human Protein Atlas (single-cell type)",
     "retrievedAt": RETRIEVED,
 }
 

@@ -17,7 +17,10 @@ export type LicenseId =
   | "Per-source terms"
   | "Not applicable"
   | "CC BY-NC-SA 4.0"
-  | "Public domain";
+  | "CC BY-SA 4.0 + ODbL"
+  | "Depositor terms"
+  | "NLM terms"
+  | "No license stated";
 
 export interface LicenseInfo {
   id: LicenseId;
@@ -79,12 +82,33 @@ export const LICENSES: Record<LicenseId, LicenseInfo> = {
     shareAlike: false,
     attribution: false,
   },
-  "Public domain": {
-    id: "Public domain",
-    name: "Public domain (U.S. Government work)",
-    url: "https://www.usa.gov/government-works",
+  "CC BY-SA 4.0 + ODbL": {
+    id: "CC BY-SA 4.0 + ODbL",
+    name: "Contents: Creative Commons Attribution-ShareAlike 4.0. Database: Open Data Commons Open Database License",
+    url: "https://www.guidetopharmacology.org/about.jsp#license",
+    shareAlike: true,
+    attribution: true,
+  },
+  "Depositor terms": {
+    id: "Depositor terms",
+    name: "No single license; each depositor's terms apply",
+    url: "https://pubchem.ncbi.nlm.nih.gov/docs/downloads",
     shareAlike: false,
-    attribution: false,
+    attribution: true,
+  },
+  "NLM terms": {
+    id: "NLM terms",
+    name: "No license stated; NLM terms and conditions",
+    url: "https://www.nlm.nih.gov/databases/download/terms_and_conditions.html",
+    shareAlike: false,
+    attribution: true,
+  },
+  "No license stated": {
+    id: "No license stated",
+    name: "No license stated; NCBI asks for attribution",
+    url: "https://www.ncbi.nlm.nih.gov/clinvar/docs/maintenance_use/",
+    shareAlike: false,
+    attribution: true,
   },
 };
 
@@ -136,7 +160,7 @@ export const SOURCES: SourceRecord[] = [
     name: "IUPHAR/BPS Guide to PHARMACOLOGY",
     url: "https://www.guidetopharmacology.org",
     role: "Ligands typed by pharmacological action, affinities, and primary references",
-    license: "CC BY-SA 4.0",
+    license: "CC BY-SA 4.0 + ODbL",
     citation:
       "Harding SD, et al. The IUPHAR/BPS Guide to PHARMACOLOGY in 2024. Nucleic Acids Res. 2024;52(D1):D1438–D1449.",
     citationUrl: "https://doi.org/10.1093/nar/gkad944",
@@ -146,7 +170,7 @@ export const SOURCES: SourceRecord[] = [
     name: "Human Protein Atlas",
     url: "https://www.proteinatlas.org",
     role: "Consensus tissue RNA expression (nTPM) and single-cell-type RNA expression, joined by Ensembl gene identifier",
-    license: "CC BY-SA 4.0",
+    license: "CC BY 4.0",
     citation:
       "Uhlén M, et al. Tissue-based map of the human proteome. Science. 2015;347(6220):1260419.",
     citationUrl: "https://doi.org/10.1126/science.1260419",
@@ -176,7 +200,7 @@ export const SOURCES: SourceRecord[] = [
     name: "PubChem BioAssay",
     url: "https://pubchem.ncbi.nlm.nih.gov",
     role: "Bioassay measurements deposited against the human protein accession, excluding assays deposited by ChEMBL or GtoPdb (those are taken from the source directly)",
-    license: "Public domain",
+    license: "Depositor terms",
     citation:
       "Kim S, et al. PubChem 2023 update. Nucleic Acids Res. 2023;51(D1):D1373–D1380.",
     citationUrl: "https://doi.org/10.1093/nar/gkac956",
@@ -186,7 +210,7 @@ export const SOURCES: SourceRecord[] = [
     name: "PubMed / NCBI E-utilities",
     url: "https://pubmed.ncbi.nlm.nih.gov",
     role: "Literature counts for the development-interest score and the reference library",
-    license: "Public domain",
+    license: "NLM terms",
     citation: "National Library of Medicine. PubMed. Bethesda (MD): NLM.",
     citationUrl: "https://pubmed.ncbi.nlm.nih.gov",
   },
@@ -225,7 +249,7 @@ export const SOURCES: SourceRecord[] = [
     name: "ClinVar",
     url: "https://www.ncbi.nlm.nih.gov/clinvar/",
     role: "Variants with clinical classification, review status and conditions (GRCh38, single-gene records)",
-    license: "Public domain",
+    license: "No license stated",
     citation:
       "Landrum MJ, et al. ClinVar: updates to support classifications of both germline and somatic variants. Nucleic Acids Res. 2025;53(D1):D1313–D1321.",
     citationUrl: "https://doi.org/10.1093/nar/gkae1090",
@@ -272,7 +296,7 @@ export const HELIX7_CITATION = {
 };
 
 /**
- * Helix7's own license. Because it redistributes ShareAlike datasets, the
- * combined resource is offered under the most restrictive compatible terms.
+ * Helix7's own license: that of the GtoPdb contents (CC BY-SA 4.0). ChEMBL is
+ * CC BY-SA 3.0, which permits adaptations under a later version of the license.
  */
 export const HELIX7_LICENSE: LicenseId = "CC BY-SA 4.0";

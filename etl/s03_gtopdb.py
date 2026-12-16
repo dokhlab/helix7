@@ -33,7 +33,7 @@ RETRIEVED = dt.datetime.now(dt.timezone.utc).isoformat()
 PROVENANCE = {
     "source": "GtoPdb",
     "url": "https://www.guidetopharmacology.org",
-    "license": "CC BY-SA 4.0 — IUPHAR/BPS Guide to PHARMACOLOGY",
+    "license": "CC BY-SA 4.0 (contents) and Open Data Commons ODbL (database) — IUPHAR/BPS Guide to PHARMACOLOGY",
     "retrievedAt": RETRIEVED,
 }
 
@@ -260,6 +260,7 @@ def load_pinned(receptors: list[dict]) -> tuple[list[dict], list[dict], dict]:
         "retrievedAt": snap["retrievedNoLaterThan"],
         "file": f"etl/pinned/{PINNED.name}",
         "sha256": hashlib.sha256(raw).hexdigest(),
+        "sha256Of": "the decompressed content of the file, not the .gz file itself",
         "droppedForUnknownReceptor": len(snap["interactions"]) - len(interactions),
     }
     return interactions, ligands, info

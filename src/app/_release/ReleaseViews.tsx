@@ -70,6 +70,9 @@ export function SourcesTable({ release }: { release: ReleaseInfo }) {
                   {typeof s.liveDownloadError === "string" && (
                     <span className="block">live download on the build day failed: {s.liveDownloadError}</span>
                   )}
+                  {typeof s.sha256Of === "string" && (
+                    <span className="block">the sha256 is of {s.sha256Of}</span>
+                  )}
                 </td>
               </tr>
             );

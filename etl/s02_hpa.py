@@ -3,7 +3,7 @@
 Uses the consensus RNA dataset (51 tissues, nTPM). Each tissue is rolled up into
 an organ system so the anatomical view can color whole regions.
 
-Source: https://www.proteinatlas.org  (CC BY-SA 4.0)
+Source: https://www.proteinatlas.org  (CC BY 4.0)
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ RETRIEVED = dt.datetime.now(dt.timezone.utc).isoformat()
 PROVENANCE = {
     "source": "HPA",
     "url": "https://www.proteinatlas.org",
-    "license": "CC BY-SA 4.0 — Human Protein Atlas",
+    "license": "CC BY 4.0 — Human Protein Atlas",
     "retrievedAt": RETRIEVED,
 }
 
