@@ -305,6 +305,22 @@ const structures = (await get(`/api/v1/receptors/DRD2/structures?limit=${MAX_LIM
 check("DRD2 structures: total = structures + otherPdbEntries of the stored document; GPCRdb entries = structureCount",
   structures.total === (stored.structures ?? []).length + (stored.otherPdbEntries ?? []).length
   && structures.data.filter((s) => s.curatedBy === "GPCRdb").length === stored.structureCount && structures.total > 0, `total ${structures.total}`);
+// A receptor with consensus constructs: they are listed, labeled, and left out of the count.
+const or = JSON.parse(await scalar("SELECT payload_json FROM receptors WHERE gene = ?", ["OR6C76"]));
+const orS = (await get(`/api/v1/receptors/OR6C76/structures?limit=${MAX_LIMIT}`)).json;
+const consensus = orS.data.filter((s) => s.curatedBy === "GPCRdb, consensus construct (not counted)");
+check("OR6C76 structures: consensus constructs are labeled and not counted",
+  consensus.length === (or.engineeredStructureCount ?? -1) && consensus.length > 0
+  && orS.data.filter((s) => s.curatedBy === "GPCRdb").length === or.structureCount
+  && consensus.every((s) => s.rcsbClass === "consensus construct"), `consensus ${consensus.length}, counted ${or.structureCount}`);
+// Coupling: every statement names its source record.
+check("DRD2 coupling: every annotation names GtoPdb, a target id and a URL; no hand-curated source remains",
+  (stored.gProteinCoupling ?? []).length > 0
+  && stored.gProteinCoupling.every((c) => c.source === "GtoPdb" && c.sourceId && /^https:\/\//.test(c.sourceUrl))
+  && !JSON.stringify(stored).includes("Helix7 curation"), JSON.stringify(stored.gProteinCoupling));
+check("DRD2 coupling evidence: every laboratory row names its dataset and at least one paper",
+  (stored.couplingEvidence ?? []).length > 0
+  && stored.couplingEvidence.every((e) => e.dataset && (e.refs ?? []).some((r) => r.pmid || r.doi)), `${(stored.couplingEvidence ?? []).length} rows`);
 const diseases = (await get("/api/v1/receptors/DRD2/diseases")).json;
 const expression = (await get("/api/v1/receptors/DRD2/expression")).json;
 check("DRD2 diseases and expression: totals = lengths of the stored lists, non-zero",

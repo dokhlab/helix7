@@ -17,10 +17,12 @@ export function Tabs({ tabs, initial }: { tabs: Tab[]; initial?: string }) {
   return (
     <div>
       <div className="sticky top-16 z-30 -mx-5 mb-6 border-b border-[var(--color-line)] bg-[color-mix(in_oklab,var(--color-void)_88%,transparent)] px-5 backdrop-blur">
-        <div className="flex gap-1 overflow-x-auto">
+        <div className="flex gap-1 overflow-x-auto" role="tablist">
           {tabs.map((t) => (
             <button
               key={t.id}
+              role="tab"
+              aria-selected={active === t.id}
               onClick={() => setActive(t.id)}
               className={`relative whitespace-nowrap px-3.5 py-3 text-sm font-medium transition-colors ${
                 active === t.id
@@ -41,7 +43,7 @@ export function Tabs({ tabs, initial }: { tabs: Tab[]; initial?: string }) {
           ))}
         </div>
       </div>
-      <div className="animate-rise" key={current?.id}>
+      <div className="animate-rise" key={current?.id} role="tabpanel">
         {current?.content}
       </div>
     </div>

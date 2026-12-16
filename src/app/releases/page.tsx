@@ -18,7 +18,7 @@ export default function ReleasesPage() {
   const newest = archive.releases[0];
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10">
+    <div className="mx-auto max-w-4xl px-5 py-10" data-provenance>
       <div className="mono-label mb-2">Versioning</div>
       <h1 className="text-3xl font-bold tracking-tight">Releases</h1>
 

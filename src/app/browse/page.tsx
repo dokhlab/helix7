@@ -39,7 +39,7 @@ export default async function BrowsePage({
   const activeClass = CLASSES.find((c) => c.code === query.classCode);
 
   return (
-    <div className="mx-auto max-w-[1400px] px-5 py-8">
+    <div className="mx-auto max-w-[1400px] px-5 py-8" data-block>
       <div className="mb-6">
         <div className="mono-label mb-1">Explorer</div>
         <h1 className="text-2xl font-semibold tracking-tight">
@@ -123,7 +123,7 @@ function Pagination({
   };
 
   return (
-    <div className="mt-6 flex items-center justify-center gap-2 text-sm">
+    <div className="mt-6 flex items-center justify-center gap-2 text-sm" data-ui>
       {page > 1 && (
         <Link href={mk(page - 1)} className="rounded-lg border border-[var(--color-line)] px-3 py-1.5 hover:bg-[var(--color-surface-2)]">
           ← Prev

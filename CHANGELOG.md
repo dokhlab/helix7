@@ -4,6 +4,27 @@ All notable changes to Helix7 are recorded here. Dates are ISO‑8601.
 
 ## [Unreleased]
 
+### Sources on every number (December 2026, second pass)
+- **G-protein coupling is read from GproteinDb** (`etl/s09_coupling.py`); the
+  hand-entered assignments are gone. The Guide to PHARMACOLOGY annotation and
+  each laboratory dataset row carry their source record and paper, on the page
+  and in `coupling.tsv`.
+- **Rules in one module** (`etl/rules.py`), evaluated on the whole assay text:
+  values outside 1e-6 to 1e9 nM are withheld (`range_withheld.tsv`); a human
+  label that rests on the target assignment while the text names an animal is
+  shown as "not stated by the assay"; the receptor's affinity state is stored
+  where the assay words it; an isolated value 3 or 6 log units from the other
+  documents is flagged. Exceptions found by reading the source record are
+  listed with their reason in `etl/curated/`.
+- **GPCRdb structures RCSB does not map to the accession are classified**
+  (`etl/s11_structures.py`); engineered consensus receptors are listed and not
+  counted.
+- **The approved badge names its source record.**
+- **Every number-bearing block names its source, version and release.**
+- **A published release is never rewritten** (`etl/s80_release.py`); the
+  manifest records the code commit also for scheduled runs; 3Dmol.js is served
+  from the site at a pinned version.
+
 ### Data pipeline (revision of December 2026)
 Counts for each item are in the release manifest (`manifest.json` in every
 release directory) and in `REVISION_REPORT.md`; none is repeated here.

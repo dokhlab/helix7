@@ -17,7 +17,7 @@ export default async function DownloadPage() {
   const served = await releaseId();
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10">
+    <div className="mx-auto max-w-4xl px-5 py-10" data-provenance>
       <div className="mono-label mb-2">Bulk data</div>
       <h1 className="text-3xl font-bold tracking-tight">Download</h1>
       <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[var(--color-ink-muted)]">

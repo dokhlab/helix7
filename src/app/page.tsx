@@ -15,6 +15,7 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto max-w-[1400px] px-5">
+      <div data-block>
       {/* Hero */}
       <section className="relative grid gap-8 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
         <div className="animate-rise flex flex-col justify-center">
@@ -32,7 +33,7 @@ export default async function HomePage() {
             in one place.
           </h1>
           <p className="mt-6 max-w-xl text-pretty text-[15px] leading-relaxed text-[var(--color-ink-muted)]">
-            {stats ? nf.format(stats.receptorCount) : "800+"} receptors across
+            {stats ? nf.format(stats.receptorCount) : "The human"} receptors across
             every class — structures, ligand pharmacology with assay-level
             references, tissue expression, disease associations, and a
             transparent development-interest score. Explore the druggable
@@ -108,6 +109,7 @@ export default async function HomePage() {
           ]}
         />
       )}
+      </div>
 
       {/* What's inside */}
       <section className="grid gap-4 py-10 md:grid-cols-4">
@@ -142,6 +144,10 @@ export default async function HomePage() {
           </div>
         ))}
       </section>
+      <SourceNote
+        className="!mt-0"
+        items={[{ what: "Tissues", ...SRC.hpa, rule: "tissues of the consensus RNA expression dataset" }]}
+      />
 
       {/* Class distribution + TDL */}
       {stats && (
@@ -268,6 +274,10 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+      <SourceNote
+        className="!mt-0"
+        items={[{ what: "Scores of the leading receptors", ...SRC.helix7, href: "/docs#score", rule: "the development-interest score of each receptor, computed from the release's own counts" }]}
+      />
 
       <div className="h-8" />
     </div>

@@ -18,7 +18,7 @@ export default async function ReleasePage({ params }: { params: Promise<{ releas
   const newest = listReleases().releases[0]?.id;
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10">
+    <div className="mx-auto max-w-4xl px-5 py-10" data-provenance>
       <div className="mono-label mb-2">
         <Link href="/download" className="hover:text-[var(--color-helix)]">Download</Link> / release
       </div>

@@ -97,8 +97,13 @@ export default async function DocsPage() {
           structures of the <em>human</em> receptor that GPCRdb has annotated,
           listed with method, resolution and activation state. Every listed
           entry is checked against RCSB PDB when the release is built: it must
-          resolve there and RCSB must map it to the receptor&rsquo;s UniProt
-          accession. PDB entries that RCSB maps to the accession and GPCRdb does
+          resolve there, and the page says whether RCSB maps it to the
+          receptor&rsquo;s UniProt accession. An entry RCSB does not map is
+          labeled with what RCSB holds for its receptor chain: a human receptor
+          construct deposited without an accession, a chain mapped to another
+          accession (a fusion partner or a splice-variant entry), or an
+          engineered consensus receptor. A consensus receptor is not the native
+          protein, so it is listed and not counted. PDB entries that RCSB maps to the accession and GPCRdb does
           not list (entries newer than GPCRdb&rsquo;s release, and receptor
           fragments or peptides in complex with another protein) are shown in a
           separate list and are not counted. The 3D viewer renders the
@@ -162,7 +167,41 @@ export default async function DocsPage() {
           approved compounds with a Guide-curated interaction or a ChEMBL drug
           mechanism at that receptor. The current release holds{" "}
           {stats ? nf.format(stats.bioactivityCount) : "—"} records for{" "}
-          {stats ? nf.format(stats.ligandCount) : "—"} compounds.
+          {stats ? nf.format(stats.ligandCount) : "—"} compounds. The approved
+          badge names the source record behind it, the Guide ligand or the
+          ChEMBL molecule, with a link.
+        </p>
+        <p>
+          <strong>What the page says when the source does not.</strong> When an
+          assay text names an animal and never names human, the species cell
+          reads &ldquo;not stated by the assay&rdquo; and gives the animal the
+          text names; the human label then rests on the database&rsquo;s target
+          assignment alone. The affinity state of the receptor (high-affinity or
+          low-affinity state) is shown only where the assay description words
+          it. A value outside 10<sup>&minus;6</sup> to 10<sup>9</sup> nM is not a
+          concentration that can be measured and is withheld. A value that lies
+          about 3 or 6 log units from at least two other documents that agree
+          with each other is kept and flagged; a document with ten or more
+          such values at one receptor, making up at least half of its
+          comparable values there, is withheld at that receptor. Every withheld value is
+          listed in a file of the release, and the{" "}
+          <Link href="/releases" className="text-[var(--color-helix)] hover:underline">release page</Link>{" "}
+          gives the count under each rule.
+        </p>
+      </Doc>
+
+      <Doc id="signaling" title="G-protein coupling">
+        <p>
+          Coupling is read from the GproteinDb coupling browser when the release
+          is built, and no coupling is assigned by Helix7. Two kinds of
+          statement are kept apart. The <em>annotation</em> is the Guide to
+          PHARMACOLOGY transducer assignment (primary and secondary), shown with
+          the Guide target it belongs to. The <em>laboratory datasets</em> are
+          the published coupling measurements GproteinDb collects (for example
+          the TGF-&alpha; shedding, GEMTA and TRUPATH biosensor sets); each row
+          names the laboratory, the biosensor, the ligand used, the G-protein
+          families ranked by the measured parameter, and its paper. A receptor
+          with neither has no coupling shown.
         </p>
       </Doc>
 

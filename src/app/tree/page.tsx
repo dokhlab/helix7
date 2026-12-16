@@ -18,7 +18,7 @@ export default async function TreePage() {
   ]);
 
   return (
-    <div className="mx-auto max-w-[1100px] px-5 py-8">
+    <div className="mx-auto max-w-[1100px] px-5 py-8" data-block>
       <div className="mono-label mb-1">Classification tree</div>
       <h1 className="text-2xl font-semibold tracking-tight">Classification tree of the human GPCRome</h1>
       <p className="mt-1 max-w-2xl text-sm text-[var(--color-ink-muted)]" data-testid="tree-basis">

@@ -35,6 +35,7 @@ export default async function ClassesPage() {
         and ligand-recognition strategy.
       </p>
 
+      <div data-block>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {CLASSES.filter((c) => counts.get(c.code)).map((c) => (
           <Link
@@ -64,6 +65,7 @@ export default async function ClassesPage() {
         ))}
       </div>
       <SourceNote items={[{ what: "Receptors per class", ...SRC.gpcrdb, rule: "human receptor entries by GPCRdb class" }]} />
+      </div>
     </div>
   );
 }
