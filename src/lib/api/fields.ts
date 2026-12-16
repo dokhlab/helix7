@@ -257,6 +257,7 @@ export const RELEASE_ENTRY: Field[] = [
   { name: "doi", type: "string", description: "DOI of the archived deposit; null when none is recorded." },
   { name: "sources", type: "object", description: "Upstream version read by each pipeline stage." },
   { name: "counts", type: "object", description: "Counts recorded at build time." },
+  { name: "reports", type: "object", description: "Build reports of every stage: what was merged, withheld and mapped, with the rule and the count." },
   { name: "files", type: "object[]", description: "Files of the release: file, rows, bytes, sha256, url." },
 ];
 

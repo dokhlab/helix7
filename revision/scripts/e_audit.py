@@ -56,8 +56,14 @@ row("Single-cell-type RNA expression values", sc, sum(len(r.get("singleCell") or
     sum(len(r.get("singleCell") or []) for r in receptors if not r.get("ensemblId")), 0, "HPA file + Ensembl gene id")
 tissues = sorted({e["tissue"] for r in receptors for e in r.get("expression") or []})
 coup = sum(len(r.get("gProteinCoupling") or []) for r in receptors)
-row("Primary G-protein coupling assignments", coup, 0, coup, 0,
-    "entered by hand in etl/s09_coupling.py; no per-record reference is stored")
+cl = [c for r in receptors for c in r.get("gProteinCoupling") or []]
+cref = sum(1 for c in cl if c.get("sourceUrl") or c.get("refs"))
+row("G-protein coupling assignments (GtoPdb, read from the GproteinDb coupling table)", coup, cref, coup - cref, 0,
+    "GtoPdb target page of the receptor (sourceUrl); referenced = the assignment carries that link or a paper")
+ev = [e for r in receptors for e in r.get("couplingEvidence") or []]
+eref = sum(1 for e in ev if e.get("refs"))
+row("Laboratory coupling datasets (GproteinDb coupling table)", len(ev), eref, len(ev) - eref, 0,
+    "the paper GproteinDb names for the dataset (DOI)")
 dis = [(r, d) for r in receptors for d in r.get("diseases") or []]
 row("Disease associations shown", len(dis), sum(1 for _, d in dis if d.get("diseaseId")),
     sum(1 for _, d in dis if not d.get("diseaseId")), 0, "Open Targets disease id + target Ensembl id")
@@ -68,7 +74,7 @@ if variants is not None:
     row("ClinVar variants", len(variants), sum(1 for v in variants if v.get("variationId")),
         sum(1 for v in variants if not v.get("variationId")), 0, "ClinVar VariationID")
     row("gnomAD allele frequencies", sum(1 for v in variants if v.get("gnomadAf") is not None),
-        sum(1 for v in variants if v.get("gnomadAf") is not None and v.get("vcf")), 0, 0, "GRCh38 chrom-pos-ref-alt in gnomAD v4")
+        sum(1 for v in variants if v.get("gnomadAf") is not None and v.get("vcf")), 0, 0, "GRCh38 chrom-pos-ref-alt in gnomAD v4.1")
 
 # --- pharmacology ------------------------------------------------------------
 quant = [a for a in acts if a.get("valueNm") is not None]

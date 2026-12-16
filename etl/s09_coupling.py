@@ -141,6 +141,7 @@ def main() -> None:
     receptors = read_out("receptors.json")
     n_gto = n_any = n_lab_only = 0
     n_primary = n_secondary = n_evidence = 0
+    n_nopaper = 0
     for r in receptors:
         mine = by_acc.get(r.get("uniprot") or "", [])
         coupling, evidence = [], []
@@ -179,13 +180,14 @@ def main() -> None:
         elif evidence:
             n_lab_only += 1
         n_evidence += len(evidence)
+        n_nopaper += sum(1 for e in evidence if not e["refs"])
 
     ours = {r.get("uniprot") for r in receptors}
     record_source("GproteinDb", url=URL, retrievedAt=retrieved,
                   version="not stated on the page", pageBytes=len(page.encode("utf-8")))
     record_report("coupling", {
         "source": URL,
-        "perRecordReference": True,
+        "reference": "GtoPdb assignments link the GtoPdb target page; a laboratory row carries the paper GproteinDb lists for it, and says so when GproteinDb lists none",
         "tableRows": len(rows),
         "tableRowsByDataset": dict(Counter(r["dataset"] for r in rows)),
         "tableRowsSkipped": skipped,
@@ -197,6 +199,7 @@ def main() -> None:
         "gtopdbPrimaryAssignments": n_primary,
         "gtopdbSecondaryAssignments": n_secondary,
         "laboratoryRowsKept": n_evidence,
+        "laboratoryRowsWithoutAPaperAtGproteinDb": n_nopaper,
     })
     print(f"GtoPdb annotation for {n_gto} receptors ({n_primary} primary, {n_secondary} secondary "
           f"assignments); laboratory data only for {n_lab_only}; {n_evidence} laboratory rows kept")

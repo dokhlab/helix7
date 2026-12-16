@@ -109,13 +109,14 @@ export const ENDPOINTS: Endpoint[] = [
   }),
   object({
     id: "release", path: "/release", example: "/release",
-    summary: "Manifest of the release served: identifier, upstream versions, counts.",
+    summary: "Manifest of the release served: identifier, upstream versions, counts, build reports.",
     fields: [{
       title: "data",
       fields: [
         { name: "release", type: "object", description: "id, builtAt, gitCommit, license." },
         { name: "sources", type: "object", description: "One entry per upstream source: version, retrievedAt and source-specific keys." },
         { name: "counts", type: "object", description: "Counts recorded at build time." },
+        { name: "reports", type: "object", description: "Build reports of every stage: what was merged, withheld and mapped, with the rule and the count." },
       ],
     }],
   }),
