@@ -76,7 +76,7 @@ export function VariantsPanel({
       <p className="mb-3 text-xs leading-relaxed text-[var(--color-ink-faint)]">
         {variants.length.toLocaleString()} ClinVar records.{" "}
         {summary?.gnomadQueried
-          ? `${summary.withGnomadFrequency.toLocaleString()} of them match an allele in gnomAD v4.`
+          ? `${summary.withGnomadFrequency.toLocaleString()} of them match an allele in gnomAD v4.1.`
           : "gnomAD was not queried for this gene in this build."}{" "}
         Classification and review status are ClinVar's aggregate values; Helix7 does not reinterpret them.
       </p>

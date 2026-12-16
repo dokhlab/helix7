@@ -90,7 +90,7 @@ const HANDLERS: Record<string, Handler> = {
   release: async () => {
     const manifest = await db.getManifest();
     if (!manifest?.release) throw notFound("the database holds no release manifest");
-    return { kind: "object", data: { release: manifest.release, sources: manifest.sources ?? {}, counts: manifest.counts ?? {} } };
+    return { kind: "object", data: { release: manifest.release, sources: manifest.sources ?? {}, counts: manifest.counts ?? {}, reports: manifest.reports ?? {} } };
   },
 
   releases: async ({ params, origin }) => {

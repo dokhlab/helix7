@@ -234,7 +234,7 @@ export const SOURCES: SourceRecord[] = [
     id: "gnomAD",
     name: "gnomAD",
     url: "https://gnomad.broadinstitute.org",
-    role: "Population allele frequencies for the ClinVar variants (gnomAD v4, GRCh38)",
+    role: "Population allele frequencies for the ClinVar variants (gnomAD v4.1, GRCh38)",
     license: "CC0 1.0",
     citation:
       "Chen S, et al. A genomic mutational constraint map using variation in 76,156 human genomes. Nature. 2024;625(7993):92–100.",

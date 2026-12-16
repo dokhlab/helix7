@@ -177,6 +177,21 @@ def resolve_identity(entries: dict[str, dict]) -> tuple[UnionFind, dict]:
             if other in entries:
                 unions["GtoPdb names the ChEMBL id"] += uf.union(key, other)
 
+    # PubChem titles a compound with a ChEMBL id when that is the name its depositors gave it.
+    # The two databases can still draw the structure differently (stereo layer of the InChIKey),
+    # which is why the InChIKey step leaves them apart. Measured on the per-source files
+    # (revision/scripts/g1_pubchem_chembl_pairs.py): where both carry a value at one receptor and
+    # assay type, the values agree as often as for pairs with an identical InChIKey. They are one
+    # compound; the merged compound keeps every InChIKey (otherInchiKeys).
+    for key, e in entries.items():
+        if e["source"] == "PubChem" and re.fullmatch(r"CHEMBL\d+", e["name"] or ""):
+            other = f"chembl:{e['name']}"
+            if other in entries:
+                a, b = e.get("inchiKey") or "", entries[other].get("inchiKey") or ""
+                kind = ("same connectivity, different stereo layer" if a[:14] == b[:14] else "different connectivity") if a != b else "identical InChIKey"
+                if uf.union(key, other):
+                    unions[f"PubChem titles the compound with the ChEMBL id ({kind})"] += 1
+
     def inchikeys_of(root: str, members: dict[str, list[str]]) -> set[str]:
         return {entries[k]["inchiKey"] for k in members[root] if entries[k].get("inchiKey")}
 
@@ -236,6 +251,9 @@ def canonical_ligands(entries: dict[str, dict], uf: UnionFind) -> tuple[dict[str
             "_id": head["key"],
             "name": named["name"],
             "inchiKey": next((m["inchiKey"] for m in members if m.get("inchiKey")), None),
+            # structures of merged members that differ from the one shown (the source in brackets)
+            "otherInchiKeys": sorted({f"{m['inchiKey']} ({m['source']})" for m in members if m.get("inchiKey")}
+                                     - {next((f"{m['inchiKey']} ({m['source']})" for m in members if m.get("inchiKey")), None)}),
             "smiles": next((m["smiles"] for m in members if m.get("smiles")), None),
             "gtopdbIds": [m["gtopdbId"] for m in members if m["source"] == "GtoPdb"],
             "chemblIds": [m["chemblId"] for m in members if m["source"] == "ChEMBL"],

@@ -67,6 +67,9 @@ export function SourcesTable({ release }: { release: ReleaseInfo }) {
                 </td>
                 <td className={`${td} break-all text-xs text-[var(--color-ink-muted)]`}>
                   {[s.mode, s.file ?? s.url ?? s.endpoint].filter((x) => typeof x === "string" && x).join(": ") || "live service"}
+                  {typeof s.liveDownloadError === "string" && (
+                    <span className="block">live download on the build day failed: {s.liveDownloadError}</span>
+                  )}
                 </td>
               </tr>
             );

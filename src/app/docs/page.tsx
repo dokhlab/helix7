@@ -61,7 +61,12 @@ export default async function DocsPage() {
           Every human receptor in GPCRdb is included —{" "}
           {stats ? nf.format(stats.receptorCount) : "805"} in total, spanning
           classes A (Rhodopsin), B1 (Secretin), B2 (Adhesion), C (Glutamate), F
-          (Frizzled), the Taste 2 family, and the two odorant classes. Both the
+          (Frizzled), the Taste 2 family, the vomeronasal type 1 receptors, and
+          the two odorant classes.{" "}
+          {stats?.byClass.find((c) => c.classCode === "Other")?.count ?? "A few"}{" "}
+          receptors that GPCRdb files under its class &ldquo;Unclassified&rdquo;
+          (orphan receptors it assigns to no class) are kept under that label
+          and are not assigned a class by Helix7. Both the
           classic <strong className="text-[var(--color-ink)]">A–F</strong>{" "}
           nomenclature and the{" "}
           <strong className="text-[var(--color-ink)]">GRAFS</strong> grouping are
@@ -136,7 +141,9 @@ export default async function DocsPage() {
           <strong>One record per receptor, compound and assay type.</strong> The
           value shown is a real measurement with its own reference, not an
           average: the Guide&rsquo;s value where it curated one, otherwise the
-          median of the independent measurements. The number of measurements and
+          measurement at the lower median of the independent measurements (for
+          an even count, the lower of the two middle values, so the value shown
+          is always one that was measured). The number of measurements and
           their range are shown beside it, and every measurement can be listed.
           A value that many molecules of one assay share is an assay constant
           (for example the radioligand&rsquo;s K<sub>d</sub>), not a measurement
@@ -212,7 +219,7 @@ export default async function DocsPage() {
           {stats?.tissueCount ? ` across ${stats.tissueCount} tissues` : ""}),
           joined to each receptor by the Ensembl gene identifier that UniProt
           gives for its accession, never by gene-symbol synonyms. On each
-          receptor page the values drive two linked views: a stylised anatomical
+          receptor page the values drive two linked views: a stylized anatomical
           figure whose organ systems are shaded by peak expression, and a ranked
           bar chart of the top tissues. Tissues are rolled up into organ systems
           so a receptor can be browsed by the system it acts in.
@@ -232,7 +239,7 @@ export default async function DocsPage() {
         <p>
           Genetic variants are the ClinVar variation records of the receptor
           gene (GRCh38, single-gene records), shown with ClinVar&rsquo;s own
-          classification, review status and conditions, and the gnomAD v4
+          classification, review status and conditions, and the gnomAD v4.1
           allele frequency of the same allele where gnomAD holds it. Helix7 does
           not reinterpret any classification.
         </p>
@@ -251,8 +258,9 @@ export default async function DocsPage() {
           Each receptor is also assigned a{" "}
           <strong className="text-[var(--color-ink)]">
             Target Development Level
-          </strong>{" "}
-          in the Pharos convention:{" "}
+          </strong>
+          . The four level names are those of Pharos; the rules are
+          Helix7&rsquo;s own, applied in this order:{" "}
           <strong style={{ color: "var(--color-tclin)" }}>Tclin</strong> (at
           least one approved drug with a Guide-curated interaction or a ChEMBL
           drug mechanism at the receptor),{" "}

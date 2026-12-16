@@ -122,11 +122,12 @@ def main() -> None:
     files["compounds.tsv.gz"] = write_tsv(
         out / "compounds.tsv.gz",
         ["compound_id", "name", "inchikey", "smiles", "gtopdb_ligand_ids", "chembl_ids", "pubchem_cids",
-         "sources", "max_phase_chembl", "approved_gtopdb", "approved_chembl", "is_approved_drug", "synonyms"],
+         "sources", "max_phase_chembl", "approved_gtopdb", "approved_chembl", "is_approved_drug", "synonyms",
+         "other_inchikeys"],
         ([l["_id"], l["name"], l.get("inchiKey"), l.get("smiles"), join(l.get("gtopdbIds") or []),
           join(l.get("chemblIds") or []), join(l.get("pubchemCids") or []), join(l.get("sources") or []),
           l.get("maxPhase"), l.get("gtopdbApproved"), l.get("chemblApproved"), int(l["isApprovedDrug"]),
-          join(l.get("synonyms") or [])] for l in ligands),
+          join(l.get("synonyms") or []), join(l.get("otherInchiKeys") or [])] for l in ligands),
     )
     files["records.tsv.gz"] = write_tsv(
         out / "records.tsv.gz",
@@ -233,6 +234,32 @@ def main() -> None:
               v.get("vcf"), v.get("gnomadAf")] for v in read_out("variants.json")),
         )
 
+    # ---- what the rules withheld: one list per rule, as the stages wrote them ----
+    def copy_list(name: str, source: str, keep=None) -> None:
+        src = OUT_DIR / source
+        if not src.exists():
+            raise SystemExit(f"{source} is missing: the stage that writes it did not run in this build")
+        n = 0
+        opener = gzip.open if name.endswith(".gz") else open
+        with open(src, encoding="utf-8") as fin, opener(out / name, "wt", encoding="utf-8") as fout:
+            for i, line in enumerate(fin):
+                if i == 0 or keep is None or keep(line):
+                    fout.write(line)
+                    n += i > 0
+        files[name] = n
+
+    CONSTANT = "value shared across molecules of one assay"
+    copy_list("withheld_assay_constants_chembl.tsv.gz", "chembl_withheld.tsv", lambda l: l.rstrip("\n").endswith(CONSTANT))
+    copy_list("withheld_assay_constants_pubchem.tsv.gz", "pubchem_shared_value_withheld.tsv")
+    copy_list("withheld_review_quoted.tsv", "review_withheld.tsv")
+    copy_list("withheld_non_human.tsv", "nonhuman_withheld.tsv")
+    copy_list("withheld_unit_shift.tsv", "unit_withheld.tsv")
+    copy_list("withheld_out_of_range.tsv", "range_withheld.tsv")
+    copy_list("chembl_not_read.tsv.gz", "chembl_withheld.tsv", lambda l: not l.rstrip("\n").endswith(CONSTANT))
+    for name in ("excluded_measurements.tsv", "nonhuman_rule_exceptions.tsv", "not_reviews.tsv"):
+        shutil.copy(ETL_DIR / "curated" / name, out / f"curated_{name}")
+        files[f"curated_{name}"] = sum(1 for _ in open(out / f"curated_{name}")) - 1
+
     full = out / f"helix7-{RELEASE_ID}.json.gz"
     with gzip.open(full, "wt", encoding="utf-8") as fh:
         json.dump({"release": manifest["release"], "receptors": receptors, "compounds": ligands, "records": acts},
@@ -259,7 +286,7 @@ def main() -> None:
     (out / "SHA256SUMS").write_text("\n".join(sums) + "\n")
     (out / "index.json").write_text(json.dumps(
         {"release": manifest["release"], "sources": manifest.get("sources", {}),
-         "counts": manifest["counts"], "files": index}, indent=1))
+         "counts": manifest["counts"], "reports": manifest.get("reports", {}), "files": index}, indent=1))
     if published(RELEASE_ID):
         raise SystemExit(f"release {RELEASE_ID} was published while this build ran; nothing was overwritten")
     if final.exists():

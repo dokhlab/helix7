@@ -38,6 +38,7 @@ import httpx
 from rules import text_rules
 from common import (
     CACHE_DIR,
+    OUT_DIR,
     USER_AGENT,
     fetch_json,
     p_from_nm,
@@ -203,11 +204,16 @@ def main() -> None:
 
     flagged = shared_value_groups(kept)
     measured = []
+    shared_rows = []
     for c in kept:
         if (c["assay"], c["stype"], c["value"]) in flagged:
             dropped["value shared across molecules of one assay (assay constant)"] += 1
+            shared_rows.append((c["aid"], c.get("sid"), c["cid"], c["stype"], c["value"]))
         else:
             measured.append(c)
+    with (OUT_DIR / "pubchem_shared_value_withheld.tsv").open("w") as fh:
+        fh.write("aid\tsid\tcid\tassay_type\tvalue_nM\n")
+        fh.writelines("\t".join("" if x is None else str(x) for x in r) + "\n" for r in shared_rows)
     print(f"· kept {len(measured)} measurements; dropped:")
     for reason, n in dropped.most_common():
         print(f"    {n:>8}  {reason}")

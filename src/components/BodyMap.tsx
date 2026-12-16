@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { TissueExpression } from "@/lib/types";
 
 /**
- * Anatomical expression map. A stylised human figure whose organ-system regions
+ * Anatomical expression map. A stylized human figure whose organ-system regions
  * are shaded by the receptor's peak expression there, beside a ranked tissue
  * bar chart and an organ-system summary. Driven by HPA consensus RNA (nTPM).
  *

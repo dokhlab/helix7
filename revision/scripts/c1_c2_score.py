@@ -40,6 +40,13 @@ CONC = 50.0
 KEYS = ["literature", "ligands", "approvedDrugs", "structures", "disease"]
 
 receptors = json.load(open(sys.argv[1]))
+# Optional argv[3]: "non-olfactory" or "olfactory" restricts the analysis to that subset
+# (isOlfactory of the build). Ties: scipy rankdata(method="average") for the ranking and
+# scipy spearmanr, which also assigns tied values their average rank.
+SUBSET = sys.argv[3] if len(sys.argv) > 3 else "all"
+assert SUBSET in ("all", "non-olfactory", "olfactory")
+if SUBSET != "all":
+    receptors = [r for r in receptors if bool(r["isOlfactory"]) == (SUBSET == "olfactory")]
 out = Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 w0 = np.array([receptors[0]["devInterest"]["weights"][k] for k in KEYS])
@@ -97,7 +104,11 @@ def summary(x):
             "p95": round(float(np.percentile(x, 95)), 4)}
 
 
+ties = {k: {"distinctValues": int(len(np.unique(C[:, i]))), "receptorsAtZero": int((C[:, i] == 0).sum())}
+        for i, k in enumerate(KEYS)}
 result = {
+    "subset": SUBSET, "tieHandling": "average rank (scipy rankdata method='average'; scipy spearmanr)",
+    "componentTies": ties, "scoreDistinctValues": int(len(np.unique(C @ w0))),
     "receptors": n, "baselineWeights": dict(zip(KEYS, w0.tolist())),
     "oneAtATime": oat,
     "oneAtATimeSummary": {"spearman": summary([o["spearman"] for o in oat]),
@@ -129,6 +140,6 @@ with open(out / "c2_component_spearman.tsv", "w") as fh:
             bs = [spearmanr(C[s, a], C[s, b]).statistic for s in idx]
             l, h = np.nanpercentile(bs, [2.5, 97.5])
             fh.write(f"{KEYS[a]}\t{KEYS[b]}\t{n}\t{res.statistic:.4f}\t{l:.4f}\t{h:.4f}\t{res.pvalue:.3g}\n")
-print(json.dumps({k: result[k] for k in ("receptors", "oneAtATimeSummary")}, indent=1))
+print(json.dumps({k: result[k] for k in ("subset", "receptors", "tieHandling", "componentTies", "scoreDistinctValues", "oneAtATimeSummary")}, indent=1))
 print(json.dumps(result["dirichlet"], indent=1))
 print(open(out / "c2_component_spearman.tsv").read())
