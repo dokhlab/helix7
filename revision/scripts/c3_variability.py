@@ -17,7 +17,7 @@ identical value (spread <= 0.01), which are likely one measurement re-reported
 Per triple the spread is max - min of the per-document p-values (log10 units).
 Reported per assay type: number of triples, median spread, IQR, fraction of
 triples whose spread exceeds 1 log unit (with a Wilson 95% interval), and the
-same for the SD across documents.
+same for the SD across papers.
 
 Assumptions, stated: documents are treated as independent although two papers
 may come from one laboratory or re-report one value (a review citing a primary
@@ -120,7 +120,7 @@ for t in types:
 ax1.axvline(1, color="0.45", lw=0.6, ls=(0, (3, 2)))
 ax1.set_xlim(0, 4)
 ax1.set_ylim(0, 1)
-ax1.set_xlabel("Spread across documents, max − min (log$_{10}$ units)")
+ax1.set_xlabel("Spread across papers, max − min (log$_{10}$ units)")
 ax1.set_ylabel("Fraction of triples with a larger spread")
 ax1.legend(frameon=False, loc="upper right", handlelength=1.4)
 ax1.text(-0.16, 1.03, "A", transform=ax1.transAxes, fontsize=11, fontweight="bold")

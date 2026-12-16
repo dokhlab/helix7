@@ -370,7 +370,7 @@ const traversal = [
   `/download/${R}/%2Fetc%2Fpasswd`, `/download/${R}//etc/passwd`, `/download/%2Fetc/passwd`, `/download/..%2F..%2Fetc/passwd`,
   `/download/../${R}/${first}`, `/download/..%2F${R}/${first}`, `/download/%2e%2e/${first}`, `/download/./${first}`,
   `/download/${R}/${first}%00`, `/download/${R}/${first}%00.txt`, `/download/${R}/${first}/`,
-  `/download/${R}/index.json`, `/download/${R}/manifest.json`, `/download/${R}/SHA256SUMS`, `/download/${R}/README.txt`,
+  `/download/${R}/index.json`,
   `/download/${R}/nosuchfile.tsv`, `/download/0000.00.00/${first}`, `/download/${R}/${first.toUpperCase()}x`,
 ];
 for (const path of traversal) {
@@ -387,6 +387,11 @@ for (const path of traversal) {
     note = `status ${r.status} -> ${to} -> ${follow.status}${allowed ? " (a listed file at its own address)" : ""}`;
   }
   check(`${path} is refused  [${note}]`, verdict, note);
+}
+// The build record and the checksums are served although index.json does not list them.
+for (const name of ["manifest.json", "SHA256SUMS", "README.txt"]) {
+  const r = await raw(`/download/${R}/${name}`);
+  check(`/download/${R}/${name} is served (companion file)`, r.status === 200 && r.buffer.length > 0, `status ${r.status}`);
 }
 check("control: /etc/passwd exists in the app container, so a traversal would have had something to return",
   (await import("node:fs")).existsSync("/etc/passwd"));
