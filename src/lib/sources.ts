@@ -12,7 +12,10 @@ import type { SourceName } from "./types";
 export type LicenseId =
   | "CC BY 4.0"
   | "CC BY-SA 4.0"
+  | "CC BY-SA 3.0"
   | "CC0 1.0"
+  | "Per-source terms"
+  | "Not applicable"
   | "CC BY-NC-SA 4.0"
   | "Public domain";
 
@@ -40,6 +43,27 @@ export const LICENSES: Record<LicenseId, LicenseInfo> = {
     url: "https://creativecommons.org/licenses/by-sa/4.0/",
     shareAlike: true,
     attribution: true,
+  },
+  "CC BY-SA 3.0": {
+    id: "CC BY-SA 3.0",
+    name: "Creative Commons Attribution-ShareAlike 3.0 Unported",
+    url: "https://creativecommons.org/licenses/by-sa/3.0/",
+    shareAlike: true,
+    attribution: true,
+  },
+  "Per-source terms": {
+    id: "Per-source terms",
+    name: "No single license: the terms of each primary source apply",
+    url: "https://pharos.nih.gov/about",
+    shareAlike: false,
+    attribution: true,
+  },
+  "Not applicable": {
+    id: "Not applicable",
+    name: "Assigned by Helix7; no third-party data",
+    url: "/docs",
+    shareAlike: false,
+    attribution: false,
   },
   "CC BY-NC-SA 4.0": {
     id: "CC BY-NC-SA 4.0",
@@ -75,6 +99,8 @@ export interface SourceRecord {
   citation: string;
   /** DOI or stable link for the citation, if available. */
   citationUrl?: string;
+  /** Further papers to cite for the same source. */
+  moreCitations?: { citation: string; citationUrl: string }[];
 }
 
 export const SOURCES: SourceRecord[] = [
@@ -85,8 +111,25 @@ export const SOURCES: SourceRecord[] = [
     role: "Receptor list, classification hierarchy, sequences, experimental structures, orphan designations",
     license: "CC BY 4.0",
     citation:
-      "Pándy-Szekeres G, et al. GPCRdb in 2023. Nucleic Acids Res. 2023;51(D1):D395–D402.",
-    citationUrl: "https://doi.org/10.1093/nar/gkac1013",
+      "Herrera LPT, et al. GPCRdb in 2025: adding odorant receptors, data mapper, structure similarity search and models of physiological ligand complexes. Nucleic Acids Res. 2025;53(D1):D425–D435.",
+    citationUrl: "https://doi.org/10.1093/nar/gkae1065",
+    moreCitations: [
+      {
+        citation:
+          "Pándy-Szekeres G, et al. GPCRdb in 2023: state-specific structure models using AlphaFold2 and new ligand resources. Nucleic Acids Res. 2023;51(D1):D395–D402.",
+        citationUrl: "https://doi.org/10.1093/nar/gkac1013",
+      },
+    ],
+  },
+  {
+    id: "UniProt",
+    name: "UniProtKB",
+    url: "https://www.uniprot.org",
+    role: "Protein names, gene synonyms, and the Ensembl, NCBI Gene and HGNC identifiers used to join the other sources",
+    license: "CC BY 4.0",
+    citation:
+      "UniProt Consortium. UniProt: the Universal Protein Knowledgebase in 2025. Nucleic Acids Res. 2025;53(D1):D609–D617.",
+    citationUrl: "https://doi.org/10.1093/nar/gkae1010",
   },
   {
     id: "GtoPdb",
@@ -102,7 +145,7 @@ export const SOURCES: SourceRecord[] = [
     id: "HPA",
     name: "Human Protein Atlas",
     url: "https://www.proteinatlas.org",
-    role: "Consensus tissue RNA expression (nTPM) across 50 tissues",
+    role: "Consensus tissue RNA expression (nTPM) and single-cell-type RNA expression, joined by Ensembl gene identifier",
     license: "CC BY-SA 4.0",
     citation:
       "Uhlén M, et al. Tissue-based map of the human proteome. Science. 2015;347(6220):1260419.",
@@ -122,8 +165,8 @@ export const SOURCES: SourceRecord[] = [
     id: "ChEMBL",
     name: "ChEMBL",
     url: "https://www.ebi.ac.uk/chembl/",
-    role: "Quantitative ligand bioactivities (Ki/IC50/EC50/Kd) and compounds, target-mapped to human receptors",
-    license: "CC BY-SA 4.0",
+    role: "Quantitative ligand bioactivities (Ki/IC50/EC50/Kd), compounds, drug mechanisms and clinical phase, for single-protein human targets",
+    license: "CC BY-SA 3.0",
     citation:
       "Zdrazil B, et al. The ChEMBL Database in 2023. Nucleic Acids Res. 2024;52(D1):D1180–D1192.",
     citationUrl: "https://doi.org/10.1093/nar/gkad1004",
@@ -132,7 +175,7 @@ export const SOURCES: SourceRecord[] = [
     id: "PubChem",
     name: "PubChem BioAssay",
     url: "https://pubchem.ncbi.nlm.nih.gov",
-    role: "Additional target-mapped bioassays and compounds, including deposited high-throughput screens",
+    role: "Bioassay measurements deposited against the human protein accession, excluding assays deposited by ChEMBL or GtoPdb (those are taken from the source directly)",
     license: "Public domain",
     citation:
       "Kim S, et al. PubChem 2023 update. Nucleic Acids Res. 2023;51(D1):D1373–D1380.",
@@ -151,7 +194,7 @@ export const SOURCES: SourceRecord[] = [
     id: "PDB",
     name: "RCSB Protein Data Bank",
     url: "https://www.rcsb.org",
-    role: "Experimental 3D structure coordinates rendered in the viewer",
+    role: "Experimental 3D structure coordinates rendered in the viewer; cross-check of every structure against the UniProt accession",
     license: "CC0 1.0",
     citation:
       "Berman HM, et al. The Protein Data Bank. Nucleic Acids Res. 2000;28(1):235–242.",
@@ -165,17 +208,45 @@ export const SOURCES: SourceRecord[] = [
     license: "CC BY 4.0",
     citation:
       "Jumper J, et al. Highly accurate protein structure prediction with AlphaFold. Nature. 2021;596:583–589.",
-    citationUrl: "https://doi.org/10.1038/s41586-021-03819-9",
+    citationUrl: "https://doi.org/10.1038/s41586-021-03819-2",
   },
   {
     id: "Pharos",
     name: "Pharos / TCRD",
     url: "https://pharos.nih.gov",
-    role: "Target Development Level (TDL) convention informing the illumination score",
-    license: "CC BY-SA 4.0",
+    role: "Definition of the Target Development Levels (Tclin, Tchem, Tbio, Tdark). Helix7 assigns the levels from its own data and redistributes no Pharos or TCRD records; Pharos states no single license and asks users to respect the licenses of its primary sources",
+    license: "Per-source terms",
     citation:
       "Kelleher KJ, et al. Pharos 2023. Nucleic Acids Res. 2023;51(D1):D1405–D1416.",
     citationUrl: "https://doi.org/10.1093/nar/gkac1033",
+  },
+  {
+    id: "ClinVar",
+    name: "ClinVar",
+    url: "https://www.ncbi.nlm.nih.gov/clinvar/",
+    role: "Variants with clinical classification, review status and conditions (GRCh38, single-gene records)",
+    license: "Public domain",
+    citation:
+      "Landrum MJ, et al. ClinVar: updates to support classifications of both germline and somatic variants. Nucleic Acids Res. 2025;53(D1):D1313–D1321.",
+    citationUrl: "https://doi.org/10.1093/nar/gkae1090",
+  },
+  {
+    id: "gnomAD",
+    name: "gnomAD",
+    url: "https://gnomad.broadinstitute.org",
+    role: "Population allele frequencies for the ClinVar variants (gnomAD v4, GRCh38)",
+    license: "CC0 1.0",
+    citation:
+      "Chen S, et al. A genomic mutational constraint map using variation in 76,156 human genomes. Nature. 2024;625(7993):92–100.",
+    citationUrl: "https://doi.org/10.1038/s41586-023-06045-0",
+  },
+  {
+    id: "Helix7 curation",
+    name: "Helix7 curation",
+    url: "/docs",
+    role: "Primary G-protein coupling for a subset of receptors, entered by hand in etl/s09_coupling.py; no per-record reference is stored",
+    license: "Not applicable",
+    citation: "No external citation: these assignments are Helix7's own and carry no reference.",
   },
 ];
 

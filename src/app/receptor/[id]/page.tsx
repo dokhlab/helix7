@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
-import { getBioactivities, getReceptor } from "@/lib/data";
+import { getBioactivities, getReceptor, getVariants } from "@/lib/data";
 import { CLASS_LABEL } from "@/lib/constants";
 import { ClassBadge, TdlBadge, SectionTitle, EmptyNote, OrphanBadge, ProvenanceStrip } from "@/components/ui";
 import { ScoreGauge } from "@/components/ScoreGauge";
@@ -37,7 +37,8 @@ export default async function ReceptorPage({
   const receptor = await getReceptor(id);
   if (!receptor) notFound();
 
-  const { groups, total } = await getBioactivities(receptor._id);
+  const { records, total, totalCompounds } = await getBioactivities(receptor._id);
+  const variants = await getVariants(receptor._id);
   const c = receptor.classification;
   const bestStructure = receptor.structures?.[0];
 
@@ -69,11 +70,11 @@ export default async function ReceptorPage({
           <div>
             <SectionTitle
               eyebrow="Experimental structures"
-              title={`${receptor.structureCount} in the PDB`}
+              title={`${receptor.structureCount} annotated by GPCRdb`}
             />
             {receptor.structures?.length ? (
               <div className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
-                {receptor.structures.slice(0, 40).map((s) => (
+                {receptor.structures.map((s) => (
                   <a
                     key={s.pdbId}
                     href={`https://www.rcsb.org/structure/${s.pdbId}`}
@@ -96,8 +97,38 @@ export default async function ReceptorPage({
                 ))}
               </div>
             ) : (
-              <EmptyNote>No experimental structures yet.</EmptyNote>
+              <EmptyNote>GPCRdb lists no experimental structure of the human receptor.</EmptyNote>
             )}
+            {receptor.otherPdbEntries?.length ? (
+              <div className="mt-4">
+                <p className="mono-label mb-2">
+                  {receptor.otherPdbEntries.length} further PDB{" "}
+                  {receptor.otherPdbEntries.length === 1 ? "entry" : "entries"} mapped to{" "}
+                  {receptor.uniprot} at RCSB
+                </p>
+                <p className="mb-2 text-xs leading-relaxed text-[var(--color-ink-faint)]">
+                  RCSB maps these entries to this UniProt accession, and GPCRdb does not list them
+                  (entries newer than GPCRdb&apos;s release, and fragments or peptides of the receptor
+                  in complex with another protein). They are not counted in the structure total.
+                </p>
+                <div className="space-y-1.5">
+                  {receptor.otherPdbEntries.map((s) => (
+                    <a
+                      key={s.pdbId}
+                      href={`https://www.rcsb.org/structure/${s.pdbId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="panel panel-hover flex items-baseline gap-3 px-3 py-2 text-xs"
+                      title={s.title}
+                    >
+                      <span className="numeric font-semibold text-[var(--color-helix)]">{s.pdbId}</span>
+                      <span className="min-w-0 flex-1 truncate text-[var(--color-ink-muted)]">{s.title}</span>
+                      <span className="shrink-0 text-[var(--color-ink-faint)]">{s.releaseDate}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
       ),
@@ -123,9 +154,9 @@ export default async function ReceptorPage({
     {
       id: "pharmacology",
       label: "Pharmacology",
-      count: total || undefined,
+      count: totalCompounds || undefined,
       content: total ? (
-        <PharmacologyPanel groups={groups} total={total} />
+        <PharmacologyPanel records={records} receptorId={receptor._id} totalCompounds={totalCompounds} />
       ) : (
         <EmptyNote>
           No ligand interaction data — common for sensory and orphan receptors.
@@ -136,13 +167,19 @@ export default async function ReceptorPage({
       id: "disease",
       label: "Disease & variants",
       count: receptor.diseases?.length || undefined,
-      content: <DiseasePanel receptor={receptor} />,
+      content: <DiseasePanel receptor={receptor} variants={variants} />,
     },
     {
       id: "references",
       label: "References",
-      count: receptor.keyReferences?.length || undefined,
-      content: <ReferenceList pmids={receptor.keyReferences ?? []} gene={receptor.gene} />,
+      count: receptor.referenceCount ?? (receptor.keyReferences?.length || undefined),
+      content: (
+        <ReferenceList
+          references={receptor.keyReferences ?? []}
+          total={receptor.referenceCount ?? receptor.keyReferences?.length ?? 0}
+          gene={receptor.gene}
+        />
+      ),
     },
   ];
 

@@ -1,15 +1,15 @@
-import type { Receptor } from "@/lib/types";
+import type { Receptor, Variant } from "@/lib/types";
+import { VariantsPanel } from "./VariantsPanel";
 import { SectionTitle, EmptyNote } from "./ui";
 
 /**
  * Disease associations (Open Targets, scored) with the evidence datatypes
- * behind each score, plus any curated genetic variants.
+ * behind each score, and the gene's ClinVar variants with gnomAD frequencies.
  */
-export function DiseasePanel({ receptor }: { receptor: Receptor }) {
+export function DiseasePanel({ receptor, variants }: { receptor: Receptor; variants: Variant[] }) {
   const diseases = receptor.diseases ?? [];
-  const mutations = receptor.mutations ?? [];
 
-  if (!diseases.length && !mutations.length) {
+  if (!diseases.length && !variants.length) {
     return (
       <EmptyNote>
         No scored disease associations for {receptor.gene} in the current dataset.
@@ -87,27 +87,11 @@ export function DiseasePanel({ receptor }: { receptor: Receptor }) {
           </div>
         ) : null}
 
-        <div className="panel p-5">
-          <SectionTitle eyebrow="Variation" title="Genetic variants" />
-          {mutations.length ? (
-            <div className="space-y-2">
-              {mutations.slice(0, 15).map((m, i) => (
-                <div key={i} className="flex items-center justify-between text-sm">
-                  <span className="numeric">{m.proteinChange ?? m.rsId ?? "variant"}</span>
-                  <span className="text-xs text-[var(--color-ink-muted)]">
-                    {m.significance}
-                  </span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-[var(--color-ink-faint)]">
-              Curated clinical variants are not yet loaded for this receptor.
-              Disease-level genetic evidence is reflected in the association
-              scores at left.
-            </p>
-          )}
-        </div>
+      </div>
+
+      <div className="panel p-5 lg:col-span-2">
+        <SectionTitle eyebrow="ClinVar · gnomAD" title="Genetic variants" />
+        <VariantsPanel variants={variants} summary={receptor.variantSummary} gene={receptor.gene} />
       </div>
     </div>
   );

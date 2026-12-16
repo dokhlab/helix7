@@ -111,6 +111,14 @@ export default function LicensesPage() {
                     </>
                   )}
                 </p>
+                {s.moreCitations?.map((c) => (
+                  <p key={c.citationUrl} className="mt-1 text-xs leading-relaxed text-[var(--color-ink-faint)]">
+                    {c.citation}{" "}
+                    <a href={c.citationUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--color-helix)] hover:underline">
+                      link
+                    </a>
+                  </p>
+                ))}
               </div>
             );
           })}

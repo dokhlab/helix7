@@ -16,7 +16,8 @@ export const CLASSES: {
   { code: "O1", short: "O1", label: "Odorant (class I)", color: "var(--color-class-o1)" },
   { code: "O2", short: "O2", label: "Odorant (class II)", color: "var(--color-class-o2)" },
   { code: "D1", short: "D1", label: "Fungal pheromone", color: "var(--color-class-d1)" },
-  { code: "Other", short: "—", label: "Other", color: "var(--color-class-other)" },
+  { code: "V1", short: "V1", label: "Vomeronasal 1", color: "var(--color-class-other)" },
+  { code: "Other", short: "—", label: "Unclassified", color: "var(--color-class-other)" },
 ];
 
 export const CLASS_COLOR: Record<string, string> = Object.fromEntries(
@@ -61,7 +62,7 @@ export const ACTION_COLOR: Record<string, string> = {
   "Allosteric modulator": "var(--color-allosteric)",
   "Positive allosteric modulator": "var(--color-allosteric)",
   "Negative allosteric modulator": "var(--color-allosteric)",
-  Unknown: "var(--color-ink-faint)",
+  "Not annotated": "var(--color-ink-faint)",
 };
 
 export const ACTION_ORDER: LigandAction[] = [
@@ -72,7 +73,7 @@ export const ACTION_ORDER: LigandAction[] = [
   "Positive allosteric modulator",
   "Negative allosteric modulator",
   "Allosteric modulator",
-  "Unknown",
+  "Not annotated",
 ];
 
 /** Organ systems for the body map, with a representative colour. */

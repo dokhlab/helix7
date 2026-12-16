@@ -1,7 +1,7 @@
 import "server-only";
 import type { RowDataPacket } from "mysql2";
 import pool from "./mongo";
-import type { Bioactivity, GlobalStats, Receptor, TreeNode } from "./types";
+import type { Bioactivity, GlobalStats, Receptor, TreeNode, Variant } from "./types";
 import { makeSearchDoc, normalizeSearch, rankReceptors, type SearchDoc } from "./fuzzySearch";
 
 // mysql2's generic execute overload varies between driver minor versions.
@@ -199,37 +199,60 @@ export async function getReceptor(id: string): Promise<Receptor | null> {
   return rows[0] ? parseJson<Receptor>((rows[0] as { payload_json: string }).payload_json, null as never) : null;
 }
 
-export interface BioactivityGroup {
-  action: string;
-  count: number;
-  items: Bioactivity[];
-}
-
+/**
+ * Records of a receptor without the per-measurement detail (fetched per record
+ * on demand). By default only the page's default view is returned: every
+ * GtoPdb-curated compound plus the most potent others (rule in
+ * etl/s20_merge.py). `all` returns every record; nothing is ever left out of
+ * the database.
+ */
 export async function getBioactivities(
   receptorId: string,
-  limit = 5000,
-): Promise<{ groups: BioactivityGroup[]; total: number }> {
+  all = false,
+): Promise<{ records: Bioactivity[]; total: number; totalCompounds: number }> {
   const [rows] = await sqlPool.execute(
-    `SELECT payload_json FROM bioactivities
-      WHERE receptor_id = ? ORDER BY p_value DESC LIMIT ?`,
-    [receptorId, Math.min(5000, Math.max(1, limit))],
-  );
-  const [countRows] = await sqlPool.execute(
-    "SELECT COUNT(*) AS total FROM bioactivities WHERE receptor_id = ?",
+    `SELECT JSON_REMOVE(payload_json, '$.measurements') AS payload_json FROM bioactivities
+      WHERE receptor_id = ? ${all ? "" : "AND default_view = 1"} ORDER BY p_value DESC`,
     [receptorId],
   );
-  const byAction = new Map<string, Bioactivity[]>();
-  for (const row of rows) {
+  const [countRows] = await sqlPool.execute(
+    "SELECT COUNT(*) AS total, COUNT(DISTINCT ligand_id) AS compounds FROM bioactivities WHERE receptor_id = ?",
+    [receptorId],
+  );
+  const records: Bioactivity[] = [];
+  for (const row of rows as BioactivityRow[]) {
     const item = parseJson<Bioactivity>(row.payload_json, null as never);
-    if (!item) continue;
-    const list = byAction.get(item.action) ?? [];
-    list.push(item);
-    byAction.set(item.action, list);
+    if (item) records.push(item);
   }
-  const groups = [...byAction.entries()]
-    .map(([action, items]) => ({ action, count: items.length, items }))
-    .sort((a, b) => b.count - a.count);
-  return { groups, total: Number(countRows[0]?.total ?? 0) };
+  return {
+    records,
+    total: Number(countRows[0]?.total ?? 0),
+    totalCompounds: Number(countRows[0]?.compounds ?? 0),
+  };
+}
+
+/** One record with every measurement behind it. */
+export async function getBioactivity(id: string): Promise<Bioactivity | null> {
+  const [rows] = await sqlPool.execute(
+    "SELECT payload_json FROM bioactivities WHERE id = ? LIMIT 1",
+    [id],
+  );
+  return rows[0] ? parseJson<Bioactivity>((rows[0] as BioactivityRow).payload_json, null as never) : null;
+}
+
+/** ClinVar variants of a receptor gene, pathogenic first. Empty when the table is absent or has no rows. */
+export async function getVariants(receptorId: string): Promise<Variant[]> {
+  try {
+    const [rows] = await sqlPool.execute(
+      "SELECT payload_json FROM variants WHERE receptor_id = ?",
+      [receptorId],
+    );
+    return (rows as BioactivityRow[])
+      .map((row) => parseJson<Variant>(row.payload_json, null as never))
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
 }
 
 export async function getTree(): Promise<TreeNode | null> {

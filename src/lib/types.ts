@@ -10,7 +10,7 @@
  */
 
 /** GPCRdb top-level class codes. */
-export type ClassCode = "A" | "B1" | "B2" | "C" | "D1" | "F" | "T2" | "O1" | "O2" | "Other";
+export type ClassCode = "A" | "B1" | "B2" | "C" | "D1" | "F" | "T2" | "O1" | "O2" | "V1" | "Other";
 
 /** Fredriksson GRAFS grouping. Olfactory/taste sit outside the classic five. */
 export type GrafsGroup =
@@ -37,7 +37,8 @@ export type SourceName =
   | "AlphaFold"
   | "PubMed"
   | "ClinicalTrials"
-  | "Pharos";
+  | "Pharos"
+  | "Helix7 curation";
 
 export interface Provenance {
   source: SourceName;
@@ -237,8 +238,16 @@ export interface Receptor {
   diseases: DiseaseAssociation[];
   mutations: Mutation[];
   devInterest?: DevInterest;
-  /** PubMed IDs for the curated key-reference library. */
-  keyReferences: string[];
+  /** Ranked papers cited by this receptor's displayed records (see etl/s21_references.py). */
+  keyReferences: KeyReference[];
+  /** Number of distinct papers cited by the displayed records (keyReferences is the ranked head). */
+  referenceCount?: number;
+  /** PDB entries RCSB maps to this UniProt accession that GPCRdb does not list. */
+  otherPdbEntries?: OtherPdbEntry[];
+  variantSummary?: VariantSummary | null;
+  uniprotNames?: string[];
+  ensemblIds?: string[];
+  numberedResidues?: number;
   provenance: Provenance[];
   updatedAt: string;
 
@@ -246,7 +255,7 @@ export interface Receptor {
   ensemblId?: string;
   ligandCount?: number;
   approvedDrugCount?: number;
-  approvedDrugs?: string[];
+  approvedDrugs?: { ligandId: string; name: string; basis: string }[];
   diseaseCount?: number;
   therapeuticAreas?: string[];
   tractability?: { modality?: string; bucket?: string }[];
@@ -264,7 +273,7 @@ export type LigandAction =
   | "Allosteric modulator"
   | "Positive allosteric modulator"
   | "Negative allosteric modulator"
-  | "Unknown";
+  | "Not annotated";
 
 export interface Ligand {
   _id: string; // ChEMBL id or GtoPdb id
@@ -281,30 +290,125 @@ export interface Ligand {
 
 export type AssayType = "Ki" | "IC50" | "EC50" | "Kd" | "pA2" | "Other";
 
+/** One source measurement behind a displayed record (as written by etl/s20_merge.py). */
+export interface Measurement {
+  /** Identifier in the source database, e.g. "CHEMBL_ACT:24865285". */
+  id: string;
+  source: SourceName;
+  valueNm: number | null;
+  pValue?: number | null;
+  pmids: string[];
+  doi?: string | null;
+  patentId?: string | null;
+  docId?: string | null;
+  assayId?: string | null;
+  species?: string | null;
+  speciesStated?: boolean;
+  year?: number | null;
+  alsoReportedBy?: { source: SourceName; id: string }[] | null;
+}
+
+/**
+ * One displayed record: a compound at a receptor for one assay type.
+ * `valueNm` is the representative value (rule in etl/s20_merge.py);
+ * `nMeasurements`, `pMin` and `pMax` describe every measurement behind it.
+ */
 export interface Bioactivity {
   _id?: string;
-  /** Joins to Receptor._id. */
   receptorId: string;
   receptorUniprot: string;
+  receptorGene?: string;
   ligandId: string;
   ligandName: string;
-  action: LigandAction;
-  actionRaw?: string;
-  assayType: AssayType;
+  action: LigandAction | string;
+  /** Which source annotated the action; absent when "Not annotated". */
+  actionSource?: string | null;
+  actionsAll?: { action: string; source: string }[];
+  actionConflict?: boolean;
+  assayType: AssayType | string;
   isApprovedDrug?: boolean;
   isEndogenous?: boolean;
   isPrimaryTarget?: boolean;
   selectivity?: string | null;
   /** Normalised to nanomolar. */
   valueNm: number | null;
-  /** -log10(M), the standard comparable potency scale. */
+  /** -log10(M). */
   pValue?: number | null;
-  relation?: string; // "=", ">", "<"
+  relation?: string;
+  nMeasurements?: number;
+  nQuantitative?: number;
+  nDocuments?: number;
+  pMin?: number | null;
+  pMax?: number | null;
+  /** Species of the receptor in the assay, as the source states it. */
+  species?: string | null;
+  speciesStated?: boolean;
   assayDescription?: string;
-  /** PubMed ID of the paper the measurement came from. */
+  cellType?: string | null;
+  tissue?: string | null;
+  source: SourceName;
+  sources?: SourceName[];
+  /** Identifier of the representative measurement in its source database. */
+  sourceRecordId?: string;
+  sourceUrl?: string;
+  assayId?: string;
+  docId?: string;
+  referencePmids?: string[];
   referencePmid?: string;
   referenceDoi?: string;
-  source: SourceName;
+  referencePatent?: string;
+  referenceYear?: number | null;
+  /** "pmid" | "doi" | "patent" | "source-record" — what backs the value. */
+  referenceKind?: string;
+  measurements?: Measurement[];
+}
+
+export interface KeyReference {
+  pmid: string;
+  nRecords: number;
+  title?: string;
+  firstAuthor?: string | null;
+  authorCount?: number;
+  journal?: string | null;
+  year?: number | null;
+  doi?: string | null;
+}
+
+export interface OtherPdbEntry {
+  pdbId: string;
+  title?: string;
+  method?: string;
+  resolutionA?: number | null;
+  releaseDate?: string;
+}
+
+/** One ClinVar variation record on a receptor gene (etl/s13_variants.py). */
+export interface Variant {
+  _id: string;
+  variationId: string;
+  name: string;
+  type?: string;
+  /** ClinVar's aggregate classification, verbatim. */
+  significance: string;
+  significanceGroup: string;
+  reviewStatus?: string;
+  lastEvaluated?: string | null;
+  conditions: string[];
+  dbsnp?: string | null;
+  /** chrom-pos-ref-alt on GRCh38, when ClinVar gives VCF coordinates. */
+  vcf?: string | null;
+  origin?: string;
+  /** gnomAD v4 allele frequency; null when the allele is not in gnomAD. */
+  gnomadAf?: number | null;
+  /** False/absent when gnomAD was not queried for this gene. */
+  gnomadChecked?: boolean;
+}
+
+export interface VariantSummary {
+  total: number;
+  byGroup: Record<string, number>;
+  withGnomadFrequency: number;
+  gnomadQueried: boolean;
 }
 
 export interface Reference {
@@ -352,6 +456,12 @@ export interface GlobalStats {
   bioactivityCount: number;
   quantitativeAssayCount?: number;
   referencedAssayCount?: number;
+  tissueCount?: number;
+  distinctPdbEntries?: number;
+  recordsWithAssignedAction?: number;
+  approvedDrugsActingOnAReceptor?: number;
+  receptorsWithVariants?: number;
+  quantitativeByReferenceKind?: Record<string, number>;
   diseaseCount: number;
   byClass: { classCode: ClassCode; label: string; count: number }[];
   byTdl?: Record<string, number>;
