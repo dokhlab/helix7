@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import datetime as dt
 import time
+from collections import Counter
 
 from common import post_json, read_out, record_report, record_source, write_out
 
@@ -87,6 +88,61 @@ def entry_details(ids: list[str]) -> dict[str, dict]:
     return out
 
 
+ENTITY_QUERY = """
+query Entry($id: String!) {
+  entry(entry_id: $id) {
+    polymer_entities {
+      rcsb_polymer_entity { pdbx_description }
+      rcsb_entity_source_organism { scientific_name rcsb_gene_name { value } }
+      rcsb_polymer_entity_container_identifiers { uniprot_ids }
+    }
+  }
+}
+"""
+
+
+def classify_unmapped(pdb_id: str, title: str | None, gene: str) -> tuple[str, str]:
+    """Why RCSB does not map a GPCRdb-curated entry to the receptor's accession.
+
+    Read from the entry's own polymer entities at RCSB; the rule is applied in
+    this order and the note quotes what RCSB holds:
+      1. the entry title says "consensus": an engineered consensus receptor that
+         GPCRdb files under the nearest human receptor. It is not a structure
+         of the native protein, so it is listed and NOT counted.
+      2. an entity carries the receptor's gene name, or its description names a
+         receptor and its organism is Homo sapiens:
+           - RCSB gives it another accession (a splice-variant or unreviewed
+             entry of the same gene, or only the fusion partner's accession);
+           - or RCSB gives it no accession (engineered or fused construct).
+         These are structures of the human receptor and stay counted.
+      3. anything else is "unresolved" and stays counted, flagged.
+    """
+    data = post_json(GRAPHQL, {"query": ENTITY_QUERY, "variables": {"id": pdb_id}}, timeout=90)
+    entities = (((data or {}).get("data") or {}).get("entry") or {}).get("polymer_entities")
+    if entities is None:
+        raise SystemExit(f"RCSB data API gave no entities for {pdb_id}")
+    if "consensus" in (title or "").lower():
+        return "consensus construct", "engineered consensus receptor, not the native protein (RCSB entry title)"
+    best: tuple[str, str] | None = None
+    for e in entities:
+        desc = (e.get("rcsb_polymer_entity") or {}).get("pdbx_description") or ""
+        orgs = sorted({o["scientific_name"] for o in e.get("rcsb_entity_source_organism") or [] if o.get("scientific_name")})
+        genes = {g["value"].upper() for o in e.get("rcsb_entity_source_organism") or [] for g in (o.get("rcsb_gene_name") or [])}
+        accs = (e.get("rcsb_polymer_entity_container_identifiers") or {}).get("uniprot_ids") or []
+        named = gene.upper() in genes or (gene.upper() in desc.upper()) or "receptor" in desc.lower()
+        if not named or "Homo sapiens" not in orgs:
+            continue
+        if accs:
+            found = ("receptor entity mapped to another accession",
+                     f"RCSB maps the entity '{desc}' to {', '.join(accs)}")
+        else:
+            found = ("human receptor construct without accession",
+                     f"RCSB assigns no UniProt accession to the entity '{desc}'")
+        if gene.upper() in genes or best is None:
+            best = found
+    return best or ("unresolved", "no entity of this entry could be matched to the receptor")
+
+
 def main() -> None:
     print("=== Helix7 ETL stage 11: RCSB PDB cross-check ===")
     receptors = read_out("receptors.json")
@@ -123,9 +179,15 @@ def main() -> None:
                 not_at_rcsb.append(f"{r['gene']}:{pid}")
             elif pid not in mapped:
                 s["rcsbStatus"] = "at RCSB, not mapped to this UniProt accession"
-                not_mapped.append(f"{r['gene']}:{pid}")
+                s["rcsbClass"], s["rcsbNote"] = classify_unmapped(pid, details[pid].get("title"), r["gene"])
+                s["nativeReceptor"] = s["rcsbClass"] != "consensus construct"
+                not_mapped.append(f"{r['gene']}:{pid}:{s['rcsbClass']}")
             else:
                 s["rcsbStatus"] = "at RCSB, mapped to this UniProt accession"
+        # the count is of structures of the native receptor
+        r["engineeredStructureCount"] = sum(1 for s in r["structures"] if s.get("nativeReceptor") is False)
+        r["structureCount"] = len(r["structures"]) - r["engineeredStructureCount"]
+        r["hasExperimentalStructure"] = r["structureCount"] > 0
         other = sorted(mapped - listed)
         r["otherPdbEntries"] = [{"pdbId": p, **details.get(p, {})} for p in other]
         other_total += len(other)
@@ -134,8 +196,11 @@ def main() -> None:
     record_report(
         "structures",
         {
-            "rule": "count = structures curated by GPCRdb for the human receptor; RCSB entries mapped to the accession but absent from GPCRdb are listed separately and not counted",
+            "rule": "count = structures curated by GPCRdb for the human receptor, less engineered consensus constructs; RCSB entries mapped to the accession but absent from GPCRdb are listed separately and not counted",
             "gpcrdbStructures": sum(len(r["structures"]) for r in receptors),
+            "countedStructures": sum(r["structureCount"] for r in receptors),
+            "consensusConstructsNotCounted": sum(r["engineeredStructureCount"] for r in receptors),
+            "notMappedByClass": dict(Counter(x.rsplit(":", 1)[1] for x in not_mapped)),
             "distinctGpcrdbPdbIds": len({s["pdbId"] for r in receptors for s in r["structures"]}),
             "receptorsWithStructure": sum(1 for r in receptors if r["structures"]),
             "gpcrdbEntriesNotFoundAtRcsb": not_at_rcsb,

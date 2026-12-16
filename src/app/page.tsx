@@ -4,6 +4,7 @@ import { getStats, getTopReceptors } from "@/lib/data";
 import { CLASSES, TDL_META } from "@/lib/constants";
 import { ClassBadge, TdlBadge, StatTile, SectionTitle } from "@/components/ui";
 import { GpcromeMap } from "@/components/GpcromeMap";
+import { SourceNote, SRC } from "@/components/SourceNote";
 
 export const dynamic = "force-dynamic";
 
@@ -90,6 +91,22 @@ export default async function HomePage() {
             accent="var(--color-tclin)"
           />
         </section>
+      )}
+      {stats && (
+        <SourceNote
+          className="!mt-0 pb-4"
+          items={[
+            { what: "Receptors", ...SRC.gpcrdb, rule: "human receptor entries" },
+            { what: "3D structures", ...SRC.gpcrdb, rule: "sum of the per-receptor counts of curated structures of the native receptor" },
+            {
+              what: "Ligands, assay records and approved drugs",
+              ...SRC.helix7,
+              href: "/docs#ligands",
+              rule: "compounds and records after merging GtoPdb, ChEMBL and PubChem; a compound is approved when GtoPdb flags it or ChEMBL gives max_phase 4",
+            },
+            { what: "Diseases linked", ...SRC.opentargets, rule: "distinct diseases associated with any receptor" },
+          ]}
+        />
       )}
 
       {/* What's inside */}
@@ -194,6 +211,21 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+      )}
+
+      {stats && (
+        <SourceNote
+          className="!mt-0"
+          items={[
+            { what: "Receptors by class", ...SRC.gpcrdb },
+            {
+              what: "Development level and score",
+              ...SRC.helix7,
+              href: "/docs#score",
+              rule: "assigned by the documented rule from the release's own counts",
+            },
+          ]}
+        />
       )}
 
       {/* Top targets */}

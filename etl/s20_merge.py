@@ -271,6 +271,16 @@ def canonical_ligands(entries: dict[str, dict], uf: UnionFind) -> tuple[dict[str
             "chemblApproved": chembl_approved if phases or any(m["source"] == "ChEMBL" for m in members) else None,
             "isApprovedDrug": gtopdb_approved or chembl_approved,
             "approvalSources": [s for s, ok in (("GtoPdb", gtopdb_approved), ("ChEMBL max_phase 4", chembl_approved)) if ok],
+            # the record behind each approved flag, so the flag can be checked at its source
+            "approvalRefs": [
+                {"source": "GtoPdb", "basis": "approved flag", "id": m["gtopdbId"],
+                 "url": f"https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId={m['gtopdbId']}"}
+                for m in members if m.get("gtopdbApproved")
+            ] + [
+                {"source": "ChEMBL", "basis": "max_phase 4", "id": m["chemblId"],
+                 "url": f"https://www.ebi.ac.uk/chembl/explore/compound/{m['chemblId']}"}
+                for m in members if m.get("maxPhase") == 4
+            ],
             "isWithdrawn": any(m.get("isWithdrawn") for m in members),
         }
         ligands[doc["_id"]] = doc
@@ -601,7 +611,7 @@ def main() -> None:
             "speciesInText": rep.get("speciesInText"),
             "receptorState": rep.get("receptorState"),
             "receptorStates": sorted({m["receptorState"] for m in members if m.get("receptorState")}),
-            "approvalSources": lig["approvalSources"],
+            "approvalRefs": lig["approvalRefs"],
             "assayDescription": rep.get("assayDescription"),
             "cellType": rep.get("cellType"),
             "tissue": rep.get("tissue"),
@@ -661,10 +671,10 @@ def main() -> None:
                 "species": "Homo sapiens", "speciesStated": True,
                 "assayDescription": mech["mechanism"], "source": "ChEMBL", "sources": ["ChEMBL"],
                 "sourceRecordId": f"ChEMBL mechanism {mech['mecId']} · target {mech['targetChemblId']} ({mech['targetType'].lower()})",
-                "sourceUrl": f"https://www.ebi.ac.uk/chembl/explore/compound/{mech['chemblId']}",
+                "sourceUrl": f"https://www.ebi.ac.uk/chembl/api/data/mechanism/{mech['mecId']}.json",
                 "measurementId": None, "referencePmids": [], "referencePmid": None,
                 "isApprovedDrug": ligands[lid]["isApprovedDrug"],
-                "approvalSources": ligands[lid]["approvalSources"], "measurements": [],
+                "approvalRefs": ligands[lid]["approvalRefs"], "measurements": [],
             }
         )
         mechanism_only += 1

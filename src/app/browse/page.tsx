@@ -3,6 +3,7 @@ import { listReceptors, type ReceptorQuery } from "@/lib/data";
 import { CLASSES } from "@/lib/constants";
 import { BrowseControls } from "@/components/BrowseControls";
 import { ReceptorTable } from "@/components/ReceptorTable";
+import { SourceNote, SRC } from "@/components/SourceNote";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +74,18 @@ export default async function BrowsePage({
       ) : (
         <div className="mt-5">
           <ReceptorTable items={result.items} />
+          <SourceNote
+            items={[
+              { what: "Receptor count, class and structures", ...SRC.gpcrdb },
+              {
+                what: "Ligands",
+                ...SRC.helix7,
+                href: "/docs#ligands",
+                rule: "distinct compounds with a record at the receptor after the merge of GtoPdb, ChEMBL and PubChem",
+              },
+              { what: "Score and development level", ...SRC.helix7, href: "/docs#score" },
+            ]}
+          />
         </div>
       )}
 

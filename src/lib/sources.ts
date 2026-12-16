@@ -241,12 +241,14 @@ export const SOURCES: SourceRecord[] = [
     citationUrl: "https://doi.org/10.1038/s41586-023-06045-0",
   },
   {
-    id: "Helix7 curation",
-    name: "Helix7 curation",
-    url: "/docs",
-    role: "Primary G-protein coupling for a subset of receptors, entered by hand in etl/s09_coupling.py; no per-record reference is stored",
-    license: "Not applicable",
-    citation: "No external citation: these assignments are Helix7's own and carry no reference.",
+    id: "GproteinDb",
+    name: "GproteinDb",
+    url: "https://gproteindb.org/signprot/couplings",
+    role: "G-protein coupling: the Guide to PHARMACOLOGY transducer annotation and the laboratory coupling datasets, each row with its dataset and paper",
+    license: "Per-source terms",
+    citation:
+      "Pándy-Szekeres G, et al. GproteinDb in 2024: new G protein-GPCR couplings, AlphaFold2-multimer models and interface interactions. Nucleic Acids Res. 2024;52(D1):D466–D475.",
+    citationUrl: "https://doi.org/10.1093/nar/gkad1089",
   },
 ];
 

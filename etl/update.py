@@ -38,7 +38,7 @@ SOURCE_LABELS = [
     "ClinVar",
     "gnomAD",
     "PubMed",
-    "Helix7 curation (G-protein coupling)",
+    "GproteinDb (G-protein coupling)",
 ]
 
 

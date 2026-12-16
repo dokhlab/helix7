@@ -49,7 +49,7 @@ HEADER_ORDER = ["Gene", "GtoPdb", "GPCRdb", "Rec. family", "Cl", "Other", "Lab",
 PROVENANCE = {
     "source": "GproteinDb",
     "url": URL,
-    "license": "GproteinDb/GPCRdb data, open access; each row names its dataset and paper",
+    "license": "Per-source terms (no data license is stated on the page); each row names its dataset and paper",
 }
 
 

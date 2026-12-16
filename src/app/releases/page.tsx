@@ -32,8 +32,10 @@ export default function ReleasesPage() {
             pipeline code.
           </p>
           <p>
-            A release is one directory of files. A build with a new identifier is written to its own directory, and
-            the earlier releases are left in place: that directory is the archive. Each file is listed with its
+            A release is one directory of files, and a published release is never written again. A second build on
+            the same day gets the next free identifier (YYYY.MM.DD.2, and so on), and a build told to reuse a
+            published identifier stops without writing. The earlier releases are left in place: that directory is
+            the archive. Each file is listed with its
             SHA-256 checksum, so a copy can be checked against the release it came from. Files:{" "}
             <Link href="/download" className={a}>Download</Link>.
           </p>

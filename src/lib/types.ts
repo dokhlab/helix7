@@ -38,7 +38,7 @@ export type SourceName =
   | "PubMed"
   | "ClinicalTrials"
   | "Pharos"
-  | "Helix7 curation";
+  | "GproteinDb";
 
 export interface Provenance {
   source: SourceName;
@@ -93,17 +93,53 @@ export interface Structure {
   publicationUrl?: string;
   preferredChain?: string;
   ligands: StructureLigand[];
+  /** Whether RCSB holds the entry and maps it to this accession. */
+  rcsbStatus?: string;
+  /** For an entry RCSB does not map to the accession: why (see etl/s11_structures.py). */
+  rcsbClass?: string;
+  rcsbNote?: string;
+  /** false: an engineered consensus construct, listed and not counted. */
+  nativeReceptor?: boolean;
 }
 
 /* ------------------------------------------------------------------ *
  * Signaling
  * ------------------------------------------------------------------ */
 
+/** A paper named by the coupling source for one row. */
+export interface CouplingRef {
+  url: string;
+  label: string;
+  pmid?: string;
+  doi?: string;
+}
+
+/** The Guide to PHARMACOLOGY transducer annotation, as relayed by GproteinDb. */
 export interface GProteinCoupling {
-  /** "Gs" | "Gi/Go" | "Gq/G11" | "G12/G13" */
+  /** "Gs" | "Gi/o" | "Gq/11" | "G12/13" (GproteinDb's names) */
   family: string;
+  /** true: primary transducer; false: secondary transducer */
   primary: boolean;
-  source: SourceName;
+  source: "GtoPdb";
+  via: "GproteinDb";
+  /** GtoPdb target id */
+  sourceId: string | null;
+  sourceUrl: string;
+  refs: CouplingRef[];
+}
+
+/** One laboratory dataset row of the GproteinDb coupling browser. */
+export interface CouplingEvidence {
+  dataset: string;
+  lab: string;
+  biosensor: string;
+  ligand: string;
+  /** "Phys" (physiological) | "Surr" (surrogate) | "-" */
+  ligandKind: string;
+  parameter: string;
+  /** family -> rank in that experiment (1 = strongest); 0 = tested, no coupling */
+  ranks: Record<string, number>;
+  refs: CouplingRef[];
 }
 
 /* ------------------------------------------------------------------ *
@@ -232,6 +268,9 @@ export interface Receptor {
   /** AlphaFold model URL, always present as a fallback for the 3D viewer. */
   alphafoldUrl?: string;
   gProteinCoupling: GProteinCoupling[];
+  couplingEvidence?: CouplingEvidence[];
+  /** Engineered consensus constructs GPCRdb files under this receptor; listed, not counted. */
+  engineeredStructureCount?: number;
   expression: TissueExpression[];
   singleCell?: SingleCellExpression[];
   organSystems: string[];
@@ -304,6 +343,10 @@ export interface Measurement {
   assayId?: string | null;
   species?: string | null;
   speciesStated?: boolean;
+  /** An animal named in the assay text when the text never names human. */
+  speciesInText?: string | null;
+  /** "high-affinity state" | "low-affinity state", only when the assay words it. */
+  receptorState?: string | null;
   year?: number | null;
   alsoReportedBy?: { source: SourceName; id: string }[] | null;
 }
@@ -313,8 +356,22 @@ export interface Measurement {
  * `valueNm` is the representative value (rule in etl/s20_merge.py);
  * `nMeasurements`, `pMin` and `pMax` describe every measurement behind it.
  */
+/** The source record behind a compound's approved flag. */
+export interface ApprovalRef {
+  source: "GtoPdb" | "ChEMBL";
+  /** "approved flag" (GtoPdb) | "max_phase 4" (ChEMBL) */
+  basis: string;
+  id: string;
+  url: string;
+}
+
 export interface Bioactivity {
   _id?: string;
+  approvalRefs?: ApprovalRef[];
+  speciesInText?: string | null;
+  receptorState?: string | null;
+  /** Every state named by a measurement behind this record. */
+  receptorStates?: string[];
   receptorId: string;
   receptorUniprot: string;
   receptorGene?: string;

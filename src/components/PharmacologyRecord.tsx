@@ -70,6 +70,46 @@ export function RecordReference({ record: r }: { record: Bioactivity }) {
   );
 }
 
+/**
+ * Receptor species of a record or measurement. The species is printed as the
+ * assay's own statement only when the source states it; otherwise the cell says
+ * that the assay does not state it and where the human label comes from.
+ */
+export function SpeciesCell({
+  species,
+  stated,
+  inText,
+}: {
+  species?: string | null;
+  stated?: boolean;
+  inText?: string | null;
+}) {
+  if (!species) return <span className={faint}>not stated</span>;
+  if (stated !== false) return <i>{species}</i>;
+  return (
+    <span>
+      <span className={faint}>not stated by the assay</span>
+      {inText ? <span className={faint}> (its text names {inText})</span> : null}
+      <span className={`block text-[11px] ${faint}`}>
+        <i>{species}</i> by the source&apos;s target assignment
+      </span>
+    </span>
+  );
+}
+
+/** The affinity state of the receptor, shown only when the assay words it. */
+export function StateBadge({ state }: { state?: string | null }) {
+  if (!state) return null;
+  return (
+    <span
+      className="ml-1.5 rounded bg-[var(--color-surface-3)] px-1.5 py-0.5 text-[10px] text-[var(--color-ink-muted)]"
+      title="Stated in the assay description of the source record"
+    >
+      {state}
+    </span>
+  );
+}
+
 /** Source database and the identifier of the record the value was taken from. */
 export function SourceRecordLink({ record: r }: { record: Bioactivity }) {
   const label = r.sourceRecordId ?? r.source;
@@ -136,8 +176,8 @@ export function MeasurementDetail({ recordId }: { recordId: string }) {
                 <td className="numeric py-1 pr-3">{formatAffinity(m.valueNm)}</td>
                 <td className="numeric py-1 pr-3">{m.pValue != null ? m.pValue.toFixed(2) : "—"}</td>
                 <td className="py-1 pr-3">
-                  {m.species ? <i>{m.species}</i> : <span className={faint}>not stated</span>}
-                  {m.species && m.speciesStated === false ? " (target assignment)" : ""}
+                  <SpeciesCell species={m.species} stated={m.speciesStated} inText={m.speciesInText} />
+                  <StateBadge state={m.receptorState} />
                 </td>
                 <td className="break-words py-1 pr-3">
                   <Reference pmids={m.pmids} doi={m.doi} patent={m.patentId} />

@@ -12,6 +12,8 @@ import { PharmacologyPanel } from "@/components/PharmacologyPanel";
 import { Tabs, type Tab } from "@/components/Tabs";
 import { DiseasePanel } from "@/components/DiseasePanel";
 import { ReferenceList } from "@/components/ReferenceList";
+import { CouplingPanel } from "@/components/CouplingPanel";
+import { SourceNote, SRC } from "@/components/SourceNote";
 
 export const dynamic = "force-dynamic";
 
@@ -88,6 +90,15 @@ export default async function ReceptorPage({
               eyebrow="Experimental structures"
               title={`${receptor.structureCount} annotated by GPCRdb`}
             />
+            {receptor.engineeredStructureCount ? (
+              <p className="mb-2 text-xs leading-relaxed text-[var(--color-ink-faint)]">
+                {receptor.engineeredStructureCount} further{" "}
+                {receptor.engineeredStructureCount === 1 ? "entry is an" : "entries are"} engineered consensus{" "}
+                {receptor.engineeredStructureCount === 1 ? "receptor" : "receptors"} that GPCRdb files under{" "}
+                {receptor.gene}. {receptor.engineeredStructureCount === 1 ? "It is" : "They are"} listed below, marked,
+                and not counted: a consensus construct is not a structure of the native protein.
+              </p>
+            ) : null}
             {receptor.structures?.length ? (
               <div className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
                 {receptor.structures.map((s) => (
@@ -96,7 +107,7 @@ export default async function ReceptorPage({
                     href={`https://www.rcsb.org/structure/${s.pdbId}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="panel panel-hover flex items-center gap-3 px-3 py-2 text-sm"
+                    className="panel panel-hover flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm"
                   >
                     <span className="numeric font-semibold text-[var(--color-helix)]">
                       {s.pdbId}
@@ -107,6 +118,15 @@ export default async function ReceptorPage({
                     {s.state && (
                       <span className="ml-auto rounded bg-[var(--color-surface-3)] px-1.5 py-0.5 text-[10px] text-[var(--color-ink-muted)]">
                         {s.state}
+                      </span>
+                    )}
+                    {s.rcsbClass && (
+                      <span
+                        className="basis-full text-[11px] leading-snug text-[var(--color-ink-faint)]"
+                        title={s.rcsbNote}
+                      >
+                        {s.nativeReceptor === false ? "Not counted: " : ""}
+                        {s.rcsbClass}. {s.rcsbNote}.
                       </span>
                     )}
                   </a>
@@ -145,6 +165,16 @@ export default async function ReceptorPage({
                 </div>
               </div>
             ) : null}
+            <SourceNote
+              items={[
+                { what: "Structure list, method, resolution and state", ...SRC.gpcrdb },
+                {
+                  what: "Check of each entry and further entries",
+                  ...SRC.rcsb,
+                  rule: "entries RCSB maps to this accession; a GPCRdb entry RCSB does not map carries the reason",
+                },
+              ]}
+            />
           </div>
         </div>
         <SequencePanel
@@ -169,6 +199,11 @@ export default async function ReceptorPage({
             expression={receptor.expression}
             singleCell={receptor.singleCell ?? []}
           />
+          <SourceNote
+            items={[
+              { what: "Tissue RNA (consensus nTPM) and single-cell RNA", ...SRC.hpa },
+            ]}
+          />
         </div>
       ) : (
         <EmptyNote>No tissue expression data available for {receptor.gene}.</EmptyNote>
@@ -179,7 +214,21 @@ export default async function ReceptorPage({
       label: "Pharmacology",
       count: totalCompounds || undefined,
       content: total ? (
-        <PharmacologyPanel records={records} receptorId={receptor._id} totalCompounds={totalCompounds} />
+        <div>
+          <PharmacologyPanel records={records} receptorId={receptor._id} totalCompounds={totalCompounds} />
+          <SourceNote
+            items={[
+              { what: "Measurements and actions", ...SRC.gtopdb },
+              { what: "measurements, mechanisms and approval phase", ...SRC.chembl },
+              { what: "measurements from other depositors", ...SRC.pubchem },
+              {
+                what: "Record and compound counts",
+                ...SRC.helix7,
+                rule: "one record per receptor, compound and assay type after the merge; each row names its own source record",
+              },
+            ]}
+          />
+        </div>
       ) : (
         <EmptyNote>
           No ligand interaction data — common for sensory and orphan receptors.
@@ -190,18 +239,40 @@ export default async function ReceptorPage({
       id: "disease",
       label: "Disease & variants",
       count: receptor.diseases?.length || undefined,
-      content: <DiseasePanel receptor={receptor} variants={variants} />,
+      content: (
+        <div>
+          <DiseasePanel receptor={receptor} variants={variants} />
+          <SourceNote
+            items={[
+              { what: "Disease associations and scores", ...SRC.opentargets },
+              { what: "Variants, classification and review status", ...SRC.clinvar },
+              { what: "Allele frequencies", ...SRC.gnomad },
+            ]}
+          />
+        </div>
+      ),
     },
     {
       id: "references",
       label: "References",
       count: receptor.referenceCount ?? (receptor.keyReferences?.length || undefined),
       content: (
-        <ReferenceList
-          references={receptor.keyReferences ?? []}
-          total={receptor.referenceCount ?? receptor.keyReferences?.length ?? 0}
-          gene={receptor.gene}
-        />
+        <div>
+          <ReferenceList
+            references={receptor.keyReferences ?? []}
+            total={receptor.referenceCount ?? receptor.keyReferences?.length ?? 0}
+            gene={receptor.gene}
+          />
+          <SourceNote
+            items={[
+              {
+                what: "Papers and the number of records citing each",
+                ...SRC.pubmed,
+                rule: "PubMed ids cited by this receptor's records, each checked against PubMed",
+              },
+            ]}
+          />
+        </div>
       ),
     },
   ];
@@ -241,6 +312,18 @@ export default async function ReceptorPage({
             {c.family && <span>· {c.family}</span>}
             <span>· {receptor.seqLength} aa</span>
           </div>
+          <SourceNote
+            className="!mt-1.5"
+            items={[
+              { what: "Name, class, family and sequence length", ...SRC.gpcrdb },
+              {
+                what: "Development level",
+                ...SRC.helix7,
+                href: "/docs#score",
+                rule: "Tclin with an approved drug; else Tchem with a record at 1 µM or stronger; else Tbio with any disease association or expression data; else Tdark",
+              },
+            ]}
+          />
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -275,64 +358,33 @@ function OverviewTab({
   receptor: Awaited<ReturnType<typeof getReceptor>>;
 }) {
   if (!receptor) return null;
-  const coupling = receptor.gProteinCoupling ?? [];
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
-      {receptor.devInterest && <ScoreGauge dev={receptor.devInterest} />}
+      {receptor.devInterest && (
+        <ScoreGauge dev={receptor.devInterest}>
+          <SourceNote
+            items={[
+              {
+                what: "Score and its five components",
+                ...SRC.helix7,
+                href: "/docs#score",
+                rule: "weighted sum of five signals scaled to 0-1 over all receptors: log10(1 + count) for literature, ligands, approved drugs and structures, and the highest disease association score; the weights are printed beside each bar",
+              },
+              { what: "literature count", ...SRC.pubmedCounts },
+              { what: "structures", ...SRC.gpcrdb },
+              { what: "disease evidence", ...SRC.opentargets },
+              { what: "ligands and approved drugs", name: "the Pharmacology tab", href: "#pharmacology" },
+            ]}
+          />
+        </ScoreGauge>
+      )}
 
       <div className="space-y-4">
-        <div className="panel p-5">
-          <SectionTitle eyebrow="Signaling" title="Signal transduction" />
-          {coupling.length ? (
-            <>
-              <p className="mb-2.5 text-xs text-[var(--color-ink-faint)]">
-                Primary G-protein transducer(s):
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {coupling.map((g) => (
-                  <span
-                    key={g.family}
-                    className="rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-2)] px-3 py-1.5 text-sm"
-                  >
-                    {g.family}
-                    {g.primary && (
-                      <span className="ml-1.5 text-[10px] text-[var(--color-helix)]">
-                        primary
-                      </span>
-                    )}
-                  </span>
-                ))}
-              </div>
-              <p className="mt-3 text-xs leading-relaxed text-[var(--color-ink-faint)]">
-                Canonical coupling; some receptors also signal through secondary
-                transducers and β-arrestin. See{" "}
-                <a
-                  href={`https://gpcrdb.org/signprot/couplings#${receptor.gene}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--color-helix)] hover:underline"
-                >
-                  GPCRdb couplings
-                </a>{" "}
-                for full data.
-              </p>
-            </>
-          ) : (
-            <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">
-              Primary G-protein coupling is not curated for {receptor.gene} in
-              Helix7. See{" "}
-              <a
-                href={`https://gpcrdb.org/signprot/couplings#${receptor.gene}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--color-helix)] hover:underline"
-              >
-                GPCRdb couplings
-              </a>{" "}
-              for transducer data on this receptor.
-            </p>
-          )}
-        </div>
+        <CouplingPanel
+          gene={receptor.gene}
+          coupling={receptor.gProteinCoupling ?? []}
+          evidence={receptor.couplingEvidence ?? []}
+        />
 
         <div className="panel p-5">
           <SectionTitle eyebrow="At a glance" title="Key facts" />
@@ -350,6 +402,19 @@ function OverviewTab({
               value={receptor.devInterest?.raw.citationCount.toLocaleString() ?? "—"}
             />
           </dl>
+          <SourceNote
+            items={[
+              { what: "Structures", ...SRC.gpcrdb },
+              {
+                what: "Distinct ligands and approved drugs",
+                ...SRC.helix7,
+                rule: "counted over this receptor's merged records from GtoPdb, ChEMBL and PubChem; a drug counts when GtoPdb marks it approved and lists the interaction, or ChEMBL lists it as an approved drug's mechanism",
+              },
+              { what: "Disease links", ...SRC.opentargets },
+              { what: "Organ systems", ...SRC.hpa, rule: "organ systems of the tissues at 1 nTPM or more" },
+              { what: "Citations", ...SRC.pubmedCounts, rule: "papers found by the gene query on the day read" },
+            ]}
+          />
           {receptor.organSystems?.length ? (
             <div className="mt-4 flex flex-wrap gap-1.5">
               {receptor.organSystems.map((s) => (

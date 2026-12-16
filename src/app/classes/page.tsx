@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getStats } from "@/lib/data";
 import { CLASSES } from "@/lib/constants";
+import { SourceNote, SRC } from "@/components/SourceNote";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -62,6 +63,7 @@ export default async function ClassesPage() {
           </Link>
         ))}
       </div>
+      <SourceNote items={[{ what: "Receptors per class", ...SRC.gpcrdb, rule: "human receptor entries by GPCRdb class" }]} />
     </div>
   );
 }

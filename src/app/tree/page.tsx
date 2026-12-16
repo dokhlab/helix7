@@ -1,6 +1,7 @@
 import { getStats, getTreeSearchIndex, getTree } from "@/lib/data";
 import { PhyloTree } from "@/components/PhyloTree";
 import { ClassificationGuide } from "@/components/edu/ClassificationGuide";
+import { SourceNote, SRC } from "@/components/SourceNote";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -43,6 +44,12 @@ export default async function TreePage() {
       </div>
 
       <ClassificationGuide stats={stats} />
+      <SourceNote
+        items={[
+          { what: "Hierarchy and receptor counts", ...SRC.gpcrdb },
+          { what: "Leaf size (development-interest score)", ...SRC.helix7, href: "/docs#score" },
+        ]}
+      />
     </div>
   );
 }

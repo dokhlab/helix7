@@ -3,8 +3,8 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { ACTION_COLOR, ACTION_ORDER, formatAffinity } from "@/lib/constants";
-import type { Bioactivity } from "@/lib/types";
-import { MeasurementDetail, RecordReference, SourceRecordLink } from "./PharmacologyRecord";
+import type { ApprovalRef, Bioactivity } from "@/lib/types";
+import { MeasurementDetail, RecordReference, SourceRecordLink, SpeciesCell, StateBadge } from "./PharmacologyRecord";
 
 const PAGE_SIZE = 100;
 const ASSAY_ORDER = ["Ki", "Kd", "IC50", "EC50", "Mechanism"];
@@ -18,6 +18,7 @@ interface Compound {
   actionConflict?: boolean;
   actionsAll?: { action: string; source: string }[];
   isApprovedDrug: boolean;
+  approvalRefs: ApprovalRef[];
   isEndogenous: boolean;
   best: number; // highest pValue across assay types, -1 if none
   records: Bioactivity[];
@@ -36,6 +37,7 @@ function groupByCompound(records: Bioactivity[]): Compound[] {
         actionConflict: r.actionConflict,
         actionsAll: r.actionsAll,
         isApprovedDrug: Boolean(r.isApprovedDrug),
+        approvalRefs: r.approvalRefs ?? [],
         isEndogenous: false,
         best: -1,
         records: [],
@@ -349,11 +351,28 @@ export function PharmacologyPanel({
                             <td rowSpan={c.records.length} className="break-words px-3 py-2 align-top">
                               <span className="font-medium">{c.name}</span>
                               {c.isApprovedDrug && (
-                                <span
-                                  className="ml-2 rounded bg-[color-mix(in_oklab,var(--color-tclin)_18%,transparent)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-tclin)]"
-                                  title="Approved: ChEMBL max_phase 4 or GtoPdb approved flag"
-                                >
+                                <span className="ml-2 rounded bg-[color-mix(in_oklab,var(--color-tclin)_18%,transparent)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-tclin)]">
                                   approved
+                                </span>
+                              )}
+                              {c.isApprovedDrug && (
+                                <span className="mt-0.5 block text-[10px] text-[var(--color-ink-faint)]">
+                                  approved per{" "}
+                                  {c.approvalRefs.length
+                                    ? c.approvalRefs.map((a, k) => (
+                                        <span key={`${a.source}-${a.id}`}>
+                                          {k ? ", " : ""}
+                                          <a
+                                            href={a.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-[var(--color-helix)] hover:underline"
+                                          >
+                                            {a.source === "GtoPdb" ? `GtoPdb ligand ${a.id}` : `ChEMBL ${a.id} (${a.basis})`}
+                                          </a>
+                                        </span>
+                                      ))
+                                    : "a source not recorded in this release"}
                                 </span>
                               )}
                               {c.isEndogenous && (
@@ -369,6 +388,12 @@ export function PharmacologyPanel({
                         )}
                         <td className="px-3 py-2 align-top text-xs text-[var(--color-ink-muted)]">
                           <span className="text-[var(--color-ink)]">{r.assayType}</span>
+                          <StateBadge state={r.receptorState} />
+                          {(r.receptorStates?.length ?? 0) > 1 && (
+                            <span className="ml-1.5 text-[10px] text-[var(--color-ink-faint)]">
+                              measurements at both states; open n to see each
+                            </span>
+                          )}
                           {r.assayDescription && (
                             <span
                               className="mt-0.5 block truncate text-[11px] text-[var(--color-ink-faint)]"
@@ -401,20 +426,7 @@ export function PharmacologyPanel({
                           )}
                         </td>
                         <td className="px-3 py-2 align-top text-xs text-[var(--color-ink-muted)]">
-                          {r.species ? (
-                            <span
-                              title={
-                                r.speciesStated === false
-                                  ? "Species of the target the source assigns the assay to. The assay record itself does not state the origin of the receptor."
-                                  : undefined
-                              }
-                            >
-                              <i>{r.species}</i>
-                              {r.speciesStated === false ? " (target assignment)" : ""}
-                            </span>
-                          ) : (
-                            <span className="text-[var(--color-ink-faint)]">not stated</span>
-                          )}
+                          <SpeciesCell species={r.species} stated={r.speciesStated} inText={r.speciesInText} />
                         </td>
                         <td className="px-3 py-2 align-top text-xs">
                           <RecordReference record={r} />

@@ -118,7 +118,10 @@ const HANDLERS: Record<string, Handler> = {
 
   "receptor-structures": async ({ params }) => {
     const doc = await receptorDoc(params);
-    const curated = (doc.structures ?? []).map((s: Row) => ({ ...s, curatedBy: "GPCRdb" }));
+    // A consensus construct that GPCRdb files under the receptor is listed and not counted.
+    const curated = (doc.structures ?? []).map((s: Row) => ({
+      ...s, curatedBy: s.nativeReceptor === false ? "GPCRdb, consensus construct (not counted)" : "GPCRdb",
+    }));
     // RCSB-only entries: mapped to the accession at RCSB, not listed by GPCRdb, not counted.
     const other = (doc.otherPdbEntries ?? []).map((s: Row) => ({
       pdbId: s.pdbId, curatedBy: "RCSB only (not counted)", method: s.method ?? null,

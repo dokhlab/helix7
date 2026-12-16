@@ -13,7 +13,7 @@ const COMPONENT_LABELS: Record<string, string> = {
  * Radial gauge for the 0–100 development-interest score, with the weighted
  * component breakdown beneath it so the number is never a black box.
  */
-export function ScoreGauge({ dev }: { dev: DevInterest }) {
+export function ScoreGauge({ dev, children }: { dev: DevInterest; children?: React.ReactNode }) {
   const R = 52;
   const C = 2 * Math.PI * R;
   const pct = Math.max(0, Math.min(100, dev.score));
@@ -101,6 +101,7 @@ export function ScoreGauge({ dev }: { dev: DevInterest }) {
           </div>
         ))}
       </div>
+      {children}
     </div>
   );
 }

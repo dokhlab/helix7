@@ -106,14 +106,17 @@ def main() -> None:
         out / "receptors.tsv",
         ["receptor_id", "gene", "name", "uniprot", "ensembl_gene", "chembl_target", "class", "family",
          "is_olfactory", "is_orphan", "structures", "compounds", "approved_drugs", "diseases",
-         "literature_count", "score", "development_level", "primary_coupling"],
+         "literature_count", "score", "development_level", "primary_coupling", "secondary_coupling",
+         "coupling_gtopdb_target"],
         ([r["_id"], r["gene"], r["name"], r["uniprot"], r.get("ensemblId"), r.get("chemblTargetId"),
           r["classification"]["classCode"], r["classification"].get("family"),
           int(r["isOlfactory"]), int(r["isOrphan"]), r.get("structureCount", 0), r.get("ligandCount", 0),
           r.get("approvedDrugCount", 0), r.get("diseaseCount", 0),
           (r.get("devInterest") or {}).get("raw", {}).get("citationCount"),
           (r.get("devInterest") or {}).get("score"), (r.get("devInterest") or {}).get("tdl"),
-          join(c.get("family") if isinstance(c, dict) else c for c in r.get("gProteinCoupling") or [])]
+          join(c["family"] for c in r.get("gProteinCoupling") or [] if c["primary"]),
+          join(c["family"] for c in r.get("gProteinCoupling") or [] if not c["primary"]),
+          next((c.get("sourceId") for c in r.get("gProteinCoupling") or []), None)]
          for r in receptors),
     )
     files["compounds.tsv.gz"] = write_tsv(
@@ -131,14 +134,15 @@ def main() -> None:
          "action_source", "action_conflict", "assay_type", "relation", "value_nM", "p_value",
          "n_measurements", "n_documents", "p_min", "p_max", "species", "species_stated_by_source",
          "source", "source_record", "source_url", "pmid", "doi", "patent", "reference_kind",
-         "in_default_view", "assay_description"],
+         "in_default_view", "species_in_text", "receptor_state", "approved_per", "assay_description"],
         ([a["_id"], a["receptorId"], a["receptorGene"], a["receptorUniprot"], a["ligandId"], a["ligandName"],
           a["action"], a.get("actionSource"), int(bool(a.get("actionConflict"))), a["assayType"],
           a.get("relation"), a.get("valueNm"), a.get("pValue"), a.get("nMeasurements"), a.get("nDocuments"),
           a.get("pMin"), a.get("pMax"), a.get("species"), int(bool(a.get("speciesStated"))), a["source"],
           a.get("sourceRecordId"), a.get("sourceUrl"), join(a.get("referencePmids") or []),
           a.get("referenceDoi"), a.get("referencePatent"), a.get("referenceKind"),
-          int(bool(a.get("inDefaultView", True))), (a.get("assayDescription") or "").replace("\t", " ").replace("\n", " ")] for a in acts),
+          int(bool(a.get("inDefaultView", True))), a.get("speciesInText"), a.get("receptorState"),
+          join(f"{x['source']}:{x['id']}" for x in a.get("approvalRefs") or []), (a.get("assayDescription") or "").replace("\t", " ").replace("\n", " ")] for a in acts),
     )
 
     def measurement_rows():
@@ -151,6 +155,7 @@ def main() -> None:
                        int(bool(m.get("speciesStated"))), m.get("assayId"), m.get("docId"),
                        join(m.get("pmids") or []), m.get("doi"), m.get("patentId"), m.get("year"),
                        join(f"{c['source']}:{c['id']}" for c in m.get("alsoReportedBy") or []),
+                       m.get("speciesInText"), m.get("receptorState"),
                        (m.get("assayDescription") or "").replace("\t", " ").replace("\n", " ")]
 
     files["measurements.tsv.gz"] = write_tsv(
@@ -158,7 +163,7 @@ def main() -> None:
         ["measurement_id", "source", "receptor_id", "gene", "compound_id", "compound_name", "assay_type",
          "source_type", "relation", "value_nM", "p_value", "action_in_source", "species",
          "species_stated_by_source", "assay_id", "document_id", "pmid", "doi", "patent", "year",
-         "also_reported_by", "assay_description"],
+         "also_reported_by", "species_in_text", "receptor_state", "assay_description"],
         measurement_rows(),
     )
     files["references.tsv.gz"] = write_tsv(
@@ -170,13 +175,16 @@ def main() -> None:
     files["structures.tsv"] = write_tsv(
         out / "structures.tsv",
         ["receptor_id", "gene", "uniprot", "pdb_id", "curated_by", "method", "resolution_A", "state",
-         "publication_date", "preferred_chain", "rcsb_status"],
+         "publication_date", "preferred_chain", "rcsb_status", "rcsb_class", "rcsb_note"],
         [row for r in receptors for row in (
-            [[r["_id"], r["gene"], r["uniprot"], s["pdbId"], "GPCRdb", s.get("method"), s.get("resolutionA"),
-              s.get("state"), s.get("publicationDate"), s.get("preferredChain"), s.get("rcsbStatus")]
+            [[r["_id"], r["gene"], r["uniprot"], s["pdbId"],
+              "GPCRdb, consensus construct (not counted)" if s.get("nativeReceptor") is False else "GPCRdb",
+              s.get("method"), s.get("resolutionA"),
+              s.get("state"), s.get("publicationDate"), s.get("preferredChain"), s.get("rcsbStatus"),
+              s.get("rcsbClass"), s.get("rcsbNote")]
              for s in r.get("structures") or []]
             + [[r["_id"], r["gene"], r["uniprot"], s["pdbId"], "RCSB only (not counted)", s.get("method"), None,
-                None, s.get("releaseDate"), None, "at RCSB, mapped to this UniProt accession"]
+                None, s.get("releaseDate"), None, "at RCSB, mapped to this UniProt accession", None, None]
                for s in r.get("otherPdbEntries") or []])],
     )
     files["diseases.tsv.gz"] = write_tsv(
@@ -190,6 +198,28 @@ def main() -> None:
         ["receptor_id", "gene", "ensembl_gene", "tissue", "organ_system", "nTPM"],
         ([r["_id"], r["gene"], r.get("ensemblId"), e["tissue"], e.get("organSystem"), e["value"]]
          for r in receptors for e in r.get("expression") or []),
+    )
+    # One line per coupling statement with the record it rests on: the GtoPdb
+    # annotation (primary or secondary) and every laboratory dataset row.
+    def coupling_rows():
+        for r in receptors:
+            for c in r.get("gProteinCoupling") or []:
+                yield [r["_id"], r["gene"], "GtoPdb annotation", c["family"],
+                       "primary" if c["primary"] else "secondary", None, None, None,
+                       f"GtoPdb target {c['sourceId']}" if c.get("sourceId") else None, c.get("sourceUrl"),
+                       join(x.get("pmid") for x in c.get("refs") or []), join(x.get("doi") for x in c.get("refs") or [])]
+            for e in r.get("couplingEvidence") or []:
+                for fam, rank in e["ranks"].items():
+                    yield [r["_id"], r["gene"], e["dataset"], fam,
+                           f"rank {rank}" if rank else "tested, no coupling", e["biosensor"], e["ligand"],
+                           e["parameter"], None, "https://gproteindb.org/signprot/couplings",
+                           join(x.get("pmid") for x in e.get("refs") or []), join(x.get("doi") for x in e.get("refs") or [])]
+
+    files["coupling.tsv"] = write_tsv(
+        out / "coupling.tsv",
+        ["receptor_id", "gene", "dataset", "g_protein_family", "statement", "biosensor", "ligand",
+         "parameter", "source_record", "source_url", "pmids", "dois"],
+        coupling_rows(),
     )
     if (OUT_DIR / "variants.json").exists():
         files["variants.tsv.gz"] = write_tsv(

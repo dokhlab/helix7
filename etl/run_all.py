@@ -30,7 +30,7 @@ STAGES = [
     ("s04_opentargets", "Open Targets disease associations"),
     ("s13_variants", "ClinVar variants with gnomAD allele frequencies"),
     ("s05_score", "Development-interest score"),
-    ("s09_coupling", "Curated primary G-protein coupling"),
+    ("s09_coupling", "G-protein coupling from GproteinDb, with sources"),
     ("s10_synonyms", "Search synonyms"),
     ("s06_derive", "Classification tree and global stats"),
     ("s80_release", "Release manifest and bulk download files"),

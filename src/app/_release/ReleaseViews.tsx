@@ -52,6 +52,7 @@ export function SourcesTable({ release }: { release: ReleaseInfo }) {
             <th className={th}>Source</th>
             <th className={th}>Version</th>
             <th className={th}>Retrieved</th>
+            <th className={th}>How it was read</th>
           </tr>
         </thead>
         <tbody>
@@ -63,6 +64,9 @@ export function SourcesTable({ release }: { release: ReleaseInfo }) {
                 <td className={`${td} text-[var(--color-ink-muted)]`}>{text(s.version)}</td>
                 <td className={`${td} whitespace-nowrap text-[var(--color-ink-muted)]`}>
                   {typeof s.retrievedAt === "string" ? formatDay(s.retrievedAt) : text(s.retrievedAt)}
+                </td>
+                <td className={`${td} break-all text-xs text-[var(--color-ink-muted)]`}>
+                  {[s.mode, s.file ?? s.url ?? s.endpoint].filter((x) => typeof x === "string" && x).join(": ") || "live service"}
                 </td>
               </tr>
             );
