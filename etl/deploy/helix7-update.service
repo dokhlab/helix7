@@ -10,8 +10,9 @@ User=helix7
 WorkingDirectory=/opt/helix7
 # --------------------------------------
 ExecStart=/opt/helix7/run update
-# a refresh with fresh PubMed counts takes a few minutes; cap generously
-TimeoutStartSec=3600
+# a full refresh with an empty cache takes several hours (gnomAD is rate-limited
+# to about one gene every 6.5 s); a failed stage stops before the database load
+TimeoutStartSec=28800
 Nice=10
 
 [Install]

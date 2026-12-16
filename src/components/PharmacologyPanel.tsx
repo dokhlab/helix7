@@ -226,7 +226,7 @@ export function PharmacologyPanel({
               return (
                 <div
                   key={r._id ?? i}
-                  className="absolute h-2.5 w-2.5 -translate-x-1/2 rounded-full ring-1 ring-black/40"
+                  className="absolute h-2.5 w-2.5 -translate-x-1/2 rounded-full ring-1 ring-[var(--color-void)]"
                   style={{
                     left: `${x}%`,
                     top: `${15 + ((i * 37) % 60)}%`,

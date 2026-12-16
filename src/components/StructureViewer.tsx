@@ -269,8 +269,12 @@ export function StructureViewer({
         if (cancelled) return;
 
         hostRef.current.innerHTML = "";
+        // The canvas follows the theme in force when the structure loads.
+        const lightTheme = document.documentElement.dataset.theme === "light";
+        const canvasBg = lightTheme ? "#ffffff" : "#04060a";
+        const labelInk = lightTheme ? "#3f4d61" : "#93a3b8";
         const viewer = window.$3Dmol.createViewer(hostRef.current, {
-          backgroundColor: "#04060a",
+          backgroundColor: canvasBg,
         });
         viewerRef.current = viewer;
         viewer.addModel(data, format);
@@ -296,8 +300,8 @@ export function StructureViewer({
           });
           const label = {
             fontSize: 11,
-            fontColor: "#93a3b8",
-            backgroundColor: "#04060a",
+            fontColor: labelInk,
+            backgroundColor: canvasBg,
             backgroundOpacity: 0.7,
             borderThickness: 0,
             inFront: true,

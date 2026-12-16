@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { GlobalSearch } from "@/components/GlobalSearch";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { getMeta } from "@/lib/data";
 import "./globals.css";
 
@@ -36,6 +37,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Set the theme before first paint: ?theme=light|dark wins, then the saved choice. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var q=new URLSearchParams(location.search).get('theme');var t=(q==='light'||q==='dark')?q:localStorage.getItem('helix7-theme');if(t==='light')document.documentElement.dataset.theme='light';}catch(e){}",
+          }}
+        />
+      </head>
       {/* suppressHydrationWarning: browser extensions (Grammarly, etc.) inject
           attributes on <body> before React hydrates, which would otherwise
           trip a benign hydration mismatch warning. */}
@@ -99,6 +109,7 @@ function SiteHeader() {
         <div className="ml-auto w-full max-w-xs">
           <GlobalSearch />
         </div>
+        <ThemeToggle />
       </div>
     </header>
   );
