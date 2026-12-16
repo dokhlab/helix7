@@ -32,3 +32,6 @@ etl/out-warm/
 
 # Release archive written by the ETL (HELIX7_RELEASE_DIR)
 /releases/
+
+# Revision report (kept out of the public code repo)
+/REVISION_REPORT.md
