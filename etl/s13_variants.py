@@ -129,6 +129,11 @@ def main() -> None:
     version = clinvar_file()
     print(f"· ClinVar file last modified {version}")
     per_receptor: dict[str, list[dict]] = defaultdict(list)
+    # A gene in a pseudoautosomal region (P2RY8) has one ClinVar row per sex
+    # chromosome for the same variation. The first row (X) is kept and the
+    # other position is listed under it, so a variation is one record.
+    seen: dict[tuple[str, str], dict] = {}
+    second_rows = 0
     with gzip.open(CLINVAR, "rt", encoding="utf-8", newline="") as fh:
         reader = csv.DictReader(fh, delimiter="\t")
         for row in reader:
@@ -141,7 +146,13 @@ def main() -> None:
             vcf = None
             if pos and pos not in ("-1", "na") and ref not in (None, "na", "") and alt not in (None, "na", ""):
                 vcf = f"{row['Chromosome']}-{pos}-{ref}-{alt}"
-            per_receptor[rec["_id"]].append(
+            earlier = seen.get((rec["_id"], row["VariationID"]))
+            if earlier is not None:
+                second_rows += 1
+                if vcf and vcf != earlier["vcf"]:
+                    earlier.setdefault("vcfAlso", []).append(vcf)
+                continue
+            seen[(rec["_id"], row["VariationID"])] = entry = (
                 {
                     "_id": row["VariationID"],
                     "receptorId": rec["_id"],
@@ -160,6 +171,7 @@ def main() -> None:
                     "source": "ClinVar",
                 }
             )
+            per_receptor[rec["_id"]].append(entry)
     print(f"· {sum(len(v) for v in per_receptor.values())} ClinVar variants on {len(per_receptor)} receptors")
 
     failed: list[str] = []
@@ -204,6 +216,7 @@ def main() -> None:
             "receptorsWithNcbiGeneId": len({r["_id"] for r in by_gene_id.values()}),
             "receptorsWithVariants": len(per_receptor),
             "variants": len(variants),
+            "secondRowsOfOneVariationMerged": second_rows,
             "bySignificanceGroup": dict(Counter(v["significanceGroup"] for v in variants)),
             "variantsWithGnomadFrequency": sum(1 for v in variants if v.get("gnomadAf") is not None),
             "gnomadGenesQueried": len(todo) - len(failed),
