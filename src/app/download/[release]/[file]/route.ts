@@ -28,7 +28,7 @@ async function respond(ctx: Ctx, withBody: boolean): Promise<Response> {
     "X-Helix7-Release": release,
   };
   if (!withBody) return new Response(null, { status: 200, headers });
-  const stream = Readable.toWeb(fs.createReadStream(found.absolute)) as unknown as ReadableStream;
+  const stream = Readable.toWeb(fs.createReadStream(/* turbopackIgnore: true */ found.absolute)) as unknown as ReadableStream;
   return new Response(stream, { status: 200, headers });
 }
 

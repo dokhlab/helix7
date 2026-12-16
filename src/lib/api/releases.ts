@@ -2,7 +2,12 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
-import { RELEASE_DIR } from "./config";
+
+/** Directory that holds one sub-directory per release: HELIX7_RELEASE_DIR, or <app>/releases. */
+const configured = process.env.HELIX7_RELEASE_DIR;
+export const RELEASE_DIR = configured
+  ? path.resolve(/* turbopackIgnore: true */ configured)
+  : path.join(/* turbopackIgnore: true */ process.cwd(), "releases");
 
 export interface ReleaseFile { file: string; rows: number | null; bytes: number | null; sha256: string | null }
 
@@ -37,7 +42,7 @@ function readRelease(id: string): ReleaseInfo | null {
   if (!validReleaseId(id)) return null;
   let index: any;
   try {
-    index = JSON.parse(fs.readFileSync(path.join(RELEASE_DIR, id, "index.json"), "utf8"));
+    index = JSON.parse(fs.readFileSync(path.join(/* turbopackIgnore: true */ RELEASE_DIR, id, "index.json"), "utf8"));
   } catch {
     return null;
   }
@@ -64,7 +69,7 @@ function readRelease(id: string): ReleaseInfo | null {
 export function listReleases(): Archive {
   let names: string[];
   try {
-    names = fs.readdirSync(RELEASE_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+    names = fs.readdirSync(/* turbopackIgnore: true */ RELEASE_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   } catch {
     return { state: "absent", releases: [] };
   }
@@ -94,11 +99,11 @@ export function locateFile(releaseId: string, file: string): ServedFile | null {
   if (!release.files.some((f) => f.file === file)) return null;
   if (file !== path.basename(file) || file.includes("/") || file.includes("\\") || file.includes("\0") || file.startsWith(".")) return null;
   try {
-    const dir = fs.realpathSync(path.join(RELEASE_DIR, releaseId));
-    const root = fs.realpathSync(RELEASE_DIR);
-    const absolute = fs.realpathSync(path.join(dir, file));
+    const dir = fs.realpathSync(path.join(/* turbopackIgnore: true */ RELEASE_DIR, releaseId));
+    const root = fs.realpathSync(/* turbopackIgnore: true */ RELEASE_DIR);
+    const absolute = fs.realpathSync(path.join(/* turbopackIgnore: true */ dir, file));
     if (path.dirname(dir) !== root || path.dirname(absolute) !== dir) return null;
-    const stat = fs.statSync(absolute);
+    const stat = fs.statSync(/* turbopackIgnore: true */ absolute);
     if (!stat.isFile()) return null;
     return { absolute, size: stat.size, file };
   } catch {

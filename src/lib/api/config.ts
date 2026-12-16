@@ -2,8 +2,6 @@
  * Constants of the public API. The documentation page and the OpenAPI
  * document read these same values, so what is documented is what is enforced.
  */
-import path from "node:path";
-
 function positiveInt(value: string | undefined, fallback: number): number {
   const n = Number(value);
   return Number.isInteger(n) && n > 0 ? n : fallback;
@@ -29,11 +27,6 @@ export const RATE_LIMIT_BURST = positiveInt(process.env.HELIX7_API_RATE_BURST, R
  * application, which a client cannot forge.
  */
 export const CLIENT_IP_HEADER = (process.env.HELIX7_API_CLIENT_IP_HEADER ?? "x-forwarded-for").toLowerCase();
-
-/** Directory that holds one sub-directory per release. */
-export const RELEASE_DIR = path.resolve(
-  process.env.HELIX7_RELEASE_DIR || path.join(/* turbopackIgnore: true */ process.cwd(), "releases"),
-);
 
 /** Public address used in documentation examples and citation text. */
 export const PUBLIC_URL = (process.env.HELIX7_PUBLIC_URL ?? "https://helix7.dokhlab.org").replace(/\/+$/, "");

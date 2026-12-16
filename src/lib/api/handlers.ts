@@ -38,7 +38,7 @@ function recordFilters(p: ParamValues): db.RecordFilters {
   if (minP !== undefined && maxP !== undefined && minP > maxP) throw badParam("parameter 'min_p' is greater than 'max_p'");
   return {
     compound: opt<string>(p.compound), pmid: opt<string>(p.pmid), assayType: opt<string>(p.assay_type),
-    action: opt<string>(p.action), source: opt<string>(p.source), approved: opt<boolean>(p.approved), minP, maxP,
+    action: opt<string>(p.action), source: opt<string>(p.source), approved: opt<boolean>(p.approved), defaultView: opt<boolean>(p.default_view), minP, maxP,
   };
 }
 

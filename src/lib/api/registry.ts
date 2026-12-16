@@ -72,6 +72,7 @@ const RECORD_FILTERS: Param[] = [
   { name: "assay_type", in: "query", type: "string", description: "Assay type, exact match." },
   { name: "action", in: "query", type: "string", description: "Action, exact match." },
   { name: "source", in: "query", type: "string", description: "Source of the representative measurement, exact match." },
+  { name: "default_view", in: "query", type: "boolean", description: "true: only records in the default view of the receptor page; false: only the others. Without it, all records are returned." },
   { name: "approved", in: "query", type: "boolean", description: "true: records of approved drugs only; false: all other records." },
   { name: "min_p", in: "query", type: "number", description: "Lowest p value (inclusive). Records without a p value are excluded." },
   { name: "max_p", in: "query", type: "number", description: "Highest p value (inclusive). Records without a p value are excluded." },
@@ -86,7 +87,7 @@ function object(e: Omit<Endpoint, "kind" | "tsv" | "params"> & { params?: Param[
   return { ...e, kind: e.kind ?? "object", tsv: false, params: [...(e.params ?? []), FORMAT_JSON] };
 }
 
-const RECORD_ORDER = "Ordered by p value (highest first; records without a value last), then record id.";
+const RECORD_ORDER = "Ordered by p value, highest first (records without a value last), then by record id, descending.";
 
 export const ENDPOINTS: Endpoint[] = [
   object({
@@ -208,7 +209,7 @@ export const ENDPOINTS: Endpoint[] = [
   list({
     id: "records", path: "/records", example: "/records?receptor=DRD2&approved=true&limit=5",
     summary: "Records across all receptors.",
-    description: RECORD_ORDER,
+    description: "Ordered by record id; with the receptor parameter, by p value, highest first (records without a value last), then by record id, descending. Filters that no index covers (assay_type, source, approved, default_view, min_p, max_p and pmid, when given without receptor or compound) read the whole table and can take several seconds.",
     params: [
       { name: "receptor", in: "query", type: "string", description: "Receptor id, gene symbol or UniProt accession; a value that matches no receptor is an error (400)." },
       COMPOUND_FILTER,

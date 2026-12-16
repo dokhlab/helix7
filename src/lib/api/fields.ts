@@ -8,7 +8,7 @@
  * the release TSV files where the release has the column.
  */
 
-export type FieldType = "string" | "integer" | "number" | "boolean" | "string[]" | "integer[]" | "object" | "object[]";
+export type FieldType = "string" | "integer" | "number" | "boolean" | "string[]" | "object" | "object[]";
 
 type Doc = Record<string, any>;
 
@@ -87,10 +87,14 @@ export const COMPOUND: Field[] = [
   { name: "name", tsv: "name", type: "string", description: "Compound name." },
   { name: "inchiKey", tsv: "inchikey", type: "string", description: "InChIKey." },
   { name: "smiles", tsv: "smiles", type: "string", description: "SMILES." },
-  { name: "gtopdbIds", tsv: "gtopdb_ligand_ids", type: "integer[]", description: "GtoPdb ligand ids merged into this compound." },
+  { name: "gtopdbIds", tsv: "gtopdb_ligand_ids", type: "string[]", description: "GtoPdb ligand ids merged into this compound." },
   { name: "chemblIds", tsv: "chembl_ids", type: "string[]", description: "ChEMBL molecule ids merged into this compound." },
-  { name: "pubchemCids", tsv: "pubchem_cids", type: "integer[]", description: "PubChem compound ids merged into this compound." },
+  { name: "pubchemCids", tsv: "pubchem_cids", type: "string[]", description: "PubChem compound ids merged into this compound." },
+  { name: "gtopdbId", type: "string", description: "First GtoPdb ligand id of the compound." },
+  { name: "chemblId", type: "string", description: "First ChEMBL molecule id of the compound." },
+  { name: "pubchemCid", type: "string", description: "First PubChem compound id of the compound." },
   { name: "sources", tsv: "sources", type: "string[]", description: "Source databases that list the compound." },
+  { name: "source", type: "string", description: "Source whose entry gives the compound its id." },
   { name: "maxPhase", tsv: "max_phase_chembl", type: "number", description: "Highest clinical phase in ChEMBL." },
   { name: "gtopdbApproved", tsv: "approved_gtopdb", type: "boolean", description: "Approved according to GtoPdb; null when GtoPdb does not list the compound.", get: (d) => d.gtopdbApproved ?? null },
   { name: "chemblApproved", tsv: "approved_chembl", type: "boolean", description: "Approved according to ChEMBL; null when ChEMBL does not list the compound.", get: (d) => d.chemblApproved ?? null },
@@ -128,10 +132,13 @@ export const RECORD: Field[] = [
   { name: "sourceRecordId", tsv: "source_record", type: "string", description: "Identifier of the record in the source." },
   { name: "sourceUrl", tsv: "source_url", type: "string", description: "Link to the record in the source." },
   { name: "referencePmids", tsv: "pmid", type: "string[]", description: "PubMed ids of the representative measurement." },
+  { name: "referencePmid", type: "string", description: "First of referencePmids." },
   { name: "referenceDoi", tsv: "doi", type: "string", description: "DOI of the reference." },
   { name: "referencePatent", tsv: "patent", type: "string", description: "Patent of the reference." },
   { name: "referenceKind", tsv: "reference_kind", type: "string", description: "PubMed, DOI, patent or source record." },
   { name: "referenceYear", type: "integer", description: "Publication year of the reference." },
+  { name: "referenceIsReview", type: "boolean", description: "A cited PubMed reference has the publication type Review." },
+  { name: "inDefaultView", tsv: "in_default_view", type: "boolean", description: "The record is in the default view of the receptor page; the API returns all records, whatever this flag." },
   { name: "assayDescription", tsv: "assay_description", type: "string", description: "Assay description of the representative measurement." },
   { name: "cellType", type: "string", description: "Cell type of the assay." },
   { name: "tissue", type: "string", description: "Tissue of the assay." },
@@ -204,6 +211,7 @@ export const REFERENCE: Field[] = [
   { name: "year", tsv: "year", type: "integer", description: "Publication year." },
   { name: "doi", tsv: "doi", type: "string", description: "DOI." },
   { name: "receptorCount", tsv: "receptors_citing", type: "integer", description: "Receptors with a record that cites the reference." },
+  { name: "pubTypes", type: "string[]", description: "PubMed publication types." },
 ];
 
 export const RECEPTOR_REFERENCE: Field[] = [

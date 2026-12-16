@@ -9,7 +9,6 @@ type Schema = Record<string, any>;
 function typeSchema(type: FieldType): Schema {
   switch (type) {
     case "string[]": return { type: "array", items: { type: "string" } };
-    case "integer[]": return { type: "array", items: { type: ["integer", "string"] } };
     case "object[]": return { type: "array", items: { type: "object" } };
     case "object": return { type: "object" };
     default: return { type };

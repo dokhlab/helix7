@@ -118,9 +118,13 @@ for (const e of endpoints) {
     check(`${path} -> 200 JSON document, CORS, release header`, r.status === 200 && r.json && cors && header, `status ${r.status}`);
   }
 }
-check("every example of a filtered list returns at least one item (the examples are real)",
-  lists.filter((l) => l.id !== "releases").every((l) => l.total > 0) || lists.every((l) => l.total > 0),
-  lists.filter((l) => !(l.total > 0)).map((l) => l.path).join(", "));
+const variantsLoaded = Number(await scalar("SELECT COUNT(*) FROM variants")) > 0;
+const skipped = [];
+function skip(name, why) { skipped.push(name); console.log(`SKIP  ${name}  -- ${why}`); }
+if (!variantsLoaded) skip("variants endpoint against data", "the variants table is empty in this database; only the empty-list behavior is exercised");
+const mustHaveItems = lists.filter((l) => variantsLoaded || !l.path.includes("/variants"));
+check("every example of a list returns at least one item (the examples are real)",
+  mustHaveItems.every((l) => l.total > 0), mustHaveItems.filter((l) => !(l.total > 0)).map((l) => l.path).join(", "));
 
 /* ------------------------------------------------------------ pagination */
 console.log("\n## pagination bounds and paging consistency (every list endpoint)");
@@ -246,6 +250,8 @@ for (const a of (await vocab("SELECT DISTINCT action FROM bioactivities WHERE re
 for (const s of await vocab("SELECT DISTINCT source FROM bioactivities WHERE source IS NOT NULL ORDER BY 1"))
   await total(`/api/v1/receptors/DRD2/records?source=${encodeURIComponent(s)}`, "SELECT COUNT(*) FROM bioactivities WHERE receptor_id = 'drd2_human' AND source = ?", [s]);
 await total("/api/v1/receptors/DRD2/records?approved=true", "SELECT COUNT(*) FROM bioactivities WHERE receptor_id = 'drd2_human' AND is_approved_drug = 1");
+await total("/api/v1/receptors/DRD2/records?default_view=true", "SELECT COUNT(*) FROM bioactivities WHERE receptor_id = 'drd2_human' AND default_view = 1");
+await total("/api/v1/records?default_view=false", "SELECT COUNT(*) FROM bioactivities WHERE default_view = 0");
 await total("/api/v1/receptors/DRD2/records?min_p=8&max_p=9", "SELECT COUNT(*) FROM bioactivities WHERE receptor_id = 'drd2_human' AND p_value >= 8 AND p_value <= 9");
 await total("/api/v1/receptors/DRD2/variants", "SELECT COUNT(*) FROM variants WHERE receptor_id = 'drd2_human'");
 for (const s of await vocab("SELECT DISTINCT significance FROM variants WHERE receptor_id = 'drd2_human' AND significance IS NOT NULL ORDER BY 1"))
@@ -257,8 +263,11 @@ const strong = (await get(`/api/v1/receptors/DRD2/records?min_p=9&approved=true&
 check("min_p=9&approved=true: every returned record has pValue >= 9 and isApprovedDrug",
   strong.data.length > 0 && strong.data.every((r) => r.pValue >= 9 && r.isApprovedDrug === true), `${strong.data.length} records`);
 const ordered = (await get(`/api/v1/receptors/DRD2/records?limit=${MAX_LIMIT}`)).json.data.map((r) => r.pValue);
-check("records are ordered by p value, highest first, records without a value last",
+check("records of one receptor are ordered by p value, highest first, records without a value last",
   ordered.every((v, i) => i === 0 || (ordered[i - 1] !== null && (v === null || ordered[i - 1] >= v)) || (ordered[i - 1] === null && v === null)));
+check("DRD2 has records without a p value, so 'last' is exercised", ordered.includes(null) || drd2 > MAX_LIMIT, "no null within the first page; see the SQL count");
+const globalIds = (await get("/api/v1/records?limit=200")).json.data.map((r) => r._id);
+check("/records without receptor is ordered by record id", globalIds.length === 200 && globalIds.every((v, i) => i === 0 || globalIds[i - 1] < v));
 const cmp = strong.data[0].ligandId;
 await total(`/api/v1/records?compound=${encodeURIComponent(cmp)}`, "SELECT COUNT(*) FROM bioactivities WHERE ligand_id = ?", [cmp]);
 const compound = (await get(`/api/v1/compounds/${encodeURIComponent(cmp)}`)).json?.data;
@@ -317,6 +326,7 @@ check("openapi.json declares every parameter the index lists",
   endpoints.every((e) => JSON.stringify(openapi.paths[e.path.replace("/api/v1", "") || "/"].get.parameters.map((p) => p.name)) === JSON.stringify(e.parameters.map((p) => p.name))));
 const documented = (path) => Object.keys(openapi.paths[path].get.responses["200"].content["application/json"].schema.properties.data.items.properties);
 for (const [path, table, where] of [["/records", "bioactivities", ""], ["/compounds", "ligands", ""], ["/receptors/{id}/variants", "variants", ""], ["/receptors/{id}/references", "refs", ""]]) {
+  if (table === "variants" && !variantsLoaded) { skip("documented variant fields against stored documents", "the variants table is empty"); continue; }
   const [rows] = await db.execute(`SELECT payload_json FROM ${table} ${where} ORDER BY RAND(7) LIMIT 3000`);
   const keys = new Set();
   for (const r of rows) for (const k of Object.keys(JSON.parse(r.payload_json))) keys.add(k);
@@ -431,6 +441,7 @@ const page = await get("/docs/api", { from: flood });
 check("the limit does not apply to pages", page.status === 200, `status ${page.status}`);
 
 await db.end();
-console.log(`\n# ${passed} passed, ${failures.length} failed`);
+console.log(`\n# ${passed} passed, ${failures.length} failed, ${skipped.length} skipped`);
+for (const s of skipped) console.log(`#   SKIPPED: ${s}`);
 for (const f of failures) console.log(`#   FAILED: ${f}`);
 process.exit(failures.length ? 1 : 0);

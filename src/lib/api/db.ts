@@ -24,9 +24,12 @@ async function query(sql: string, params: unknown[] = []): Promise<Row[]> {
   }
 }
 
-function parse<T = Row>(text: string | null | undefined): T | null {
-  if (!text) return null;
-  try { return JSON.parse(text) as T; } catch { return null; }
+/** Stored JSON arrives as a string; values built by MariaDB JSON functions can arrive as a Buffer or an object. */
+function parse<T = Row>(value: unknown): T | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (Buffer.isBuffer(value)) value = value.toString("utf8");
+  if (typeof value !== "string") return value as T;
+  try { return JSON.parse(value) as T; } catch { return null; }
 }
 
 const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
@@ -121,7 +124,7 @@ export async function getReceptorDoc(id: string): Promise<Row | null> {
 
 export interface RecordFilters {
   receptorId?: string; compound?: string; pmid?: string; assayType?: string; action?: string;
-  source?: string; approved?: boolean; minP?: number; maxP?: number;
+  source?: string; approved?: boolean; defaultView?: boolean; minP?: number; maxP?: number;
 }
 
 export async function listRecords(f: RecordFilters, limit: number, offset: number): Promise<Page> {
@@ -133,6 +136,7 @@ export async function listRecords(f: RecordFilters, limit: number, offset: numbe
   if (f.action !== undefined) { where.push("action = ?"); params.push(f.action); }
   if (f.source !== undefined) { where.push("source = ?"); params.push(f.source); }
   if (f.approved !== undefined) { where.push("is_approved_drug = ?"); params.push(f.approved ? 1 : 0); }
+  if (f.defaultView !== undefined) { where.push("default_view = ?"); params.push(f.defaultView ? 1 : 0); }
   if (f.minP !== undefined) { where.push("p_value >= ?"); params.push(f.minP); }
   if (f.maxP !== undefined) { where.push("p_value <= ?"); params.push(f.maxP); }
   if (f.pmid !== undefined) {
@@ -141,12 +145,26 @@ export async function listRecords(f: RecordFilters, limit: number, offset: numbe
     params.push(`%"${f.pmid}"%`, f.pmid);
   }
   const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
+  // Within one receptor: p value, highest first (NULL sorts last in descending order), read
+  // backward from the (receptor_id, p_value) index. Across receptors: primary-key order.
+  const order = (t: string) => (f.receptorId !== undefined ? `${t}p_value DESC, ${t}id DESC` : `${t}id ASC`);
+  if (f.pmid !== undefined) {
+    // No index covers referencePmids, so this filter reads the table: do it once, for the ids,
+    // and take both the total and the page from that one result.
+    const ids = (await query(`SELECT id FROM bioactivities ${whereSql} ORDER BY ${order("")}`, params)).map((r) => r.id as string);
+    const pageIds = ids.slice(offset, offset + limit);
+    if (!pageIds.length) return { rows: [], total: ids.length };
+    const docs = await query(
+      `SELECT id, payload_json FROM bioactivities WHERE id IN (${pageIds.map(() => "?").join(",")})`, pageIds,
+    );
+    const byId = new Map(docs.map((r) => [r.id as string, parse(r.payload_json)]));
+    return { rows: pageIds.map((id) => byId.get(id)).filter(Boolean) as Row[], total: ids.length };
+  }
   const rows = await query(
     `SELECT b.payload_json
-       FROM (SELECT id FROM bioactivities ${whereSql}
-              ORDER BY p_value IS NULL, p_value DESC, id ASC LIMIT ? OFFSET ?) k
+       FROM (SELECT id FROM bioactivities ${whereSql} ORDER BY ${order("")} LIMIT ? OFFSET ?) k
        JOIN bioactivities b ON b.id = k.id
-      ORDER BY b.p_value IS NULL, b.p_value DESC, b.id ASC`,
+      ORDER BY ${order("b.")}`,
     [...params, limit, offset],
   );
   return {
@@ -258,8 +276,24 @@ export async function compoundReceptors(id: string): Promise<Row[]> {
 
 /* ------------------ values read for the documentation ------------------ */
 
+const DOCS_TTL_MS = 10 * 60_000;
+const docsCache: Record<string, { at: number; release: string | null; value: any }> = ((globalThis as any).__helix7DocsCache ??= {});
+
+/** Values shown on the documentation page are re-read when the release changes or after ten minutes. */
+async function cachedForDocs<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const release = await releaseId();
+  const hit = docsCache[key];
+  if (hit && hit.release === release && Date.now() - hit.at < DOCS_TTL_MS) return hit.value as T;
+  const value = await load();
+  docsCache[key] = { at: Date.now(), release, value };
+  return value;
+}
+
+export const exampleIds = () => cachedForDocs("examples", loadExampleIds);
+export const filterVocabulary = () => cachedForDocs("vocabulary", loadFilterVocabulary);
+
 /** Real identifiers for the documentation examples; null where the database has none. */
-export async function exampleIds(): Promise<{ compound: string | null; pmid: string | null }> {
+async function loadExampleIds(): Promise<{ compound: string | null; pmid: string | null }> {
   const one = async (sql: string) => {
     try { const [rows] = await sqlPool.execute(sql); return (rows as Row[])[0]?.v != null ? String((rows as Row[])[0].v) : null; }
     catch { return null; }
@@ -271,17 +305,23 @@ export async function exampleIds(): Promise<{ compound: string | null; pmid: str
 }
 
 /** Distinct values of the exact-match filters in the loaded release; null where a query fails. */
-export async function filterVocabulary(): Promise<Record<string, string[] | null>> {
+async function loadFilterVocabulary(): Promise<Record<string, string[] | null>> {
   const values = async (sql: string) => {
     try { const [rows] = await sqlPool.execute(sql); return (rows as Row[]).map((r) => String(r.v)); }
     catch { return null; }
   };
+  // One pass over the records table for its three columns.
+  let combos: Row[] | null = null;
+  try { combos = (await sqlPool.execute("SELECT assay_type, action, source FROM bioactivities GROUP BY assay_type, action, source"))[0] as Row[]; }
+  catch { combos = null; }
+  const distinct = (key: string) =>
+    combos === null ? null : [...new Set(combos.map((r) => r[key]).filter((v) => v !== null && v !== ""))].map(String).sort((a, b) => a.localeCompare(b));
   return {
     class: await values("SELECT DISTINCT class_code AS v FROM receptors WHERE class_code <> '' ORDER BY v"),
     tdl: await values("SELECT DISTINCT dev_tdl AS v FROM receptors WHERE dev_tdl IS NOT NULL ORDER BY v"),
-    assay_type: await values("SELECT DISTINCT assay_type AS v FROM bioactivities WHERE assay_type IS NOT NULL ORDER BY v"),
-    action: await values("SELECT DISTINCT action AS v FROM bioactivities WHERE action IS NOT NULL ORDER BY v"),
-    source: await values("SELECT DISTINCT source AS v FROM bioactivities WHERE source IS NOT NULL ORDER BY v"),
+    assay_type: distinct("assay_type"),
+    action: distinct("action"),
+    source: distinct("source"),
     significance: await values("SELECT DISTINCT significance AS v FROM variants WHERE significance IS NOT NULL ORDER BY v"),
   };
 }
