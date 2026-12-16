@@ -65,6 +65,7 @@ function SiteHeader() {
     { href: "/browse", label: "Browse" },
     { href: "/tree", label: "Classification tree" },
     { href: "/classes", label: "Classes" },
+    { href: "/download", label: "Download" },
     { href: "/docs", label: "Docs" },
   ];
   return (
@@ -187,6 +188,24 @@ async function SiteFooter() {
               className="text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-helix)]"
             >
               Documentation
+            </Link>
+            <Link
+              href="/docs/api"
+              className="text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-helix)]"
+            >
+              API
+            </Link>
+            <Link
+              href="/download"
+              className="text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-helix)]"
+            >
+              Download
+            </Link>
+            <Link
+              href="/releases"
+              className="text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-helix)]"
+            >
+              Releases
             </Link>
             <Link
               href="/docs/licenses"

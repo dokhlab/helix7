@@ -70,6 +70,8 @@ CREATE TABLE IF NOT EXISTS bioactivities (
   KEY idx_bioactivities_receptor_pvalue (receptor_id, p_value),
   KEY idx_bioactivities_ligand (ligand_id),
   KEY idx_bioactivities_action (action),
+  KEY idx_bioactivities_assay (assay_type),
+  KEY idx_bioactivities_source (source),
   KEY idx_bioactivities_pmid (reference_pmid)
 ) ENGINE=InnoDB;
 
