@@ -99,11 +99,19 @@ GitHub Actions schedules (a monthly cadence matches the upstream release rate).
 
 ## Data sources & licensing
 
-Helix7 integrates and redistributes public data from GPCRdb, the IUPHAR/BPS Guide
-to PHARMACOLOGY, the Human Protein Atlas, Open Targets, ChEMBL, PubMed, the RCSB
-PDB, AlphaFold DB and Pharos/TCRD. Each source is credited with its license on the
+Helix7 integrates and redistributes public data from GPCRdb, UniProtKB, the RCSB
+PDB, the Human Protein Atlas, the IUPHAR/BPS Guide to PHARMACOLOGY, ChEMBL,
+PubChem BioAssay, Open Targets, ClinVar, gnomAD and PubMed, and links to
+AlphaFold DB models. It redistributes no Pharos or TCRD record: the target
+development level shown is assigned by the rule in `etl/s05_score.py`. Each
+source is credited with its license on the
 [Citation & Licenses](https://helix7.dokhlab.org/docs/licenses) page and in
-[`src/lib/sources.ts`](src/lib/sources.ts).
+[`src/lib/sources.ts`](src/lib/sources.ts). The version of each source that a
+release read is in that release's `manifest.json`.
+
+ChEMBL is read from a local copy of a numbered release (`HELIX7_CHEMBL_DB`).
+GtoPdb downloads now require a login, so the pipeline falls back to the pinned
+snapshot in `etl/pinned/` and says so in the manifest.
 
 Because it builds on ShareAlike datasets, **Helix7 is released under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)**. The data is
