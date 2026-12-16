@@ -309,6 +309,10 @@ def nonhuman_source(description: str | None) -> str | None:
     return None
 
 
+UNIT_MIN = 10
+UNIT_SHARE = 0.5
+
+
 def plain_name(name: str) -> str:
     """GtoPdb writes names with HTML markup and entities ([<sup>3</sup>H], &beta;).
     The site shows plain text: tags are dropped, entities become their characters."""
@@ -490,6 +494,59 @@ def main() -> None:
         copies_by_rule.update(copies)
     copies_total = sum(copies_by_rule.values())
     print(f"· {copies_total} cross-database copies of the same measurement collapsed: {dict(copies_by_rule)}")
+
+    # ---- documents reporting in the wrong unit ---------------------------------
+    # A document is the publication behind a measurement (PubMed ids, else DOI,
+    # else patent, else the source's document id). Within one receptor and assay
+    # type, a document's value for a compound is a unit-outlier candidate when at
+    # least two other documents report that compound within 1 log unit of each
+    # other and this document lies 3 or 6 (+-0.15) log units from their median:
+    # the signature of nM entered as uM or mM. One candidate proves nothing. A
+    # document with >= UNIT_MIN candidates that are >= UNIT_SHARE of its
+    # comparable values at that receptor is withheld there, whole.
+    def doc_key(m: dict) -> str:
+        return ",".join(sorted(m["pmids"])) or m.get("doi") or m.get("patentId") or m.get("docId") or m["id"]
+
+    comparable: Counter = Counter()
+    shifted: Counter = Counter()
+    for (rid, lid, t), members in by_triple.items():
+        per_doc: dict[str, list[float]] = defaultdict(list)
+        for m in members:
+            if m.get("pValue") is not None:
+                per_doc[doc_key(m)].append(m["pValue"])
+        if len(per_doc) < 3:
+            continue
+        med = {d: sorted(v)[(len(v) - 1) // 2] for d, v in per_doc.items()}
+        for d in per_doc:
+            rest = sorted(x for k, x in med.items() if k != d)
+            if rest[-1] - rest[0] > 1.0:
+                continue
+            comparable[(d, rid, t)] += 1
+            delta = abs(med[d] - rest[(len(rest) - 1) // 2])
+            if abs(delta - 3) <= 0.15 or abs(delta - 6) <= 0.15:
+                shifted[(d, rid, t)] += 1
+    unit_docs = {k for k, n in shifted.items() if n >= UNIT_MIN and n >= UNIT_SHARE * comparable[k]}
+    unit_withheld = 0
+    with (OUT_DIR / "unit_withheld.tsv").open("w") as fh:
+        fh.write("measurement_id\treceptor_id\tcompound_id\tassay_type\tvalue_nM\tdocument\n")
+        for (rid, lid, t) in list(by_triple):
+            keep = []
+            for m in by_triple[(rid, lid, t)]:
+                if (doc_key(m), rid, t) in unit_docs:
+                    unit_withheld += 1
+                    fh.write(f"{m['id']}\t{rid}\t{lid}\t{t}\t{m.get('valueNm')}\t{doc_key(m)}\n")
+                else:
+                    keep.append(m)
+            if keep:
+                by_triple[(rid, lid, t)] = keep
+            else:
+                del by_triple[(rid, lid, t)]
+    unit_report = [
+        {"document": d, "receptorId": rid, "assayType": t, "candidates": shifted[(d, rid, t)], "comparable": comparable[(d, rid, t)]}
+        for (d, rid, t) in sorted(unit_docs)
+    ]
+    print(f"· {unit_withheld} values withheld from {len(unit_docs)} document-receptor sets reporting 10^3 or 10^6 off: {unit_report}")
+    print(f"  unit-outlier candidates left in place (isolated): {sum(n for k, n in shifted.items() if k not in unit_docs)}")
 
     # ---- actions per receptor-compound pair ----------------------------------
     annotations: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
@@ -689,6 +746,9 @@ def main() -> None:
         "withheldNonHumanSource": dict(Counter(why for _, why in nonhuman_withheld)),
         "withheldNonHumanSourceAssays": len({m.get("assayId") for m, _ in nonhuman_withheld}),
         "measurementsCitedFromAReview": sum(1 for m in measurements if m["fromReview"]),
+        "withheldUnitShiftedDocuments": unit_report,
+        "withheldUnitShiftedValues": unit_withheld,
+        "unitOutlierCandidatesLeftInPlace": sum(n for k, n in shifted.items() if k not in unit_docs),
         "crossDatabaseCopiesCollapsed": copies_total,
         "crossDatabaseCopiesByRule": dict(copies_by_rule),
         "independentMeasurements": n_meas,

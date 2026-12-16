@@ -6,7 +6,8 @@ Input : etl/out/measurements.jsonl.gz of the build under test (argv[1]) - every
 Output: argv[2]/c3_variability.tsv, c3_pairs.tsv.gz, c3_variability.png/.pdf
 
 Unit of analysis: a (receptor, compound, assay type) triple with quantitative
-measurements from >= 2 DIFFERENT PAPERS. A paper is a PubMed id, else a DOI.
+measurements from >= 2 DIFFERENT PAPERS. A paper is a PubMed id, else a DOI;
+measurements that share any PubMed id belong to one paper.
 Measurements with neither (patents, database deposits) are left out: the same
 patent family or deposit can appear under several identifiers, so they cannot
 be shown to be independent. Measurements from the same paper are first reduced
@@ -35,34 +36,51 @@ import numpy as np
 
 src, out = sys.argv[1], Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
-by = defaultdict(lambda: defaultdict(list))
+by = defaultdict(list)
 n_meas = n_unpublished = 0
 with gzip.open(src, "rt") as fh:
     for line in fh:
         m = json.loads(line)
         if m.get("pValue") is None:
             continue
-        doc = ",".join(m.get("pmids") or []) or m.get("doi")
-        if not doc:
+        ids = frozenset(m.get("pmids") or []) or (frozenset([m["doi"].lower()]) if m.get("doi") else frozenset())
+        if not ids:
             n_unpublished += 1
             continue
-        by[(m["receptorId"], m["ligandId"], m["assayType"])][doc].append(m["pValue"])
+        by[(m["receptorId"], m["ligandId"], m["assayType"])].append((ids, m["pValue"]))
         n_meas += 1
+
+
+def papers(rows):
+    """Group measurements into papers: two measurements sharing any PubMed id are one paper."""
+    groups = []  # [ids, values]
+    for ids, p in rows:
+        hit = [g for g in groups if g[0] & ids]
+        merged_ids, values = set(ids), [p]
+        for g in hit:
+            merged_ids |= g[0]
+            values += g[1]
+            groups.remove(g)
+        groups.append([merged_ids, values])
+    return groups
+
 
 spread = defaultdict(list)
 sds = defaultdict(list)
 triples_total = defaultdict(int)
 with gzip.open(out / "c3_pairs.tsv.gz", "wt") as fh:
-    fh.write("receptor_id\tcompound_id\tassay_type\tn_documents\tp_min\tp_max\tspread\tsd\n")
-    for (rid, lid, t), docs in by.items():
+    fh.write("receptor_id\tcompound_id\tassay_type\tn_papers\tp_min\tp_max\tspread\tsd\tpapers\n")
+    for (rid, lid, t), rows in by.items():
         triples_total[t] += 1
+        docs = papers(rows)
         if len(docs) < 2:
             continue
-        v = np.array([float(np.median(x)) for x in docs.values()])
+        v = np.array([float(np.median(g[1])) for g in docs])
         s, sd = float(v.max() - v.min()), float(v.std(ddof=1))
         spread[t].append(s)
         sds[t].append(sd)
-        fh.write(f"{rid}\t{lid}\t{t}\t{len(v)}\t{v.min():.2f}\t{v.max():.2f}\t{s:.2f}\t{sd:.3f}\n")
+        fh.write(f"{rid}\t{lid}\t{t}\t{len(v)}\t{v.min():.2f}\t{v.max():.2f}\t{s:.2f}\t{sd:.3f}\t"
+                 + ";".join(",".join(sorted(g[0])) for g in docs) + "\n")
 
 
 def wilson(k, n, z=1.959964):
@@ -108,32 +126,36 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.linewidth": 0.6,
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8.5, "axes.linewidth": 0.6,
                      "pdf.fonttype": 42, "savefig.facecolor": "white"})
 colors = {"Ki": "#0072B2", "Kd": "#009E73", "IC50": "#D55E00", "EC50": "#CC79A7"}
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 2.9), gridspec_kw={"width_ratios": [1.5, 1]})
-grid = np.linspace(0, 4, 401)
+styles = {"Ki": "-", "Kd": (0, (5, 2)), "IC50": (0, (5, 1.5, 1, 1.5)), "EC50": (0, (1.2, 1.2))}
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(180 / 25.4, 3.0), gridspec_kw={"width_ratios": [1.5, 1]})
+xmax = float(np.ceil(max(max(spread[t]) for t in types) * 2) / 2)
+grid = np.linspace(0, xmax, int(xmax * 100) + 1)
 for t in types:
     x = np.sort(np.array(spread[t]))
-    ax1.plot(grid, 1 - np.searchsorted(x, grid, side="right") / len(x), color=colors.get(t, "0.3"), lw=1.3,
-             label=f"{t} (n = {len(x):,})")
+    k = int((x > 1).sum())
+    lo, hi = wilson(k, len(x))
+    ax1.plot(grid, 1 - np.searchsorted(x, grid, side="right") / len(x), color=colors[t], lw=1.4, ls=styles[t],
+             label=f"{t}: n = {len(x):,}; {k / len(x):.2f} ({lo:.2f}\u2013{hi:.2f}) above 1")
 ax1.axvline(1, color="0.45", lw=0.6, ls=(0, (3, 2)))
-ax1.set_xlim(0, 4)
+ax1.set_xlim(0, xmax)
 ax1.set_ylim(0, 1)
-ax1.set_xlabel("Spread across papers, max − min (log$_{10}$ units)")
+ax1.set_xlabel("Spread across papers, max \u2212 min (log units)")
 ax1.set_ylabel("Fraction of triples with a larger spread")
-ax1.legend(frameon=False, loc="upper right", handlelength=1.4)
+ax1.legend(frameon=False, loc="upper right", handlelength=2.6, fontsize=7.5)
 ax1.text(-0.16, 1.03, "A", transform=ax1.transAxes, fontsize=11, fontweight="bold")
 pos = np.arange(len(types))
 bp = ax2.boxplot([spread[t] for t in types], positions=pos, widths=0.55, whis=(5, 95), showfliers=False,
                  patch_artist=True, medianprops={"color": "black", "lw": 1})
 for patch, t in zip(bp["boxes"], types):
-    patch.set(facecolor=colors.get(t, "0.6"), alpha=0.55, lw=0.6)
+    patch.set(facecolor=colors[t], alpha=0.55, lw=0.6)
 ax2.set_xticks(pos, types)
-ax2.set_ylabel("Spread (log$_{10}$ units)")
+ax2.set_ylabel("Spread (log units)")
 ax2.set_xlabel("Assay type")
 ax2.axhline(1, color="0.45", lw=0.6, ls=(0, (3, 2)))
-ax2.set_ylim(0, None)
+ax2.set_ylim(-0.12, None)
 ax2.text(-0.24, 1.03, "B", transform=ax2.transAxes, fontsize=11, fontweight="bold")
 for ax in (ax1, ax2):
     ax.spines[["top", "right"]].set_visible(False)
