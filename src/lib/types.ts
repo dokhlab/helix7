@@ -366,3 +366,16 @@ export const COLLECTIONS = {
   tree: "tree",
   stats: "stats",
 } as const;
+
+/* ------------------------------------------------------------------ *
+ * Residue annotation (GPCRdb), one row per receptor in table `residues`
+ * ------------------------------------------------------------------ */
+
+/** [sequence number, one-letter amino acid, protein segment, generic number or null]. */
+export type ResidueRow = [number, string, string, string | null];
+
+export interface ResidueTable {
+  /** Name of the generic numbering scheme as recorded by the ETL; null when it was not recorded. */
+  scheme: string | null;
+  residues: ResidueRow[];
+}

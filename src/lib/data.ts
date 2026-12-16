@@ -343,3 +343,18 @@ export async function searchReceptors(term: string, limit = 10): Promise<SearchH
     tdl: d.tdl,
   }));
 }
+
+/* Residue annotation (segments and generic numbers) for one receptor; null when the table has no row. */
+export async function getResidues(id: string): Promise<import("./types").ResidueTable | null> {
+  const [rows] = await sqlPool.execute(
+    "SELECT payload_json FROM residues WHERE receptor_id = ? LIMIT 1",
+    [id.toLowerCase()],
+  );
+  if (!rows[0]) return null;
+  const table = parseJson<import("./types").ResidueTable | null>(
+    (rows[0] as { payload_json: string }).payload_json,
+    null,
+  );
+  if (!table || !Array.isArray(table.residues) || !table.residues.length) return null;
+  return { scheme: typeof table.scheme === "string" && table.scheme ? table.scheme : null, residues: table.residues };
+}

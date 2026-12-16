@@ -2,7 +2,7 @@ import type { GlobalStats } from "@/lib/types";
 import { CLASS_COLOR } from "@/lib/constants";
 import { SectionTitle } from "@/components/ui";
 
-/** Per-class explanatory metadata shown beneath the phylogeny. */
+/** Per-class explanatory metadata shown beneath the classification tree. */
 const CLASS_INFO: {
   code: string;
   af: string;
