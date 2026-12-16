@@ -24,13 +24,40 @@ import hashlib
 import io
 import json
 import os
+import shutil
 from pathlib import Path
 
 from common import ETL_DIR, OUT_DIR, read_manifest, read_out
 
 NOW = dt.datetime.now(dt.timezone.utc)
-RELEASE_ID = os.environ.get("HELIX7_RELEASE") or NOW.strftime("%Y.%m.%d")
 RELEASE_ROOT = Path(os.environ.get("HELIX7_RELEASE_DIR") or ETL_DIR.parent / "releases")
+
+
+def published(release_id: str) -> bool:
+    """A release is published once its index.json exists; that file is written last."""
+    return (RELEASE_ROOT / release_id / "index.json").exists()
+
+
+def choose_release_id() -> str:
+    """A published release is never written again.
+
+    HELIX7_RELEASE names the release; if that id is already published the stage
+    stops. Without it the id is the UTC date, and a second build on one day
+    gets the next free suffix (2027.01.01, 2027.01.01.2, ...).
+    """
+    asked = os.environ.get("HELIX7_RELEASE")
+    base = asked or NOW.strftime("%Y.%m.%d")
+    if not published(base):
+        return base
+    if asked:
+        raise SystemExit(f"release {base} is already published and cannot be overwritten; choose another id")
+    n = 2
+    while published(f"{base}.{n}"):
+        n += 1
+    return f"{base}.{n}"
+
+
+RELEASE_ID = choose_release_id()
 
 
 def join(values) -> str:
@@ -56,8 +83,13 @@ def main() -> None:
     acts = read_out("bioactivities.json")
     refs = read_out("references.json")
     stats = read_out("stats.json")
-    out = RELEASE_ROOT / RELEASE_ID
-    out.mkdir(parents=True, exist_ok=True)
+    # Files are written to a hidden build directory and moved into place in one
+    # step at the end, so a failed build leaves no half-written release.
+    final = RELEASE_ROOT / RELEASE_ID
+    out = RELEASE_ROOT / f".build-{RELEASE_ID}"
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
 
     manifest = read_manifest()
     manifest["release"] = {
@@ -196,8 +228,13 @@ def main() -> None:
     (out / "index.json").write_text(json.dumps(
         {"release": manifest["release"], "sources": manifest.get("sources", {}),
          "counts": manifest["counts"], "files": index}, indent=1))
+    if published(RELEASE_ID):
+        raise SystemExit(f"release {RELEASE_ID} was published while this build ran; nothing was overwritten")
+    if final.exists():
+        shutil.rmtree(final)      # an unpublished leftover: it has no index.json
+    out.rename(final)
     print("\n".join(lines[3:]))
-    print(f"  -> {out}")
+    print(f"  -> {final}")
 
 
 if __name__ == "__main__":

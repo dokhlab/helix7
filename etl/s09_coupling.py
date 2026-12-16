@@ -1,145 +1,205 @@
-"""Stage 9 — primary G-protein coupling (curated, canonical).
+"""Stage 9 — G-protein coupling, read from the GproteinDb coupling browser.
 
-Neither the GPCRdb REST API nor the GtoPdb CSVs expose G-protein coupling in an
-ingestible form, so Helix7 assigns the *primary* transducer for the
-well-characterized receptor families from canonical pharmacology (the coupling
-of, e.g., β-adrenoceptors to Gs or µ-opioid to Gi/o is textbook and stable).
-Receptors outside the curated set are left unannotated rather than guessed, and
-the UI links out to GPCRdb for those.
+Source: https://gproteindb.org/signprot/couplings (GproteinDb, the G-protein
+side of GPCRdb). The page holds one table row per receptor and per dataset:
 
-Assignments are per gene symbol, plus a few prefix rules (chemokine, opioid).
-Many receptors couple to more than one family; the list gives the primary
-transducer(s).
+  * ``GtoPdb``     — the Guide to PHARMACOLOGY transducer annotation (primary
+                     and secondary families, "annotated from literature"),
+                     with the GtoPdb target id and, where GproteinDb lists
+                     them, the papers behind it;
+  * a laboratory dataset (Inoue, Bouvier, Lambert, Martemyanov, Roth), one row
+    per biosensor and ligand condition, with the paper's DOI and the rank order
+    of the four G-protein families in that experiment;
+  * ``GproteinDb`` — GproteinDb's own merge of the rows above.
+
+Helix7 stores every GtoPdb and laboratory row as it stands and derives nothing:
+``gProteinCoupling`` is the GtoPdb annotation (rank 1' = primary, 2' =
+secondary), and ``couplingEvidence`` is the list of laboratory rows. The merged
+``GproteinDb`` rows are not stored, because they are a second-hand summary of
+rows already kept. A receptor with no row in the table gets no coupling, and
+the site says so; nothing is entered by hand.
+
+The page is HTML, not a documented service, so the parse is strict: the header
+must name the columns this stage reads at the positions it reads them, or the
+stage stops. There is no fallback table.
 """
 
 from __future__ import annotations
 
 import datetime as dt
+import html
+import re
+from collections import Counter
 
-from common import read_out, record_report, write_out
+from common import fetch_text, read_out, record_report, record_source, write_out
 
-RETRIEVED = dt.datetime.now(dt.timezone.utc).isoformat()
+URL = "https://gproteindb.org/signprot/couplings"
+FAMILIES = ["Gs", "Gi/o", "Gq/11", "G12/13"]
+RANK = {"1'": 1, "2'": 2, "3'": 3, "4'": 4}
 
-# This table is typed by hand in this file. It is not read from any database
-# and carries no per-receptor reference; the site says so wherever it is shown.
+# Column positions in a 68-cell body row, checked against the header below.
+COL = {"uniprot": 1, "gtopdb": 3, "gpcrdb": 4, "lab": 8, "biosensor": 9, "ref": 12,
+       "ligand": 13, "phys": 14, "primary": 19, "rank0": 21, "parameter": 29}
+EXPECTED_ROW_CELLS = 68
+# The last header row, tags stripped, must contain these labels in this order.
+HEADER_ORDER = ["Gene", "GtoPdb", "GPCRdb", "Rec. family", "Cl", "Other", "Lab", "Biosensor",
+                "Down-", "#Gprots", "Ref", "Name", "Phys. /", "Gs", "Gi/o", "Gq/11", "G12/13",
+                "Primary", "#Fam", "Gs", "Gi/o", "Gq/11", "G12/13"]
+
 PROVENANCE = {
-    "source": "Helix7 curation",
-    "url": "https://github.com/dokhlab/helix7/blob/main/etl/s09_coupling.py",
-    "license": "Hand-curated table of primary transducers; no per-receptor reference",
-    "retrievedAt": RETRIEVED,
+    "source": "GproteinDb",
+    "url": URL,
+    "license": "GproteinDb/GPCRdb data, open access; each row names its dataset and paper",
 }
 
-# gene -> [primary G-protein families]
-COUPLING: dict[str, list[str]] = {}
+
+def _text(cell: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", cell))).strip()
 
 
-def _add(genes: str, families: list[str]) -> None:
-    for g in genes.split():
-        COUPLING[g] = families
+def _refs(cell: str) -> list[dict]:
+    """Papers listed in a row's reference pop-over, as the page gives them."""
+    out = []
+    for content in re.findall(r'data-content="([^"]*)"', cell):
+        for href, label in re.findall(r"href='([^']+)'[^>]*>(.*?)</a>", html.unescape(content)):
+            ref = {"url": href, "label": _text(label)}
+            m = re.search(r"pubmed\.ncbi\.nlm\.nih\.gov/(\d+)", href)
+            if m:
+                ref["pmid"] = m.group(1)
+            m = re.search(r"doi\.org/(.+)$", href)
+            if m:
+                ref["doi"] = m.group(1)
+            out.append(ref)
+    return out
 
 
-# --- Aminergic (class A) ---
-_add("ADRB1 ADRB2 ADRB3", ["Gs"])
-_add("ADRA2A ADRA2B ADRA2C", ["Gi/Go"])
-_add("ADRA1A ADRA1B ADRA1D", ["Gq/G11"])
-_add("DRD1 DRD5", ["Gs"])
-_add("DRD2 DRD3 DRD4", ["Gi/Go"])
-_add("HTR1A HTR1B HTR1D HTR1E HTR1F HTR5A", ["Gi/Go"])
-_add("HTR2A HTR2B HTR2C", ["Gq/G11"])
-_add("HTR4 HTR6 HTR7", ["Gs"])
-_add("CHRM1 CHRM3 CHRM5", ["Gq/G11"])
-_add("CHRM2 CHRM4", ["Gi/Go"])
-_add("HRH1", ["Gq/G11"])
-_add("HRH2", ["Gs"])
-_add("HRH3 HRH4", ["Gi/Go"])
-_add("TAAR1", ["Gs"])
+def parse(page: str) -> tuple[list[dict], dict]:
+    start = page.find('id="familiestabletab"')
+    if start < 0:
+        raise SystemExit("coupling table not found on the GproteinDb page")
+    table = page[start:page.find("</table>", start)]
+    head, body = table.split("</thead>", 1)
+    labels = [_text(x) for x in re.findall(r"<th[^>]*>(.*?)</th>", head, flags=re.S)]
+    labels = [x for x in labels if x]
+    # the header check: the labels this stage relies on must appear in order
+    pos = 0
+    for want in HEADER_ORDER:
+        try:
+            pos = next(i for i in range(pos, len(labels)) if labels[i].startswith(want)) + 1
+        except StopIteration:
+            raise SystemExit(f"coupling table header changed: '{want}' not found in order")
 
-# --- Lipid / nucleotide / opioid (class A) ---
-_add("OPRM1 OPRD1 OPRK1 OPRL1", ["Gi/Go"])
-_add("ADORA1 ADORA3", ["Gi/Go"])
-_add("ADORA2A ADORA2B", ["Gs"])
-_add("CNR1 CNR2", ["Gi/Go"])
-_add("MTNR1A MTNR1B", ["Gi/Go"])
-_add("P2RY1 P2RY2 P2RY4 P2RY6 P2RY11", ["Gq/G11"])
-_add("P2RY12 P2RY13 P2RY14", ["Gi/Go"])
-_add("S1PR1", ["Gi/Go"])
-_add("LPAR1 LPAR2 LPAR3", ["Gi/Go", "Gq/G11", "G12/G13"])
-
-# --- Peptide (class A) ---
-_add("AGTR1", ["Gq/G11"])
-_add("AGTR2", ["Gi/Go"])
-_add("BDKRB1 BDKRB2", ["Gq/G11"])
-_add("EDNRA EDNRB", ["Gq/G11"])
-_add("OXTR AVPR1A AVPR1B", ["Gq/G11"])
-_add("AVPR2", ["Gs"])
-_add("NPY1R NPY2R NPY4R NPY5R", ["Gi/Go"])
-_add("GHSR", ["Gq/G11"])
-_add("MC1R MC2R MC3R MC4R MC5R", ["Gs"])
-_add("F2R F2RL1 F2RL2 F2RL3", ["Gq/G11", "Gi/Go"])
-_add("GNRHR", ["Gq/G11"])
-_add("TACR1 TACR2 TACR3", ["Gq/G11"])
-_add("CCKAR CCKBR", ["Gq/G11"])
-
-# --- Prostanoid (class A) ---
-_add("PTGER2 PTGER4 PTGIR PTGDR", ["Gs"])
-_add("PTGER1 PTGFR TBXA2R", ["Gq/G11"])
-_add("PTGER3", ["Gi/Go"])
-
-# --- Secretin (class B1) — Gs ---
-_add(
-    "GLP1R GLP2R GCGR GIPR SCTR ADCYAP1R1 VIPR1 VIPR2 PTH1R PTH2R "
-    "CRHR1 CRHR2 CALCR CALCRL GHRHR",
-    ["Gs"],
-)
-
-# --- Glutamate (class C) ---
-_add("GRM1 GRM5", ["Gq/G11"])
-_add("GRM2 GRM3 GRM4 GRM6 GRM7 GRM8", ["Gi/Go"])
-_add("GABBR1 GABBR2", ["Gi/Go"])
-_add("CASR", ["Gq/G11", "Gi/Go"])
-
-# prefix rules (checked when no explicit gene match)
-PREFIX_RULES: list[tuple[tuple[str, ...], list[str]]] = [
-    (("CCR", "CXCR", "CX3CR", "XCR", "CCRL", "ACKR"), ["Gi/Go"]),  # chemokine
-    (("MRGPR",), ["Gq/G11"]),
-    (("SSTR",), ["Gi/Go"]),  # somatostatin
-    (("GPR15", "GPR183"), ["Gi/Go"]),
-]
-
-
-def couple_for(gene: str) -> list[str] | None:
-    if gene in COUPLING:
-        return COUPLING[gene]
-    for prefixes, fams in PREFIX_RULES:
-        if any(gene.startswith(p) for p in prefixes):
-            return fams
-    return None
+    rows, skipped = [], Counter()
+    for attrs, inner in re.findall(r"<tr([^>]*)>(.*?)</tr>", body, flags=re.S):
+        cells = re.findall(r"<td[^>]*>(.*?)</td>", inner, flags=re.S)
+        m = re.search(r'data-source="([^"]*)"', attrs)
+        if not m:
+            skipped["no data-source"] += 1
+            continue
+        if len(cells) != EXPECTED_ROW_CELLS:
+            raise SystemExit(f"coupling row has {len(cells)} cells, expected {EXPECTED_ROW_CELLS}")
+        acc = re.search(r"uniprot/([A-Z0-9]+)", cells[COL["uniprot"]])
+        if not acc:
+            skipped["no accession"] += 1
+            continue
+        gto = re.search(r"objectId=(\d+)", cells[COL["gtopdb"]])
+        ranks = {}
+        for i, fam in enumerate(FAMILIES):
+            v = _text(cells[COL["rank0"] + i])
+            if v in RANK:
+                ranks[fam] = RANK[v]
+            elif v == "nc":
+                ranks[fam] = 0          # tested, no coupling
+            elif v != "-":
+                raise SystemExit(f"unknown rank value '{v}' in the coupling table")
+        rows.append({
+            "dataset": m.group(1),
+            "accession": acc.group(1),
+            "gtopdbTargetId": gto.group(1) if gto else None,
+            "lab": _text(cells[COL["lab"]]),
+            "biosensor": _text(cells[COL["biosensor"]]),
+            "ligand": _text(cells[COL["ligand"]]),
+            "ligandKind": _text(cells[COL["phys"]]),
+            "parameter": _text(cells[COL["parameter"]]),
+            "ranks": ranks,
+            "refs": _refs(cells[COL["ref"]]),
+        })
+    return rows, dict(skipped)
 
 
 def main() -> None:
-    print("=== Helix7 ETL stage 9: G-protein coupling (curated) ===")
+    print("=== Helix7 ETL stage 9: G-protein coupling (GproteinDb) ===")
+    retrieved = dt.datetime.now(dt.timezone.utc).isoformat()
+    page = fetch_text(URL, timeout=300.0)
+    if not page:
+        raise SystemExit("could not fetch the GproteinDb coupling page")
+    rows, skipped = parse(page)
+    by_acc: dict[str, list[dict]] = {}
+    for row in rows:
+        by_acc.setdefault(row["accession"], []).append(row)
+
     receptors = read_out("receptors.json")
-    n = 0
+    n_gto = n_any = n_lab_only = 0
+    n_primary = n_secondary = n_evidence = 0
     for r in receptors:
-        fams = couple_for(r["gene"])
-        if not fams:
-            r["gProteinCoupling"] = []
-            continue
-        r["gProteinCoupling"] = [
-            {"family": f, "primary": True, "source": "Helix7 curation"} for f in fams
-        ]
-        if PROVENANCE not in r["provenance"]:
-            r["provenance"].append(PROVENANCE)
-        n += 1
-    record_report(
-        "coupling",
-        {
-            "receptorsAnnotated": n,
-            "source": "hand-curated table in etl/s09_coupling.py",
-            "perRecordReference": False,
-        },
-    )
-    print(f"annotated primary coupling for {n}/{len(receptors)} receptors")
+        mine = by_acc.get(r.get("uniprot") or "", [])
+        coupling, evidence = [], []
+        for row in mine:
+            if row["dataset"] == "GtoPdb":
+                target = row["gtopdbTargetId"]
+                for fam in FAMILIES:
+                    rank = row["ranks"].get(fam)
+                    if rank in (1, 2):
+                        coupling.append({
+                            "family": fam,
+                            "primary": rank == 1,
+                            "source": "GtoPdb",
+                            "via": "GproteinDb",
+                            "sourceId": target,
+                            "sourceUrl": (
+                                "https://www.guidetopharmacology.org/GRAC/ObjectDisplayForward"
+                                f"?objectId={target}" if target else URL),
+                            "refs": row["refs"],
+                        })
+            elif row["dataset"] != "GproteinDb":
+                evidence.append({k: row[k] for k in
+                                 ("dataset", "lab", "biosensor", "ligand", "ligandKind",
+                                  "parameter", "ranks", "refs")})
+        r["gProteinCoupling"] = coupling
+        r["couplingEvidence"] = evidence
+        r["provenance"] = [p for p in r["provenance"] if p.get("source") != "Helix7 curation"]
+        if coupling or evidence:
+            n_any += 1
+            if not any(p.get("source") == "GproteinDb" for p in r["provenance"]):
+                r["provenance"].append({**PROVENANCE, "retrievedAt": retrieved})
+        if coupling:
+            n_gto += 1
+            n_primary += sum(1 for c in coupling if c["primary"])
+            n_secondary += sum(1 for c in coupling if not c["primary"])
+        elif evidence:
+            n_lab_only += 1
+        n_evidence += len(evidence)
+
+    ours = {r.get("uniprot") for r in receptors}
+    record_source("GproteinDb", url=URL, retrievedAt=retrieved,
+                  version="not stated on the page", pageBytes=len(page.encode("utf-8")))
+    record_report("coupling", {
+        "source": URL,
+        "perRecordReference": True,
+        "tableRows": len(rows),
+        "tableRowsByDataset": dict(Counter(r["dataset"] for r in rows)),
+        "tableRowsSkipped": skipped,
+        "tableReceptors": len(by_acc),
+        "tableReceptorsNotInHelix7": len(set(by_acc) - ours),
+        "receptorsWithGtoPdbAnnotation": n_gto,
+        "receptorsWithLaboratoryDataOnly": n_lab_only,
+        "receptorsWithAnyCoupling": n_any,
+        "gtopdbPrimaryAssignments": n_primary,
+        "gtopdbSecondaryAssignments": n_secondary,
+        "laboratoryRowsKept": n_evidence,
+    })
+    print(f"GtoPdb annotation for {n_gto} receptors ({n_primary} primary, {n_secondary} secondary "
+          f"assignments); laboratory data only for {n_lab_only}; {n_evidence} laboratory rows kept")
     write_out("receptors.json", receptors)
 
 

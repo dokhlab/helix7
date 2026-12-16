@@ -35,3 +35,6 @@ etl/out-warm/
 
 # Revision report (kept out of the public code repo)
 /REVISION_REPORT.md
+
+# Commit of a deployed copy that is not a git checkout (read by ./run)
+.deployed-commit

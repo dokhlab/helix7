@@ -51,6 +51,7 @@ import re
 from collections import Counter, defaultdict
 
 from common import OUT_DIR, norm_name, read_out, record_report, write_out
+from rules import nonhuman_source, out_of_range, receptor_state, species_in_text
 from s07_chembl import action_label
 from s21_references import summarize
 
@@ -278,37 +279,6 @@ def canonical_ligands(entries: dict[str, dict], uf: UnionFind) -> tuple[dict[str
     return ligands, canon_of
 
 
-# ---- assays on a non-human receptor filed under the human target ---------------
-# ChEMBL files some assays under the human target although the description gives
-# an animal tissue or an animal receptor as the source. A measurement is withheld
-# when its assay description (a) does not name human anywhere and (b) names an
-# animal tissue ("rat cortex", "porcine striatal membrane") or an animal receptor
-# ("expressing rat 5-HT7 receptors"). An animal CELL LINE expressing the receptor
-# ("RH7777 rat hepatoma cells expressing LPA3") is not a reason: the receptor
-# there can be the human one.
-_SP = r"(?:rat|rats|mouse|mice|murine|bovine|porcine|pig|guinea[- ]pig|rabbit|monkey|rhesus|cynomolgus|dog|canine|calf|sheep|chicken)"
-_TISSUE = (r"(?:whole |fore|mid|hind)?(?:brain|cortex|cortical|cerebral|striat\w+|cerebell\w+|hippocamp\w+|hypothalam\w+"
-           r"|membranes?|synaptosom\w+|liver|heart|lung|ileum|vas deferens|aorta|tissue|spleen|kidney|uterus|bladder"
-           r"|atri\w+|spinal cord|pituitary|platelets?|colon|stomach|trachea\w*|retina|caudate\w*|thalam\w+|neostriat\w+"
-           r"|ventricle|jejunum|duoden\w+|adipocytes?|neutrophils?)")
-_CELL_WORD = r"(?:hepatoma|NIH[\w/-]*|3T3|fibroblasts?|MDC|basophil\w*|L[- ]cells?|Y3|myeloma|glioma|neuroblastoma|cells?|cell[- ]line)"
-NONHUMAN_TISSUE = re.compile(rf"\b{_SP}\s+{_TISSUE}\b|\b{_TISSUE}\s+of\s+{_SP}\b", re.I)
-NONHUMAN_RECEPTOR = re.compile(
-    rf"\b{_SP}\s+(?!{_CELL_WORD}\b)(?:recombinant\s+|cloned\s+)?[A-Za-z0-9α-ωµ/\-]+(?:\s+[A-Za-z0-9α-ωµ/\-]+){{0,3}}\s+receptor", re.I)
-NAMES_HUMAN = re.compile(r"\b[Hh]uman\b|\bHUMAN\b|\bh[A-Z][A-Za-z0-9-]+|\bh[0-9]|Homo sapiens")
-
-
-def nonhuman_source(description: str | None) -> str | None:
-    d = description or ""
-    if not d or NAMES_HUMAN.search(d):
-        return None
-    if NONHUMAN_TISSUE.search(d):
-        return "animal tissue"
-    if NONHUMAN_RECEPTOR.search(d):
-        return "animal receptor"
-    return None
-
-
 UNIT_MIN = 10
 UNIT_SHARE = 0.5
 
@@ -456,16 +426,38 @@ def main() -> None:
     review_withheld: list[dict] = []
     kept_measurements: list[dict] = []
     nonhuman_withheld: list[tuple[dict, str]] = []
+    range_withheld: list[dict] = []
+    species_relabeled = Counter()
+    state_stated = Counter()
     for m in measurements:
         m["fromReview"] = any(p in reviews for p in m["pmids"])
         animal = nonhuman_source(m.get("assayDescription"))
-        if animal:
+        state = receptor_state(m.get("assayDescription"))
+        if state:
+            m["receptorState"] = state
+        named = species_in_text(m.get("assayDescription"))
+        # GtoPdb curates the species of each interaction itself, so its label stands.
+        if named and m.get("species") == "Homo sapiens" and m["source"] != "GtoPdb" and not animal:
+            # the text names another species and never human: the human label
+            # rests on the database's target assignment alone, and the page says so
+            m["speciesWasStated"] = bool(m.get("speciesStated"))
+            m["speciesStated"] = False
+            m["speciesInText"] = named
+        if out_of_range(m.get("valueNm")):
+            range_withheld.append(m)
+        elif animal:
             nonhuman_withheld.append((m, animal))
         elif m["fromReview"] and not m.get("speciesStated") and m.get("valueNm") is not None:
             review_withheld.append(m)
         else:
             kept_measurements.append(m)
     measurements = kept_measurements
+    for m in measurements:
+        if m.get("receptorState"):
+            state_stated[m["receptorState"]] += 1
+        if m.get("speciesInText"):
+            species_relabeled["measurements"] += 1
+            species_relabeled["previouslyMarkedStated"] += int(m.pop("speciesWasStated", False))
     with (OUT_DIR / "nonhuman_withheld.tsv").open("w") as fh:
         fh.write("measurement_id\treceptor_id\tcompound_key\tassay_type\tvalue_nM\treason\tassay_id\tassay_description\n")
         for m, why in nonhuman_withheld:
@@ -479,6 +471,14 @@ def main() -> None:
             fh.write("\t".join(str(x) for x in (m["id"], m["receptorId"], m["ligandKey"], m["assayType"], m["valueNm"],
                                                 ",".join(m["pmids"]), m.get("assayId"), m.get("assayDescription"))) + "\n")
     print(f"· {len(review_withheld)} values withheld: cited from a review and the receptor's origin is not stated")
+    with (OUT_DIR / "range_withheld.tsv").open("w") as fh:
+        fh.write("measurement_id\treceptor_id\tcompound_key\tassay_type\tvalue_nM\tsource\tassay_id\n")
+        for m in range_withheld:
+            fh.write("\t".join(str(x) for x in (m["id"], m["receptorId"], m["ligandKey"], m["assayType"], m["valueNm"],
+                                                m["source"], m.get("assayId"))) + "\n")
+    print(f"· {len(range_withheld)} values withheld: not above 0, or outside 1 fM to 1 M")
+    print(f"· species shown as not stated for {species_relabeled['measurements']} measurements whose text names another species; "
+          f"receptor state stated in {sum(state_stated.values())} measurements")
 
     # ---- group measurements ---------------------------------------------------
     by_triple: dict[tuple[str, str, str], list[dict]] = defaultdict(list)
@@ -598,6 +598,10 @@ def main() -> None:
             "pMax": quant[-1] if quant else None,
             "species": rep.get("species"),
             "speciesStated": bool(rep.get("speciesStated")),
+            "speciesInText": rep.get("speciesInText"),
+            "receptorState": rep.get("receptorState"),
+            "receptorStates": sorted({m["receptorState"] for m in members if m.get("receptorState")}),
+            "approvalSources": lig["approvalSources"],
             "assayDescription": rep.get("assayDescription"),
             "cellType": rep.get("cellType"),
             "tissue": rep.get("tissue"),
@@ -626,6 +630,7 @@ def main() -> None:
                     "patentId": m.get("patentId"), "docId": m.get("docId"),
                     "assayId": m.get("assayId"), "species": m.get("species"),
                     "speciesStated": bool(m.get("speciesStated")), "year": m.get("year"),
+                    "speciesInText": m.get("speciesInText"), "receptorState": m.get("receptorState"),
                     "fromReview": bool(m.get("fromReview")), "alsoReportedBy": m.get("alsoReportedBy"),
                 }
                 for m in sorted(members, key=lambda m: (-(m.get("pValue") or -1), m["id"]))[:MAX_MEASUREMENTS_PER_RECORD]
@@ -658,7 +663,8 @@ def main() -> None:
                 "sourceRecordId": f"ChEMBL mechanism {mech['mecId']} · target {mech['targetChemblId']} ({mech['targetType'].lower()})",
                 "sourceUrl": f"https://www.ebi.ac.uk/chembl/explore/compound/{mech['chemblId']}",
                 "measurementId": None, "referencePmids": [], "referencePmid": None,
-                "isApprovedDrug": ligands[lid]["isApprovedDrug"], "measurements": [],
+                "isApprovedDrug": ligands[lid]["isApprovedDrug"],
+                "approvalSources": ligands[lid]["approvalSources"], "measurements": [],
             }
         )
         mechanism_only += 1
@@ -746,6 +752,9 @@ def main() -> None:
         "withheldNonHumanSource": dict(Counter(why for _, why in nonhuman_withheld)),
         "withheldNonHumanSourceAssays": len({m.get("assayId") for m, _ in nonhuman_withheld}),
         "measurementsCitedFromAReview": sum(1 for m in measurements if m["fromReview"]),
+        "withheldValuesOutOfRange": len(range_withheld),
+        "speciesShownAsNotStated": dict(species_relabeled),
+        "measurementsWithStatedReceptorState": dict(state_stated),
         "withheldUnitShiftedDocuments": unit_report,
         "withheldUnitShiftedValues": unit_withheld,
         "unitOutlierCandidatesLeftInPlace": sum(n for k, n in shifted.items() if k not in unit_docs),

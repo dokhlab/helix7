@@ -136,7 +136,13 @@ function ControlButton({
   );
 }
 
-const CDN = "https://3Dmol.org/build/3Dmol-min.js";
+/**
+ * 3Dmol.js 3.0.0, served from this site (public/vendor/3dmol-3.0.0, the build
+ * file of the npm package 3dmol@3.0.0, BSD-3-Clause). A fixed copy, so the
+ * viewer does not change when the upstream build does.
+ */
+export const THREEDMOL_VERSION = "3.0.0";
+const CDN = `/vendor/3dmol-${THREEDMOL_VERSION}/3Dmol-min.js`;
 let scriptPromise: Promise<void> | null = null;
 
 function load3Dmol(): Promise<void> {

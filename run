@@ -178,6 +178,17 @@ cmd_stop() {
   printf '  %sThe Docker VM is left running; stop it with: colima stop%s\n' "$dim" "$reset"
 }
 
+# The commit of the code that runs the build, recorded in each release manifest.
+# A git checkout answers for itself; a deployed copy that is not a checkout
+# carries the commit in .deployed-commit, written at deployment.
+code_commit() {
+  if [ -e "$APP_DIR/.git" ]; then
+    git -C "$APP_DIR" rev-parse --short HEAD 2>/dev/null || true
+  elif [ -f "$APP_DIR/.deployed-commit" ]; then
+    head -c 40 "$APP_DIR/.deployed-commit" | tr -cd '0-9a-f'
+  fi
+}
+
 run_etl_container() {
   local target="$1"
   shift
@@ -189,6 +200,7 @@ run_etl_container() {
     -e DBHOST="$ETL_DBHOST" \
     -e DBPORT="$ETL_DBPORT" \
     -e HELIX7_DBNAME="$DB_NAME" \
+    -e HELIX7_GIT_COMMIT="$(code_commit)" \
     -v "$APP_DIR:/app:z" \
     -w /app/etl \
     python:3.13-slim \
