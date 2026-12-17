@@ -17,7 +17,6 @@ export type LicenseId =
   | "Per-source terms"
   | "Not applicable"
   | "CC BY-NC-SA 4.0"
-  | "CC BY-SA 4.0 + ODbL"
   | "Depositor terms"
   | "NLM terms"
   | "No license stated";
@@ -81,13 +80,6 @@ export const LICENSES: Record<LicenseId, LicenseInfo> = {
     url: "https://creativecommons.org/publicdomain/zero/1.0/",
     shareAlike: false,
     attribution: false,
-  },
-  "CC BY-SA 4.0 + ODbL": {
-    id: "CC BY-SA 4.0 + ODbL",
-    name: "Contents: Creative Commons Attribution-ShareAlike 4.0. Database: Open Data Commons Open Database License",
-    url: "https://www.guidetopharmacology.org/about.jsp#license",
-    shareAlike: true,
-    attribution: true,
   },
   "Depositor terms": {
     id: "Depositor terms",
@@ -162,7 +154,7 @@ export const SOURCES: SourceRecord[] = [
     name: "IUPHAR/BPS Guide to PHARMACOLOGY",
     url: "https://www.guidetopharmacology.org",
     role: "Ligands typed by pharmacological action, affinities, and primary references",
-    license: "CC BY-SA 4.0 + ODbL",
+    license: "CC BY-SA 4.0",
     citation:
       "Harding SD, et al. The IUPHAR/BPS Guide to PHARMACOLOGY in 2024. Nucleic Acids Res. 2024;52(D1):D1438–D1449.",
     citationUrl: "https://doi.org/10.1093/nar/gkad944",
