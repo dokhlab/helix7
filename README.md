@@ -111,7 +111,9 @@ release read is in that release's `manifest.json`.
 
 ChEMBL is read from a local copy of a numbered release (`HELIX7_CHEMBL_DB`).
 GtoPdb downloads now require a login, so the pipeline falls back to the pinned
-snapshot in `etl/pinned/` and says so in the manifest.
+snapshot in `etl/pinned/` and says so in the manifest. That snapshot is an extract of
+GtoPdb data and carries both GtoPdb licenses; see
+[`etl/pinned/LICENSE.md`](etl/pinned/LICENSE.md).
 
 Because it builds on ShareAlike datasets, **Helix7 is released under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)**. The data is

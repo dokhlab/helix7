@@ -156,8 +156,8 @@ export const SOURCES: SourceRecord[] = [
     role: "Ligands typed by pharmacological action, affinities, and primary references",
     license: "CC BY-SA 4.0",
     citation:
-      "Harding SD, et al. The IUPHAR/BPS Guide to PHARMACOLOGY in 2024. Nucleic Acids Res. 2024;52(D1):D1438–D1449.",
-    citationUrl: "https://doi.org/10.1093/nar/gkad944",
+      "Harding SD, et al. The IUPHAR/BPS Guide to PHARMACOLOGY in 2026. Nucleic Acids Res. 2026;54(D1):D1446–D1456.",
+    citationUrl: "https://doi.org/10.1093/nar/gkaf1067",
   },
   {
     id: "HPA",

@@ -57,7 +57,10 @@ export default function LicensesPage() {
               carries CC BY-SA 3.0, which permits adaptations under a later
               version of the same license. Records from sources that state no
               license (PubChem depositors, PubMed, ClinVar) remain under the
-              terms of those sources.
+              terms of those sources. The code repository also holds a pinned
+              extract of Guide to PHARMACOLOGY data, which carries both
+              licenses of that resource: the Open Database License for the
+              database and CC BY-SA 4.0 for its contents.
             </span>
           </div>
         </div>
