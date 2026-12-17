@@ -1,0 +1,15 @@
+  18685  PubChem compounds titled with a ChEMBL id
+  13878    identical InChIKey
+   3214    ChEMBL compound of that id not in the build
+   1548    same connectivity block, different stereo or isotope layer
+     45    different connectivity block
+
+      0  different connectivity block | ChEMBL has no value at that receptor and assay type
+     45  different connectivity block | PubChem value equals a ChEMBL value of that id (0.05 log)
+      0  different connectivity block | both have a value at that receptor and assay type, values differ
+    469  identical InChIKey | ChEMBL has no value at that receptor and assay type
+  25020  identical InChIKey | PubChem value equals a ChEMBL value of that id (0.05 log)
+    287  identical InChIKey | both have a value at that receptor and assay type, values differ
+    440  same connectivity block, different stereo or isotope layer | ChEMBL has no value at that receptor and assay type
+   3034  same connectivity block, different stereo or isotope layer | PubChem value equals a ChEMBL value of that id (0.05 log)
+     47  same connectivity block, different stereo or isotope layer | both have a value at that receptor and assay type, values differ

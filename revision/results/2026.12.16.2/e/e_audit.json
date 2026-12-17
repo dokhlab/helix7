@@ -1,0 +1,308 @@
+{
+ "build": {
+  "builtAt": "2026-12-16T23:26:07.044745+00:00",
+  "gitCommit": "34a25be",
+  "id": "2026.12.16.2",
+  "license": "CC BY-SA 4.0"
+ },
+ "classes": [
+  {
+   "class": "Receptors (GPCRdb entry + UniProt accession)",
+   "total": 810,
+   "referenced": 810,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "GPCRdb entry name; UniProt accession"
+  },
+  {
+   "class": "Classification (class, family)",
+   "total": 810,
+   "referenced": 810,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "GPCRdb family slug"
+  },
+  {
+   "class": "Orphan flag",
+   "total": 88,
+   "referenced": 88,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "GPCRdb family node named 'Orphan receptors' in the receptor's lineage"
+  },
+  {
+   "class": "Experimental structures (GPCRdb list)",
+   "total": 2287,
+   "referenced": 2252,
+   "unreferenced": 35,
+   "withheld": 0,
+   "basis": "PDB id; referenced = the id resolves at RCSB and RCSB maps it to the receptor's UniProt accession"
+  },
+  {
+   "class": "Further PDB entries mapped by RCSB, not in GPCRdb",
+   "total": 584,
+   "referenced": 584,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "PDB id; listed, not counted as structures"
+  },
+  {
+   "class": "Tissue RNA expression values",
+   "total": 37965,
+   "referenced": 37965,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "HPA file + Ensembl gene id"
+  },
+  {
+   "class": "Single-cell-type RNA expression values",
+   "total": 59228,
+   "referenced": 59228,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "HPA file + Ensembl gene id"
+  },
+  {
+   "class": "G-protein coupling assignments (GtoPdb, read from the GproteinDb coupling table)",
+   "total": 382,
+   "referenced": 382,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "GtoPdb target page of the receptor (sourceUrl); referenced = the assignment carries that link or a paper"
+  },
+  {
+   "class": "Laboratory coupling datasets (GproteinDb coupling table)",
+   "total": 398,
+   "referenced": 368,
+   "unreferenced": 30,
+   "withheld": 0,
+   "basis": "the paper GproteinDb names for the dataset (DOI)"
+  },
+  {
+   "class": "Disease associations shown",
+   "total": 12584,
+   "referenced": 12584,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "Open Targets disease id + target Ensembl id"
+  },
+  {
+   "class": "Literature counts",
+   "total": 810,
+   "referenced": 810,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "stored PubMed query per receptor"
+  },
+  {
+   "class": "ClinVar variants",
+   "total": 79245,
+   "referenced": 79245,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "ClinVar VariationID"
+  },
+  {
+   "class": "gnomAD allele frequencies",
+   "total": 58658,
+   "referenced": 58658,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "GRCh38 chrom-pos-ref-alt in gnomAD v4.1"
+  },
+  {
+   "class": "Quantitative pharmacology records",
+   "total": 291141,
+   "referenced": 291141,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "by reference kind: {'PubMed': 178372, 'DOI': 4528, 'source record': 67550, 'patent': 40691}; 223591 carry a publication or patent"
+  },
+  {
+   "class": "Qualitative records (action or mechanism, no value)",
+   "total": 2092,
+   "referenced": 2092,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "PMID or source record id"
+  },
+  {
+   "class": "Source measurements withheld as assay constants",
+   "total": 25369,
+   "referenced": 0,
+   "unreferenced": 0,
+   "withheld": 25369,
+   "basis": "identical value shared across molecules of one assay (rule in etl/s07_chembl.py, s08_pubchem.py)"
+  },
+  {
+   "class": "Compounds",
+   "total": 190705,
+   "referenced": 190705,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "GtoPdb ligand id, ChEMBL id or PubChem CID"
+  },
+  {
+   "class": "Action labels",
+   "total": 39542,
+   "referenced": 39542,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "GtoPdb, ChEMBL mechanism or ChEMBL activity action_type"
+  },
+  {
+   "class": "PubMed references",
+   "total": 8575,
+   "referenced": 8575,
+   "unreferenced": 0,
+   "withheld": 0,
+   "basis": "every PMID resolved by NCBI esummary; unresolved ids removed and listed"
+  }
+ ],
+ "approvedFlag": {
+  "compoundsInBothSources": 1788,
+  "agreeApproved": 354,
+  "agreeNotApproved": 1388,
+  "gtopdbOnly": 29,
+  "chemblOnly": 17,
+  "approvedCompounds": 868
+ },
+ "sanity": {
+  "recordsWithUnknownReceptor": 0,
+  "recordsWithUnknownCompound": 0,
+  "compoundsWithNoRecord": 0,
+  "recordPmidsNotInReferenceTable": 0,
+  "recordValuesOutside1fMto1M": 0,
+  "recordsWithNonHumanSpecies": 0,
+  "recordsWithNoSpecies": 0,
+  "recordsWithSpeciesNotStatedByAssay": 51282,
+  "measurements": 353854,
+  "measurementValuesOutside1fMto1M": 0,
+  "humanLabeledMeasurementsWhoseAssayTextNamesAnotherSpeciesAndNotHuman": 1712,
+  "  ...of which no expression system is named in the text": 733,
+  "unitOutlierCandidates(doc differs by 3 or 6 +-0.15 log from >=2 other docs that agree within 1 log)": 7
+ },
+ "zeroData": {
+  "receptorsWithNoRecord": 502,
+  "receptorsWithNoGpcrdbStructureButRcsbEntries": [
+   "RXFP2",
+   "ACKR2",
+   "S1PR4",
+   "LGR5",
+   "ADGRE2",
+   "CELSR1",
+   "ADGRB2",
+   "ADGRB3",
+   "TAS1R3",
+   "FZD2",
+   "FZD8",
+   "FZD10",
+   "OR51B2"
+  ],
+  "receptorsWithEnsemblIdButNoExpression": [
+   "GPR179",
+   "OR52E1",
+   "OR2T1",
+   "OR2T4",
+   "OR2T7",
+   "OR4C45",
+   "OR5AL1",
+   "OR5T2",
+   "OR5T3",
+   "OR8U9",
+   "OR9G4",
+   "OR10J3",
+   "OR10J4",
+   "OR11H7",
+   "OR12D1",
+   "VN1R5"
+  ],
+  "receptorsWithEnsemblIdButNoDisease": 21,
+  "receptorsWithChemblTargetButNoRecord": {
+   "ACKR2": 7,
+   "CCRL2": 173,
+   "GHRHR": 1,
+   "GPR135": 1,
+   "GPR143": 1,
+   "GPR37L1": 1,
+   "MRGPRX3": 1,
+   "TRHR": 302
+  }
+ },
+ "hpaTissues": 51,
+ "sources": {
+  "ChEMBL": {
+   "mode": "local database chembl_37",
+   "releaseDate": "2026-05-01",
+   "retrievedAt": "2026-12-16T23:20:22.284642+00:00",
+   "version": "CHEMBL_37"
+  },
+  "ClinVar": {
+   "file": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz",
+   "retrievedAt": "2026-12-16T23:25:10.084423+00:00",
+   "version": "variant_summary.txt.gz last modified Tue, 15 Dec 2026 15:32:54 GMT"
+  },
+  "GPCRdb": {
+   "endpoint": "https://gpcrdb.org/services",
+   "retrievedAt": "2026-12-16T23:20:04.931568+00:00",
+   "version": "not exposed by the REST API"
+  },
+  "GproteinDb": {
+   "pageBytes": 9114087,
+   "retrievedAt": "2026-12-16T23:25:57.982655+00:00",
+   "url": "https://gproteindb.org/signprot/couplings",
+   "version": "not stated on the page"
+  },
+  "GtoPdb": {
+   "droppedForUnknownReceptor": 0,
+   "file": "etl/pinned/gtopdb-snapshot-20260813.json.gz",
+   "interactions": 7995,
+   "ligands": 4117,
+   "liveDownloadError": "https://www.guidetopharmacology.org/DATA/ligands.csv: HTTP 200, not a GtoPdb CSV",
+   "mode": "pinned snapshot",
+   "retrievedAt": "2026-08-13",
+   "sha256": "3888155116e1b902501942c1c7e4d8fe41f262a513a34daebcde013156c66817",
+   "sha256Of": "the decompressed content of the file, not the .gz file itself",
+   "version": "not recorded (files downloaded no later than 2026-08-13)"
+  },
+  "Human Protein Atlas": {
+   "dataset": "rna_tissue_consensus (nTPM)",
+   "file": "https://www.proteinatlas.org/download/tsv/rna_tissue_consensus.tsv.zip",
+   "retrievedAt": "2026-12-16T23:20:16.513420+00:00",
+   "version": "26.0"
+  },
+  "Open Targets Platform": {
+   "endpoint": "https://api.platform.opentargets.org/api/v4/graphql",
+   "retrievedAt": "2026-12-16T23:25:09.360006+00:00",
+   "version": "26.09"
+  },
+  "PubChem": {
+   "endpoint": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/protein/accession/<UniProt>/concise/JSON",
+   "retrievedAt": "2026-12-16T23:21:37.950229+00:00",
+   "version": "live PUG REST (no release number)"
+  },
+  "PubMed": {
+   "retrievedAt": "2026-12-16T23:24:28.677140+00:00",
+   "version": "live E-utilities esummary"
+  },
+  "PubMed literature counts": {
+   "query": "\"<gene symbol>\"[Title/Abstract] OR \"<GPCRdb receptor name>\"[Title/Abstract]",
+   "retrievedAt": "2026-12-16T23:25:54.143909+00:00",
+   "version": "live E-utilities esearch"
+  },
+  "RCSB PDB": {
+   "retrievedAt": "2026-12-16T23:20:05.476928+00:00",
+   "version": "live search and data API"
+  },
+  "UniProtKB": {
+   "endpoint": "https://rest.uniprot.org/uniprotkb/accessions",
+   "retrievedAt": "2026-12-16T23:20:04.975073+00:00",
+   "version": "2026_04"
+  },
+  "gnomAD": {
+   "endpoint": "https://gnomad.broadinstitute.org/api",
+   "retrievedAt": "2026-12-16T23:25:10.084423+00:00",
+   "version": "v4.1 (dataset gnomad_r4, GRCh38)"
+  }
+ }
+}

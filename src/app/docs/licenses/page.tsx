@@ -55,7 +55,10 @@ export default function LicensesPage() {
             <span className="text-[var(--color-ink-faint)]">
               — the license of the Guide to PHARMACOLOGY contents. ChEMBL
               carries CC BY-SA 3.0, which permits adaptations under a later
-              version of the same license.
+              version of the same license. Records from sources that state no
+              license (PubChem depositors, PubMed, ClinVar) remain under the
+              terms of those sources. The Guide to PHARMACOLOGY database is
+              used under the Open Database License.
             </span>
           </div>
         </div>
@@ -112,6 +115,11 @@ export default function LicensesPage() {
                     </>
                   )}
                 </p>
+                {s.credit && (
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--color-ink-faint)]">
+                    {s.credit} <a href="/releases" className="text-[var(--color-helix)] hover:underline">Releases</a>
+                  </p>
+                )}
                 {s.moreCitations?.map((c) => (
                   <p key={c.citationUrl} className="mt-1 text-xs leading-relaxed text-[var(--color-ink-faint)]">
                     {c.citation}{" "}
@@ -146,9 +154,9 @@ export default function LicensesPage() {
             ))}
           </ul>
           <p className="mt-4">
-            Helix7 complies by (1) attributing every source here and on each
-            receptor page, (2) linking each value back to its origin, and (3)
-            releasing the integrated resource under{" "}
+            To meet these terms, Helix7 (1) attributes every source here and on each
+            receptor page, (2) links each value back to its origin, and (3)
+            releases the integrated resource under{" "}
             <strong className="text-[var(--color-ink)]">{HELIX7_LICENSE}</strong>.
             Data is used unmodified in substance — only reformatted and
             cross-linked — and is provided for research use, not clinical

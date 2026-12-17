@@ -82,7 +82,7 @@ export default async function ReceptorPage({
                   ? `Showing the AlphaFold predicted model.`
                   : bestStructure
                     ? `Showing best-resolution experimental structure. AlphaFold model available as fallback.`
-                    : `No experimental structure solved — showing the AlphaFold predicted model.`}
+                    : `No experimental structure solved. The viewer shows the AlphaFold predicted model when AlphaFold DB holds one for this protein.`}
             </p>
           </div>
           <div>

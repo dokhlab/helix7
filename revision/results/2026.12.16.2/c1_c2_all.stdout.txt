@@ -1,0 +1,105 @@
+{
+ "subset": "all",
+ "receptors": 810,
+ "tieHandling": "average rank (scipy rankdata method='average'; scipy spearmanr)",
+ "componentTies": {
+  "literature": {
+   "distinctValues": 307,
+   "receptorsAtZero": 92
+  },
+  "ligands": {
+   "distinctValues": 231,
+   "receptorsAtZero": 502
+  },
+  "approvedDrugs": {
+   "distinctValues": 38,
+   "receptorsAtZero": 648
+  },
+  "structures": {
+   "distinctValues": 39,
+   "receptorsAtZero": 546
+  },
+  "disease": {
+   "distinctValues": 665,
+   "receptorsAtZero": 72
+  }
+ },
+ "scoreDistinctValues": 731,
+ "oneAtATimeSummary": {
+  "spearman": {
+   "median": 0.9994,
+   "min": 0.9932,
+   "max": 0.9998,
+   "p5": 0.9936,
+   "p95": 0.9998
+  },
+  "top50Overlap": {
+   "median": 47.5,
+   "min": 44.0,
+   "max": 50.0,
+   "p5": 44.9,
+   "p95": 50.0
+  }
+ }
+}
+{
+ "seed": 20270213,
+ "draws": 10000,
+ "concentration": 50.0,
+ "weightSd": {
+  "literature": 0.0634,
+  "ligands": 0.0563,
+  "approvedDrugs": 0.0559,
+  "structures": 0.0502,
+  "disease": 0.0499
+ },
+ "weightP5P95": {
+  "literature": [
+   0.2002,
+   0.4094
+  ],
+  "ligands": [
+   0.1149,
+   0.3002
+  ],
+  "approvedDrugs": [
+   0.1165,
+   0.2996
+  ],
+  "structures": [
+   0.0766,
+   0.2402
+  ],
+  "disease": [
+   0.0762,
+   0.24
+  ]
+ },
+ "spearman": {
+  "median": 0.9981,
+  "min": 0.9746,
+  "max": 1.0,
+  "p5": 0.9893,
+  "p95": 0.9997
+ },
+ "top50Overlap": {
+  "median": 47.0,
+  "min": 38.0,
+  "max": 50.0,
+  "p5": 43.0,
+  "p95": 50.0
+ },
+ "baselineTop50AlwaysInTop50": 26
+}
+component_a	component_b	n	spearman	ci95_low	ci95_high	p_value
+literature	ligands	810	0.8112	0.7864	0.8318	1.69e-190
+literature	approvedDrugs	810	0.5845	0.5414	0.6243	2.23e-75
+literature	structures	810	0.7474	0.7182	0.7742	1.15e-145
+literature	disease	810	0.7142	0.6752	0.7470	2.56e-127
+ligands	approvedDrugs	810	0.7053	0.6587	0.7456	7.26e-123
+ligands	structures	810	0.8152	0.7792	0.8466	7.76e-194
+ligands	disease	810	0.6437	0.6015	0.6810	5.91e-96
+approvedDrugs	structures	810	0.6038	0.5440	0.6582	1.26e-81
+approvedDrugs	disease	810	0.5246	0.4719	0.5734	1.82e-58
+structures	disease	810	0.6394	0.6007	0.6742	2.52e-94
+

@@ -1,0 +1,116 @@
+receptor_id	name	compound_ids	inchikeys	name_kind	structure_kind
+5ht1a_human	cariprazine	chembl:CHEMBL5986307;gtopdb:7671	KPWSJANDNDDRMB-UHFFFAOYSA-N;KPWSJANDNDDRMB-QAQDUYKDSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+5ht1a_human	olanzapine	chembl:CHEMBL715;gtopdb:47	KVWDHTXUZHCGIO-UHFFFAOYSA-N;WXPNDRBBWZMPQG-UHFFFAOYSA-N	name is not a database id	different connectivity block
+5ht2a_human	asenapine	chembl:CHEMBL3187365;gtopdb:22	VSWBSWWIRNCQIJ-UHFFFAOYSA-N;VSWBSWWIRNCQIJ-HUUCEWRRSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+5ht2a_human	cariprazine	chembl:CHEMBL5986307;gtopdb:7671	KPWSJANDNDDRMB-UHFFFAOYSA-N;KPWSJANDNDDRMB-QAQDUYKDSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+5ht2a_human	lumateperone	chembl:CHEMBL3306803;gtopdb:9099	HOIIHACBCFLJET-SFTDATJTSA-N;HOIIHACBCFLJET-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+5ht2a_human	olanzapine	chembl:CHEMBL715;gtopdb:47	KVWDHTXUZHCGIO-UHFFFAOYSA-N;WXPNDRBBWZMPQG-UHFFFAOYSA-N	name is not a database id	different connectivity block
+5ht2c_human	olanzapine	chembl:CHEMBL715;gtopdb:47	KVWDHTXUZHCGIO-UHFFFAOYSA-N;WXPNDRBBWZMPQG-UHFFFAOYSA-N	name is not a database id	different connectivity block
+5ht4r_human	renzapride	chembl:CHEMBL296522;gtopdb:244	GZSKEXSLDPEFPT-UHFFFAOYSA-N;GZSKEXSLDPEFPT-HZMBPMFUSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+5ht6r_human	olanzapine	chembl:CHEMBL715;gtopdb:47	KVWDHTXUZHCGIO-UHFFFAOYSA-N;WXPNDRBBWZMPQG-UHFFFAOYSA-N	name is not a database id	different connectivity block
+5ht7r_human	olanzapine	chembl:CHEMBL715;gtopdb:47	KVWDHTXUZHCGIO-UHFFFAOYSA-N;WXPNDRBBWZMPQG-UHFFFAOYSA-N	name is not a database id	different connectivity block
+aa1r_human	derenofylline	chembl:CHEMBL592435;gtopdb:3281	RBZNJGHIKXAKQE-UHFFFAOYSA-N;RBZNJGHIKXAKQE-HDJSIYSDSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+aa2ar_human	derenofylline	chembl:CHEMBL592435;gtopdb:3281	RBZNJGHIKXAKQE-UHFFFAOYSA-N;RBZNJGHIKXAKQE-HDJSIYSDSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+aa2br_human	derenofylline	chembl:CHEMBL592435;gtopdb:3281	RBZNJGHIKXAKQE-UHFFFAOYSA-N;RBZNJGHIKXAKQE-HDJSIYSDSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+aa3r_human	derenofylline	chembl:CHEMBL592435;gtopdb:3281	RBZNJGHIKXAKQE-UHFFFAOYSA-N;RBZNJGHIKXAKQE-HDJSIYSDSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+aa3r_human	piclidenoson	chembl:CHEMBL3989873;gtopdb:422	JTZRECOPNKCRTE-MOROJQBDSA-N;HUJXGQILHAUCCV-MOROJQBDSA-N	name is not a database id	different connectivity block
+acm1_human	ipratropium	chembl:CHEMBL1621597;gtopdb:325	OEXHQOGQTVQTAT-BHIXFJMTSA-N;OEXHQOGQTVQTAT-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+acm1_human	n-desmethylclozapine	chembl:CHEMBL845;gtopdb:333	JNNOSTQEZICQQP-UHFFFAOYSA-N;HESZUPIXRNZIOI-UHFFFAOYSA-N	name is not a database id	different connectivity block
+acm1_human	tiotropium	chembl:CHEMBL1900528;gtopdb:367	LERNTVKEWCAPOY-DZZGSBJMSA-N;LERNTVKEWCAPOY-FPISHFTHSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+acm2_human	alcuronium	chembl:CHEMBL3305985;gtopdb:341	MUQUYTSLDVKIOF-CHJKCJHBSA-N;MUQUYTSLDVKIOF-NCQXAQDZSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+acm2_human	ipratropium	chembl:CHEMBL1621597;gtopdb:325	OEXHQOGQTVQTAT-BHIXFJMTSA-N;OEXHQOGQTVQTAT-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+acm2_human	tiotropium	chembl:CHEMBL1900528;gtopdb:367	LERNTVKEWCAPOY-DZZGSBJMSA-N;LERNTVKEWCAPOY-FPISHFTHSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+acm3_human	ipratropium	chembl:CHEMBL1621597;gtopdb:325;pubchem:657309	OEXHQOGQTVQTAT-BHIXFJMTSA-N;OEXHQOGQTVQTAT-UHFFFAOYSA-N;OEXHQOGQTVQTAT-BZQJJPTISA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+acm3_human	tiotropium	chembl:CHEMBL1900528;gtopdb:367	LERNTVKEWCAPOY-DZZGSBJMSA-N;LERNTVKEWCAPOY-FPISHFTHSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+acm4_human	tiotropium	chembl:CHEMBL1900528;gtopdb:367	LERNTVKEWCAPOY-DZZGSBJMSA-N;LERNTVKEWCAPOY-FPISHFTHSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+acm5_human	tiotropium	chembl:CHEMBL1900528;gtopdb:367	LERNTVKEWCAPOY-DZZGSBJMSA-N;LERNTVKEWCAPOY-FPISHFTHSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ada1a_human	(+)-cyclazosin	chembl:CHEMBL2261604;gtopdb:486	XBRXTUGRUXGBPX-IRXDYDNUSA-N;XBRXTUGRUXGBPX-DLBZAZTESA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ada1b_human	(+)-cyclazosin	chembl:CHEMBL2261604;gtopdb:486	XBRXTUGRUXGBPX-IRXDYDNUSA-N;XBRXTUGRUXGBPX-DLBZAZTESA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ada1d_human	(+)-cyclazosin	chembl:CHEMBL2261604;gtopdb:486	XBRXTUGRUXGBPX-IRXDYDNUSA-N;XBRXTUGRUXGBPX-DLBZAZTESA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ada2a_human	guanabenz	chembl:CHEMBL420;gtopdb:5443	WDZVGELJXXEGPV-YIXHJXPBSA-N;WDZVGELJXXEGPV-PQMHYQBVSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ada2b_human	guanabenz	chembl:CHEMBL420;gtopdb:5443	WDZVGELJXXEGPV-YIXHJXPBSA-N;WDZVGELJXXEGPV-PQMHYQBVSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ada2c_human	guanabenz	chembl:CHEMBL420;gtopdb:5443	WDZVGELJXXEGPV-YIXHJXPBSA-N;WDZVGELJXXEGPV-PQMHYQBVSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+adrb1_human	nadolol	chembl:CHEMBL521606;gtopdb:554	VWPOSFSPZNDTMJ-UHFFFAOYSA-N;VWPOSFSPZNDTMJ-UCWKZMIHSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+adrb2_human	nadolol	chembl:CHEMBL521606;gtopdb:554	VWPOSFSPZNDTMJ-UHFFFAOYSA-N;VWPOSFSPZNDTMJ-UCWKZMIHSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+adrb2_human	zilpaterol	chembl:CHEMBL2218907;chembl:CHEMBL462313	ZSTCZWJCLIRCOJ-UHFFFAOYSA-N;ZSTCZWJCLIRCOJ-DGCLKSJQSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+agtr1_human	olmesartan	chembl:CHEMBL1516;gtopdb:591	VTRAEEWXHOVJFV-UHFFFAOYSA-N;UQGKUQLKSCSZGY-UHFFFAOYSA-N	name is not a database id	different connectivity block
+calcr_human	calcitonin	chembl:CHEMBL4594242;gtopdb:685	;LDVRMNJZLWXJPL-GXQFRRLTSA-N	name is not a database id	an InChIKey is missing
+calrl_human	isomer a	chembl:CHEMBL549503;chembl:CHEMBL564487	ZXGFYYVWZKFRAD-SNCIIYAQSA-N;FBXYVANIRBOGJQ-CPRJBALCSA-N	name is not a database id	different connectivity block
+cckar_human	devazepide	chembl:CHEMBL9506;gtopdb:878	NFHRQQKPEBFUJK-HSZRJFAPSA-N;NFHRQQKPEBFUJK-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ccr1_human	ccx354	chembl:CHEMBL4444976;gtopdb:10164	ZIMLRKWQDLVPEK-UHFFFAOYSA-N;WSVDLXWYJRCDBZ-UHFFFAOYSA-N	name is not a database id	different connectivity block
+ccr2_human	bms-741672	chembl:CHEMBL4457723;gtopdb:11598	PJTGSIKANITYOO-RCOXNQKVSA-N;GVOISEJVFFIGQE-YCZSINBZSA-N	name is not a database id	different connectivity block
+ccr5_human	bms-741672	chembl:CHEMBL4457723;gtopdb:11598	PJTGSIKANITYOO-RCOXNQKVSA-N;GVOISEJVFFIGQE-YCZSINBZSA-N	name is not a database id	different connectivity block
+cnr2_human	onternabez	chembl:CHEMBL3613118;gtopdb:746	CFMRIVODIXTERW-BHIFYINESA-N;CFMRIVODIXTERW-FDFHNCONSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+cxcr4_human	balixafortide	chembl:CHEMBL4802129;gtopdb:11587	MKXOUIKTXREBLX-NDKBASPVSA-N;OYWQJZAVFWOOBF-WBMPNIIXSA-N	name is not a database id	different connectivity block
+cxcr4_human	motixafortide	chembl:CHEMBL5095030;gtopdb:10679	JJVZSYKFCOBILL-DPNRMINZSA-N;JJVZSYKFCOBILL-MKMRYRNGSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+drd1_human	lumateperone	chembl:CHEMBL3306803;gtopdb:9099	HOIIHACBCFLJET-SFTDATJTSA-N;HOIIHACBCFLJET-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+drd2_human	asenapine	chembl:CHEMBL3187365;gtopdb:22	VSWBSWWIRNCQIJ-UHFFFAOYSA-N;VSWBSWWIRNCQIJ-HUUCEWRRSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+drd2_human	cariprazine	chembl:CHEMBL5986307;gtopdb:7671	KPWSJANDNDDRMB-UHFFFAOYSA-N;KPWSJANDNDDRMB-QAQDUYKDSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+drd2_human	lumateperone	chembl:CHEMBL3306803;gtopdb:9099	HOIIHACBCFLJET-SFTDATJTSA-N;HOIIHACBCFLJET-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+drd2_human	olanzapine	chembl:CHEMBL715;gtopdb:47	KVWDHTXUZHCGIO-UHFFFAOYSA-N;WXPNDRBBWZMPQG-UHFFFAOYSA-N	name is not a database id	different connectivity block
+drd3_human	cariprazine	chembl:CHEMBL5986307;gtopdb:7671	KPWSJANDNDDRMB-UHFFFAOYSA-N;KPWSJANDNDDRMB-QAQDUYKDSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ednra_human	pd-156707	chembl:CHEMBL8981;gtopdb:999	PWIPORDFWDZCJG-UHFFFAOYSA-N;ZLHQEGFYBMZQGM-RKVLWQGQSA-M	name is not a database id	different connectivity block
+galr1_human	galanin	chembl:CHEMBL501079;gtopdb:3592;gtopdb:3593	SLZIZIJTGAYEKK-CIJSCKBQSA-N;CBSXZYWGVAQSHI-RUKUCZSXSA-N;	name is not a database id	an InChIKey is missing
+galr1_human	galnon	chembl:CHEMBL2309599;gtopdb:6118	IKNOZZKXIDSTRN-GPOMZPHUSA-N;IKNOZZKXIDSTRN-PXLJZGITSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+galr2_human	galanin	chembl:CHEMBL501079;gtopdb:3592;gtopdb:3593	SLZIZIJTGAYEKK-CIJSCKBQSA-N;CBSXZYWGVAQSHI-RUKUCZSXSA-N;	name is not a database id	an InChIKey is missing
+galr3_human	galanin	gtopdb:3592;gtopdb:3593	CBSXZYWGVAQSHI-RUKUCZSXSA-N;	name is not a database id	an InChIKey is missing
+gasr_human	ci-988	chembl:CHEMBL2062154;gtopdb:873	FVQSSYMRZKLFDR-QRCSZXLUSA-N;FVQSSYMRZKLFDR-ZABPBAJSSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+gasr_human	devazepide	chembl:CHEMBL9506;gtopdb:878	NFHRQQKPEBFUJK-HSZRJFAPSA-N;NFHRQQKPEBFUJK-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+gasr_human	l-365260	chembl:CHEMBL9387;gtopdb:879	KDFQABSFVYLGPM-QFIPXVFZSA-N;KDFQABSFVYLGPM-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+glp1r_human	3-[(1s,2s)-1-[2-[(4s)-3-[3-[4-[ethyl(1-hydroxyethyl)phosphoryl]-3-(methylamino)phenyl]-2-oxoimidazol-1-yl]-2-(4-fluoro-3,5-dimethylphenyl)-4-methyl-6,7-dihydro-4h-pyrazolo[4,3-c]pyridine-5-carbonyl]-5-(oxan-4-yl)indol-1-yl]-2-methylcyclopropyl]-4h-1,2,4-oxadiazol-5-one	pubchem:175664146;pubchem:175664147	WARVXMRLGPSATE-FXKCRDBRSA-N;WARVXMRLGPSATE-OSQRPVIASA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+gnrhr_human	ganirelix	chembl:CHEMBL1251;gtopdb:3877	GJNXBNATEDXMAK-PFLSVRRQSA-N;GJNXBNATEDXMAK-RXXWGPEVSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+grm4_human	foliglurax	chembl:CHEMBL4089083;gtopdb:9622	ZTEDNASHAWNBKQ-NCELDCMTSA-N;ZTEDNASHAWNBKQ-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+hrh1_human	asenapine	chembl:CHEMBL3187365;gtopdb:22	VSWBSWWIRNCQIJ-UHFFFAOYSA-N;VSWBSWWIRNCQIJ-HUUCEWRRSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+hrh1_human	doxepin	chembl:CHEMBL1628227;gtopdb:1225	ODQWQRRAPPTVAG-UHFFFAOYSA-N;ODQWQRRAPPTVAG-GZTJUZNOSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+hrh1_human	olanzapine	chembl:CHEMBL715;gtopdb:47	KVWDHTXUZHCGIO-UHFFFAOYSA-N;WXPNDRBBWZMPQG-UHFFFAOYSA-N	name is not a database id	different connectivity block
+hrh2_human	burimamide	chembl:CHEMBL12160;gtopdb:1229	HXRBAVXGYZUSED-UHFFFAOYSA-N;TXQIYKPZFOKCHA-UHFFFAOYSA-N	name is not a database id	different connectivity block
+hrh2_human	ranitidine	chembl:CHEMBL1790041;gtopdb:1234	VMXUWOKSQNHOCA-UHFFFAOYSA-N;VMXUWOKSQNHOCA-UKTHLTGXSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+hrh3_human	burimamide	chembl:CHEMBL12160;gtopdb:1229	HXRBAVXGYZUSED-UHFFFAOYSA-N;TXQIYKPZFOKCHA-UHFFFAOYSA-N	name is not a database id	different connectivity block
+hrh3_human	iodophenpropit	chembl:CHEMBL498770;gtopdb:1266	UBHYDQAARZKHEZ-UHFFFAOYSA-N;UWFACTDPNOOPFV-HNNXBMFYSA-N	name is not a database id	different connectivity block
+hrh4_human	2-methylhistamine	chembl:CHEMBL12620;gtopdb:1268	XDKYTXBAVJELDQ-UHFFFAOYSA-N;ZGUKXHGPXOTTSU-UHFFFAOYSA-N	name is not a database id	different connectivity block
+hrh4_human	burimamide	chembl:CHEMBL12160;gtopdb:1229	HXRBAVXGYZUSED-UHFFFAOYSA-N;TXQIYKPZFOKCHA-UHFFFAOYSA-N	name is not a database id	different connectivity block
+hrh4_human	iodophenpropit	chembl:CHEMBL498770;gtopdb:1266	UBHYDQAARZKHEZ-UHFFFAOYSA-N;UWFACTDPNOOPFV-HNNXBMFYSA-N	name is not a database id	different connectivity block
+mtlr_human	motilin	chembl:CHEMBL2372767;gtopdb:1457;gtopdb:1458;gtopdb:1459	LVRVABPNVHYXRT-ZDDRDDBCSA-N;UXNMKJPZQNQTMI-CSRYRKIZSA-N;LVRVABPNVHYXRT-BQWXUCBYSA-N;JVCLVMOMYGJGII-PIRXSRGKSA-N	name is not a database id	different connectivity block
+nk1r_human	first eluded isomer	chembl:CHEMBL1256586;chembl:CHEMBL1258623	QGMYHJMVUGGQNO-BMIMXMDRSA-N;GWVQSXPCYOIETL-KIEWGBFISA-N	name is not a database id	different connectivity block
+nk2r_human	nepadutant	chembl:CHEMBL1908318;gtopdb:2123	NGCNKEZHGRXHNL-WVWQGFTISA-N;NPSVXOVMLVOMDD-SXRVEDALSA-N	name is not a database id	different connectivity block
+nk3r_human	kassinin	chembl:CHEMBL436706;gtopdb:2088	GDBREXONAMPGBA-FJCMUPJRSA-N;NXTPETCPVNEEOP-UHFFFAOYSA-N	name is not a database id	different connectivity block
+nmur1_human	neuromedin u-8	gtopdb:1472;gtopdb:1473	MFJNGGFDZMCRBN-QSVFAHTRSA-N;YUTFGQVEVLPRJQ-AQJXLSMYSA-N	name is not a database id	different connectivity block
+nmur2_human	neuromedin u-8	gtopdb:1472;gtopdb:1473	MFJNGGFDZMCRBN-QSVFAHTRSA-N;YUTFGQVEVLPRJQ-AQJXLSMYSA-N	name is not a database id	different connectivity block
+oprd_human	bntx	chembl:CHEMBL252172;gtopdb:1634	WXOUFNFMPVMGFZ-BDQAUFNLSA-N;WXOUFNFMPVMGFZ-XEGDMQTMSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+oprd_human	deltorphin ii	chembl:CHEMBL20226;gtopdb:1615	NUNBRHVOPFWRRG-RCEFDBTISA-N;NUNBRHVOPFWRRG-LJXGPVSSSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+oprk_human	bntx	chembl:CHEMBL252172;gtopdb:1634	WXOUFNFMPVMGFZ-BDQAUFNLSA-N;WXOUFNFMPVMGFZ-XEGDMQTMSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+oprk_human	buprenorphine	chembl:CHEMBL511142;gtopdb:1670	RMRJXGBAOAMLHD-CTAPUXPBSA-N;RMRJXGBAOAMLHD-IHFGGWKQSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+oprk_human	ethylketocyclazocine	chembl:CHEMBL279968;gtopdb:1610	SEJUQQOPVAUETF-BKBNBNODSA-N;SEJUQQOPVAUETF-QHLBDZCJSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+oprk_human	etorphine	chembl:CHEMBL140050;gtopdb:1625	CAHCBJPUTCKATP-FAWZKKEFSA-N;CAHCBJPUTCKATP-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+oprm_human	bntx	chembl:CHEMBL252172;gtopdb:1634	WXOUFNFMPVMGFZ-BDQAUFNLSA-N;WXOUFNFMPVMGFZ-XEGDMQTMSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+oprm_human	buprenorphine	chembl:CHEMBL511142;gtopdb:1670	RMRJXGBAOAMLHD-CTAPUXPBSA-N;RMRJXGBAOAMLHD-IHFGGWKQSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+oprm_human	ethylketocyclazocine	chembl:CHEMBL279968;gtopdb:1610	SEJUQQOPVAUETF-BKBNBNODSA-N;SEJUQQOPVAUETF-QHLBDZCJSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+oprm_human	lexanopadol	chembl:CHEMBL3301613;pubchem:24798598	AMXGKMSRYLZAEO-YHBQERECSA-N;AMXGKMSRYLZAEO-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+oprm_human	oxycodegol	chembl:CHEMBL4297632;gtopdb:10652	RQHILGKAOIGUHU-BUCMUWKRSA-N;RQHILGKAOIGUHU-XPLSERNMSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ox2r_human	seltorexant	gtopdb:9308;pubchem:86278359	SQOCEMCKYDVLMM-UHFFFAOYSA-N;SQOCEMCKYDVLMM-IYBDPMFKSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+p2y14_human	udp-galactose	chembl:CHEMBL1743884;gtopdb:1782	USAZACJQJDHAJH-KDEXOMDGSA-N;HSCJRCZFDFQWRP-ABVWGUQPSA-N	name is not a database id	different connectivity block
+par2_human	az8838	chembl:CHEMBL5961001;gtopdb:9585	IDFPQEHZYBXIFO-UHFFFAOYSA-N;IDFPQEHZYBXIFO-LBPRGKRZSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+pd2r_human	iloprost	chembl:CHEMBL494;gtopdb:1895	HIFJCPQKFCZDDL-ACWOEMLNSA-N;HIFJCPQKFCZDDL-SGSAMSKHSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+pd2r_human	ralinepag	chembl:CHEMBL3301604;gtopdb:14138	NPDKXVKJRHPDQT-IYARVYRRSA-N;NPDKXVKJRHPDQT-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+pe2r1_human	cloprostenol	chembl:CHEMBL2220404;gtopdb:1894	VJGGHXVGBSZVMZ-YVKATYTESA-N;VJGGHXVGBSZVMZ-QIZQQNKQSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+pe2r1_human	iloprost	chembl:CHEMBL494;gtopdb:1895	HIFJCPQKFCZDDL-ACWOEMLNSA-N;HIFJCPQKFCZDDL-SGSAMSKHSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+pe2r2_human	iloprost	chembl:CHEMBL494;gtopdb:1895	HIFJCPQKFCZDDL-ACWOEMLNSA-N;HIFJCPQKFCZDDL-SGSAMSKHSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+pe2r3_human	cloprostenol	chembl:CHEMBL2220404;gtopdb:1894	VJGGHXVGBSZVMZ-YVKATYTESA-N;VJGGHXVGBSZVMZ-QIZQQNKQSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+pe2r3_human	iloprost	chembl:CHEMBL494;gtopdb:1895	HIFJCPQKFCZDDL-ACWOEMLNSA-N;HIFJCPQKFCZDDL-SGSAMSKHSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+pe2r3_human	ralinepag	chembl:CHEMBL3301604;gtopdb:14138	NPDKXVKJRHPDQT-IYARVYRRSA-N;NPDKXVKJRHPDQT-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+pf2r_human	cloprostenol	chembl:CHEMBL2220404;gtopdb:1894	VJGGHXVGBSZVMZ-YVKATYTESA-N;VJGGHXVGBSZVMZ-QIZQQNKQSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+pi2r_human	iloprost	chembl:CHEMBL494;gtopdb:1895	HIFJCPQKFCZDDL-ACWOEMLNSA-N;HIFJCPQKFCZDDL-SGSAMSKHSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+pi2r_human	ralinepag	chembl:CHEMBL3301604;gtopdb:14138	NPDKXVKJRHPDQT-IYARVYRRSA-N;NPDKXVKJRHPDQT-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ssr2_human	lanreotide	chembl:CHEMBL1201185;gtopdb:2031	PUDHBTGHUJUUFI-SCTWWAJVSA-N;PUDHBTGHUJUUFI-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ssr2_human	octreotide	chembl:CHEMBL1680;gtopdb:2055	DEQANNDTNATYII-OULOTJBUSA-N;DEQANNDTNATYII-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ssr2_human	vapreotide	chembl:CHEMBL3349523;gtopdb:2054	SWXOGPJRIDTIRL-DOUNNPEJSA-N;SWXOGPJRIDTIRL-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ssr2_human	veldoreotide	chembl:CHEMBL3989911;gtopdb:8487	ABFNTRQPWNXUHA-NNIYEDDKSA-N;ABFNTRQPWNXUHA-VEVJRHMJSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ssr3_human	octreotide	chembl:CHEMBL1680;gtopdb:2055	DEQANNDTNATYII-OULOTJBUSA-N;DEQANNDTNATYII-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ssr3_human	vapreotide	chembl:CHEMBL3349523;gtopdb:2054	SWXOGPJRIDTIRL-DOUNNPEJSA-N;SWXOGPJRIDTIRL-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ssr4_human	veldoreotide	chembl:CHEMBL3989911;gtopdb:8487	ABFNTRQPWNXUHA-NNIYEDDKSA-N;ABFNTRQPWNXUHA-VEVJRHMJSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ssr5_human	lanreotide	chembl:CHEMBL1201185;gtopdb:2031	PUDHBTGHUJUUFI-SCTWWAJVSA-N;PUDHBTGHUJUUFI-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ssr5_human	octreotide	chembl:CHEMBL1680;gtopdb:2055	DEQANNDTNATYII-OULOTJBUSA-N;DEQANNDTNATYII-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ssr5_human	vapreotide	chembl:CHEMBL3349523;gtopdb:2054	SWXOGPJRIDTIRL-DOUNNPEJSA-N;SWXOGPJRIDTIRL-UHFFFAOYSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+ssr5_human	veldoreotide	chembl:CHEMBL3989911;gtopdb:8487	ABFNTRQPWNXUHA-NNIYEDDKSA-N;ABFNTRQPWNXUHA-VEVJRHMJSA-N	name is not a database id	same connectivity block, different stereo or isotope layer
+v1ar_human	srx246	chembl:CHEMBL244243;gtopdb:12262	ZPKHVQNRKMCYGL-AFAPVMNMSA-N;HKPLAUMYFHPXIC-KRESLXGLSA-N	name is not a database id	different connectivity block
+v2r_human	satavaptan	chembl:CHEMBL2107777;gtopdb:2199	CDSBFDCCJJDFCV-CKZSCMLPSA-N;QKXJWFOKVQWEDZ-VCCCEUOBSA-N	name is not a database id	different connectivity block

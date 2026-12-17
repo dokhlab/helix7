@@ -1,0 +1,11 @@
+component_a	component_b	n	spearman	ci95_low	ci95_high	p_value
+literature	ligands	403	0.7450	0.7002	0.7852	1.65e-72
+literature	approvedDrugs	403	0.5199	0.4437	0.5900	2.76e-29
+literature	structures	403	0.6381	0.5685	0.6975	1.82e-47
+literature	disease	403	0.6052	0.5358	0.6696	1.27e-41
+ligands	approvedDrugs	403	0.6289	0.5639	0.6883	9.37e-46
+ligands	structures	403	0.6702	0.6101	0.7250	7e-54
+ligands	disease	403	0.4289	0.3422	0.5073	1.82e-19
+approvedDrugs	structures	403	0.4422	0.3581	0.5244	1.01e-20
+approvedDrugs	disease	403	0.5003	0.4135	0.5803	6.47e-27
+structures	disease	403	0.4268	0.3390	0.5077	2.88e-19

@@ -6,8 +6,11 @@ by id) of up to n receptors with an experimental structure and up to 3 without o
 the AlphaFold model). For each, the receptor page is opened, the Structure tab clicked, and the
 viewer the page created is read (the page code is not changed; the viewer object is captured as
 the page creates it). Test, independent of the page's own orientation code:
-  1. take the C-alpha atoms of the chain whose residues best match the receptor sequence
-     (residue number and amino acid both equal to the GPCRdb residue table served by the API);
+  1. take the C-alpha atoms of the chain GPCRdb names as the preferred chain of the PDB entry
+     shown (the chain the page orients on; a crystal can hold a second copy pointing the other
+     way, as chain A of 7YXA does), else of the chain whose residues best match the receptor
+     sequence; a residue matches when its number and amino acid both equal the GPCRdb residue
+     table served by the API;
   2. project them to the screen with the viewer's own modelToScreen;
   3. PASS when the mean screen height of the extracellular loops (ECL1-3) is above that of the
      intracellular loops (ICL1-3). The margin is given in screen pixels (positive = correct).
@@ -40,7 +43,7 @@ HOOK = """
   get() { return proxy; } }); })();
 """
 TEST = """
-async (id) => {
+async ([id, pref]) => {
   const all = []; let total = 1;
   for (let off = 0; off < total; off += 500) {
     const page = await (await fetch(`/api/v1/receptors/${id}/residues?limit=500&offset=${off}`)).json();
@@ -55,7 +58,9 @@ async (id) => {
   const atoms = v.getModel().selectedAtoms({ atom: 'CA' });
   const chains = {};
   for (const a of atoms) { const r = seq.get(a.resi); if (r && three[r.aminoAcid] === a.resn) (chains[a.chain] ??= []).push([a, r.segment]); }
-  const best = Object.entries(chains).sort((x, y) => y[1].length - x[1].length)[0];
+  const shownPdb = (document.body.innerText.match(/PDB ([0-9][A-Z0-9]{3})/) || [])[1];
+  const want = shownPdb && pref[shownPdb];
+  const best = (want && chains[want]) ? [want, chains[want]] : Object.entries(chains).sort((x, y) => y[1].length - x[1].length)[0];
   if (!best || best[1].length < 30) return { status: 'not checkable', matched: best ? best[1].length : 0, residues: res.total };
   const ys = { EC: [], IC: [] };
   for (const [a, seg] of best[1]) {
@@ -79,9 +84,9 @@ with sync_playwright() as p:
         try:
             pg.goto(f"{BASE}/receptor/{r['_id']}", wait_until="networkidle", timeout=120000)
             pg.get_by_role("tab", name="Structure").first.click()
-            pg.wait_for_function("window.__h7v && window.__h7v.length && window.__h7v[window.__h7v.length-1].getModel() && window.__h7v[window.__h7v.length-1].getModel().selectedAtoms({atom:'CA'}).length > 0", timeout=60000)
+            pg.wait_for_function("window.__h7v && window.__h7v.length && window.__h7v[window.__h7v.length-1].getModel() && window.__h7v[window.__h7v.length-1].getModel().selectedAtoms({atom:'CA'}).length > 0", timeout=240000)
             pg.wait_for_timeout(1500)
-            res = pg.evaluate(TEST, r["_id"])
+            res = pg.evaluate(TEST, [r["_id"], {x.get("pdbId"): x.get("preferredChain") for x in r.get("structures") or [] if x.get("preferredChain")}])
         except Exception as e:  # noqa: BLE001
             res = {"status": "error", "error": str(e).splitlines()[0][:120]}
         rows.append([r["classification"]["classCode"], r["_id"], r["gene"], kind, res.get("status"), res.get("margin"), res.get("shown"),

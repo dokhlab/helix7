@@ -383,7 +383,7 @@ export function StructureViewer({
       )}
       {status === "error" && (
         <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-[var(--color-ink-faint)]">
-          Structure could not be rendered for {gene}.
+          No structure file could be loaded for {gene}: its source did not return one.
         </div>
       )}
       {status === "ready" && (

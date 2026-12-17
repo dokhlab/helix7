@@ -36,7 +36,7 @@ ax.text(25, H - 15, "Public sources", ha="center", va="center", fontsize=8, font
 for i, s in enumerate(SOURCES):
     y = H - 21.5 - i * 5.6
     ax.add_patch(FancyBboxPatch((6, y - 2.1), 38, 4.2, boxstyle="round,pad=0,rounding_size=1", lw=0.7, edgecolor=BLUE, facecolor="white"))
-    ax.text(25, y, s, ha="center", va="center", fontsize=6.8, color=INK)
+    ax.text(25, y, s, ha="center", va="center", fontsize=6.5, color=INK)
 
 # centre: the receptor, cropped to the ribbon
 a = np.asarray(img).astype(int)
@@ -48,15 +48,16 @@ cw, ch = crop.size
 h_mm = 56.0; w_mm = h_mm * cw / ch
 x0, y0 = 90 - w_mm / 2, 13.5
 ax.imshow(np.asarray(crop), extent=(x0, x0 + w_mm, y0, y0 + h_mm), aspect="auto", zorder=2)
-ax.text(90, y0 + h_mm + 2.6, "extracellular side", ha="center", va="center", fontsize=7, color=GREY)
-ax.text(90, y0 - 2.6, "intracellular side", ha="center", va="center", fontsize=7, color=GREY)
-ax.text(90, 5.0, "D2 dopamine receptor (endolysin chimera) with risperidone, PDB 6CM4", ha="center", va="center",
-        fontsize=6.2, color=GREY)
+ax.text(90, y0 + h_mm + 2.6, "extracellular side", ha="center", va="center", fontsize=6.5, color=GREY)
+ax.text(90, y0 - 2.6, "intracellular side", ha="center", va="center", fontsize=6.5, color=GREY)
+ax.text(90, 5.0, "D2 dopamine receptor (endolysin chimera), PDB 6CM4; colored by residue number", ha="center", va="center",
+        fontsize=6.5, color=GREY)
 
 arrow = dict(arrowstyle="-|>", mutation_scale=9, lw=1.1, color=GREY, zorder=3)
 ax.add_patch(FancyArrowPatch((46.5, 47), (58.5, 47), **arrow))
 ax.add_patch(FancyArrowPatch((121.5, 47), (133.5, 47), **arrow))
-ax.text(52.5, 51.3, "one build,\none commit", ha="center", va="center", fontsize=6.2, color=GREY)
+ax.text(52.5, 51.3, "one build,\none commit", ha="center", va="center", fontsize=6.5, color=GREY)
+ax.text(127.5, 51.3, "one\nrelease", ha="center", va="center", fontsize=6.5, color=GREY)
 
 # right: what the release holds
 ax.text(155, H - 15, f"Release {rel['id']}", ha="center", va="center", fontsize=8, fontweight="bold", color=GREEN)
@@ -65,10 +66,10 @@ ROWS = [(f(counts["receptorCount"]), "human receptors"), (f(counts["structureCou
 for i, (n, label) in enumerate(ROWS):
     y = H - 24 - i * 9.2
     ax.add_patch(FancyBboxPatch((136, y - 3.6), 38, 7.2, boxstyle="round,pad=0,rounding_size=1", lw=0.7, edgecolor=GREEN, facecolor="white"))
-    ax.text(155, y + 1.3, n, ha="center", va="center", fontsize=8.5, fontweight="bold", color=INK)
-    ax.text(155, y - 1.9, label, ha="center", va="center", fontsize=6.2, color=INK)
-ax.text(155, 22.5, "each value names its\nsource record and release", ha="center", va="center", fontsize=6.6, color=INK)
-ax.text(155, 13.5, "web pages · REST API\nversioned bulk files", ha="center", va="center", fontsize=6.6, color=GREY)
+    ax.text(155, y + 1.3, n, ha="center", va="center", fontsize=8, fontweight="bold", color=INK)
+    ax.text(155, y - 1.9, label, ha="center", va="center", fontsize=6.5, color=INK)
+ax.text(155, 22.5, "each value names its\nsource record and release", ha="center", va="center", fontsize=6.5, color=INK)
+ax.text(155, 13.5, "web pages · REST API\nversioned bulk files", ha="center", va="center", fontsize=6.5, color=GREY)
 
 fig.savefig(out / "graphical_abstract.png", dpi=600); fig.savefig(out / "graphical_abstract.pdf")
 print({"release": rel["id"], "rows": ROWS, "crop_px": crop.size, "receptor_mm": (round(w_mm, 1), h_mm)})

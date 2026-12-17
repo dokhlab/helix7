@@ -1,0 +1,282 @@
+{
+ "subset": "non-olfactory",
+ "tieHandling": "average rank (scipy rankdata method='average'; scipy spearmanr)",
+ "componentTies": {
+  "literature": {
+   "distinctValues": 304,
+   "receptorsAtZero": 2
+  },
+  "ligands": {
+   "distinctValues": 231,
+   "receptorsAtZero": 97
+  },
+  "approvedDrugs": {
+   "distinctValues": 38,
+   "receptorsAtZero": 241
+  },
+  "structures": {
+   "distinctValues": 39,
+   "receptorsAtZero": 142
+  },
+  "disease": {
+   "distinctValues": 379,
+   "receptorsAtZero": 9
+  }
+ },
+ "scoreDistinctValues": 401,
+ "receptors": 403,
+ "baselineWeights": {
+  "literature": 0.3,
+  "ligands": 0.2,
+  "approvedDrugs": 0.2,
+  "structures": 0.15,
+  "disease": 0.15
+ },
+ "oneAtATime": [
+  {
+   "weight": "literature",
+   "factor": 0.5,
+   "weights": {
+    "literature": 0.1765,
+    "ligands": 0.2353,
+    "approvedDrugs": 0.2353,
+    "structures": 0.1765,
+    "disease": 0.1765
+   },
+   "spearman": 0.9974,
+   "top50Overlap": 46,
+   "largestMover": {
+    "gene": "RHO",
+    "baselineRank": 99.0,
+    "rank": 143.0
+   }
+  },
+  {
+   "weight": "literature",
+   "factor": 1.5,
+   "weights": {
+    "literature": 0.3913,
+    "ligands": 0.1739,
+    "approvedDrugs": 0.1739,
+    "structures": 0.1304,
+    "disease": 0.1304
+   },
+   "spearman": 0.9982,
+   "top50Overlap": 50,
+   "largestMover": {
+    "gene": "RHO",
+    "baselineRank": 99.0,
+    "rank": 67.0
+   }
+  },
+  {
+   "weight": "ligands",
+   "factor": 0.5,
+   "weights": {
+    "literature": 0.3333,
+    "ligands": 0.1111,
+    "approvedDrugs": 0.2222,
+    "structures": 0.1667,
+    "disease": 0.1667
+   },
+   "spearman": 0.9953,
+   "top50Overlap": 48,
+   "largestMover": {
+    "gene": "ADGRG1",
+    "baselineRank": 233.0,
+    "rank": 194.0
+   }
+  },
+  {
+   "weight": "ligands",
+   "factor": 1.5,
+   "weights": {
+    "literature": 0.2727,
+    "ligands": 0.2727,
+    "approvedDrugs": 0.1818,
+    "structures": 0.1364,
+    "disease": 0.1364
+   },
+   "spearman": 0.9977,
+   "top50Overlap": 47,
+   "largestMover": {
+    "gene": "RHO",
+    "baselineRank": 99.0,
+    "rank": 142.0
+   }
+  },
+  {
+   "weight": "approvedDrugs",
+   "factor": 0.5,
+   "weights": {
+    "literature": 0.3333,
+    "ligands": 0.2222,
+    "approvedDrugs": 0.1111,
+    "structures": 0.1667,
+    "disease": 0.1667
+   },
+   "spearman": 0.9971,
+   "top50Overlap": 49,
+   "largestMover": {
+    "gene": "HTR1E",
+    "baselineRank": 96.0,
+    "rank": 136.0
+   }
+  },
+  {
+   "weight": "approvedDrugs",
+   "factor": 1.5,
+   "weights": {
+    "literature": 0.2727,
+    "ligands": 0.1818,
+    "approvedDrugs": 0.2727,
+    "structures": 0.1364,
+    "disease": 0.1364
+   },
+   "spearman": 0.9986,
+   "top50Overlap": 44,
+   "largestMover": {
+    "gene": "TAS2R20",
+    "baselineRank": 304.0,
+    "rank": 278.0
+   }
+  },
+  {
+   "weight": "structures",
+   "factor": 0.5,
+   "weights": {
+    "literature": 0.3243,
+    "ligands": 0.2162,
+    "approvedDrugs": 0.2162,
+    "structures": 0.0811,
+    "disease": 0.1622
+   },
+   "spearman": 0.998,
+   "top50Overlap": 47,
+   "largestMover": {
+    "gene": "OXGR1",
+    "baselineRank": 207.0,
+    "rank": 235.0
+   }
+  },
+  {
+   "weight": "structures",
+   "factor": 1.5,
+   "weights": {
+    "literature": 0.2791,
+    "ligands": 0.186,
+    "approvedDrugs": 0.186,
+    "structures": 0.2093,
+    "disease": 0.1395
+   },
+   "spearman": 0.9985,
+   "top50Overlap": 50,
+   "largestMover": {
+    "gene": "AVPR1B",
+    "baselineRank": 103.0,
+    "rank": 129.0
+   }
+  },
+  {
+   "weight": "disease",
+   "factor": 0.5,
+   "weights": {
+    "literature": 0.3243,
+    "ligands": 0.2162,
+    "approvedDrugs": 0.2162,
+    "structures": 0.1622,
+    "disease": 0.0811
+   },
+   "spearman": 0.9963,
+   "top50Overlap": 47,
+   "largestMover": {
+    "gene": "GPR143",
+    "baselineRank": 206.0,
+    "rank": 243.0
+   }
+  },
+  {
+   "weight": "disease",
+   "factor": 1.5,
+   "weights": {
+    "literature": 0.2791,
+    "ligands": 0.186,
+    "approvedDrugs": 0.186,
+    "structures": 0.1395,
+    "disease": 0.2093
+   },
+   "spearman": 0.997,
+   "top50Overlap": 50,
+   "largestMover": {
+    "gene": "ADGRV1",
+    "baselineRank": 262.0,
+    "rank": 227.0
+   }
+  }
+ ],
+ "oneAtATimeSummary": {
+  "spearman": {
+   "median": 0.9975,
+   "min": 0.9953,
+   "max": 0.9986,
+   "p5": 0.9957,
+   "p95": 0.9986
+  },
+  "top50Overlap": {
+   "median": 47.5,
+   "min": 44.0,
+   "max": 50.0,
+   "p5": 44.9,
+   "p95": 50.0
+  }
+ },
+ "dirichlet": {
+  "seed": 20270213,
+  "draws": 10000,
+  "concentration": 50.0,
+  "weightSd": {
+   "literature": 0.0634,
+   "ligands": 0.0563,
+   "approvedDrugs": 0.0559,
+   "structures": 0.0502,
+   "disease": 0.0499
+  },
+  "weightP5P95": {
+   "literature": [
+    0.2002,
+    0.4094
+   ],
+   "ligands": [
+    0.1149,
+    0.3002
+   ],
+   "approvedDrugs": [
+    0.1165,
+    0.2996
+   ],
+   "structures": [
+    0.0766,
+    0.2402
+   ],
+   "disease": [
+    0.0762,
+    0.24
+   ]
+  },
+  "spearman": {
+   "median": 0.996,
+   "min": 0.9503,
+   "max": 1.0,
+   "p5": 0.9873,
+   "p95": 0.9991
+  },
+  "top50Overlap": {
+   "median": 47.0,
+   "min": 38.0,
+   "max": 50.0,
+   "p5": 43.0,
+   "p95": 50.0
+  },
+  "baselineTop50AlwaysInTop50": 26
+ }
+}

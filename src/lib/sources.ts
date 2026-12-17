@@ -125,6 +125,8 @@ export interface SourceRecord {
   citationUrl?: string;
   /** Further papers to cite for the same source. */
   moreCitations?: { citation: string; citationUrl: string }[];
+  /** Credit line or terms the source asks to be shown with its data. */
+  credit?: string;
 }
 
 export const SOURCES: SourceRecord[] = [
@@ -212,6 +214,8 @@ export const SOURCES: SourceRecord[] = [
     role: "Literature counts for the development-interest score and the reference library",
     license: "NLM terms",
     citation: "National Library of Medicine. PubMed. Bethesda (MD): NLM.",
+    credit:
+      "Courtesy of the U.S. National Library of Medicine. The literature counts and reference records are as PubMed returned them on the day of the build; that date is given for PubMed on the page of each release.",
     citationUrl: "https://pubmed.ncbi.nlm.nih.gov",
   },
   {

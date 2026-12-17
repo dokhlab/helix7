@@ -1,0 +1,66 @@
+A acm2_human CHRM2 experimental PASS 176 PDB 5ZKC A 277 23 12 default view: extracellular side up None
+A hcar3_human HCAR3 experimental PASS 132 PDB 8JEI A 285 32 18 default view: extracellular side up None
+A cltr2_human CYSLTR2 experimental PASS 162 PDB 6RZ6 A 279 26 10 default view: extracellular side up None
+A s1pr5_human S1PR5 experimental PASS 99 PDB 7YXA B 277 29 4 default view: extracellular side up None
+A nk2r_human TACR2 experimental PASS 126 PDB 7XWO B 272 25 10 default view: extracellular side up None
+A mshr_human MC1R experimental PASS 125 PDB 7F4H R 267 17 12 default view: extracellular side up None
+A opn5_human OPN5 AlphaFold model PASS 129 AlphaFold model (AlphaFold DB v6) A 354 33 16 default view: extracellular side up None
+A ntr2_human NTSR2 AlphaFold model PASS 105 AlphaFold model (AlphaFold DB v6) A 410 36 56 default view: extracellular side up None
+A gp162_human GPR162 AlphaFold model PASS 137 AlphaFold model (AlphaFold DB v6) A 588 32 57 default view: extracellular side up None
+B1 pacr_human ADCYAP1R1 experimental PASS 95 PDB 8E3X R 362 26 17 default view: extracellular side up None
+B1 ghrhr_human GHRHR experimental PASS 105 PDB 7CZ5 R 269 28 10 default view: extracellular side up None
+B1 calcr_human CALCR experimental PASS 90 PDB 8F0K R 369 25 12 default view: extracellular side up None
+B1 vipr2_human VIPR2 experimental PASS 89 PDB 7VQX R 361 29 8 default view: extracellular side up None
+B1 pth1r_human PTH1R experimental PASS 95 PDB 6FJ3 A 356 15 7 default view: extracellular side up None
+B1 sctr_human SCTR experimental PASS 89 PDB 6WZG R 379 24 12 default view: extracellular side up None
+B2 agrg6_human ADGRG6 experimental PASS 127 PDB 21DU R 278 23 16 default view: extracellular side up None
+B2 agrl2_human ADGRL2 experimental PASS 132 PDB 9E51 A 275 28 19 default view: extracellular side up None
+B2 agrg3_human ADGRG3 experimental PASS 117 PDB 7D77 R 265 37 18 default view: extracellular side up None
+B2 agrg5_human ADGRG5 experimental PASS 110 PDB 7EQ1 R 284 36 12 default view: extracellular side up None
+B2 agrg4_human ADGRG4 experimental PASS 122 PDB 7WUJ E 267 17 12 default view: extracellular side up None
+B2 agrf1_human ADGRF1 experimental PASS 132 PDB 7WY0 R 277 26 11 default view: extracellular side up None
+B2 agra2_human ADGRA2 AlphaFold model PASS 134 AlphaFold model (AlphaFold DB v6) A 1338 31 74 default view: extracellular side up None
+B2 celr2_human CELSR2 AlphaFold model error None None None None None None None Page.wait_for_function: Timeout 240000ms exceeded.
+B2 celr3_human CELSR3 AlphaFold model error None None None None None None None Page.wait_for_function: Timeout 240000ms exceeded.
+C grm8_human GRM8 experimental PASS 80 PDB 9MB9 R 768 37 25 default view: extracellular side up None
+C grm4_human GRM4 experimental PASS 86 PDB 8JD6 R 774 32 25 default view: extracellular side up None
+C grm1_human GRM1 experimental PASS 141 PDB 4OR2 A 260 23 24 default view: extracellular side up None
+C gabr2_human GABBR2 experimental PASS 92 PDB 7EB2 D 680 39 24 default view: extracellular side up None
+C mglyr_human GPR158 experimental PASS 112 PDB 7SHE A 541 32 21 default view: extracellular side up None
+C gpc5d_human GPRC5D experimental PASS 125 PDB 9IMA A 249 14 12 default view: extracellular side up None
+C gpc5c_human GPRC5C AlphaFold model PASS 98 AlphaFold model (AlphaFold DB v6) A 441 36 23 default view: extracellular side up None
+C ts1r3_human TAS1R3 AlphaFold model PASS 71 AlphaFold model (AlphaFold DB v6) A 852 26 30 default view: extracellular side up None
+C rai3_human GPRC5A AlphaFold model PASS 91 AlphaFold model (AlphaFold DB v6) A 357 23 23 default view: extracellular side up None
+F fzd5_human FZD5 experimental PASS 123 PDB 6WW2 R 320 44 9 default view: extracellular side up None
+F fzd3_human FZD3 experimental PASS 162 PDB 8QW4 A 320 45 11 default view: extracellular side up None
+F fzd6_human FZD6 experimental PASS 121 PDB 8JH7 D 326 58 7 default view: extracellular side up None
+F smo_human SMO experimental PASS 157 PDB 4JKV A 351 49 17 default view: extracellular side up None
+F fzd1_human FZD1 experimental PASS 104 PDB 8J9O A 337 53 8 default view: extracellular side up None
+F fzd4_human FZD4 experimental PASS 150 PDB 6BD4 A 321 49 11 default view: extracellular side up None
+F fzd10_human FZD10 AlphaFold model PASS 107 AlphaFold model (AlphaFold DB v6) A 581 51 18 default view: extracellular side up None
+F fzd2_human FZD2 AlphaFold model PASS 142 AlphaFold model (AlphaFold DB v6) A 565 54 12 default view: extracellular side up None
+F fzd9_human FZD9 AlphaFold model PASS 154 AlphaFold model (AlphaFold DB v6) A 591 53 18 default view: extracellular side up None
+O1 o51e2_human OR51E2 experimental PASS 116 PDB 8F76 A 302 32 13 default view: extracellular side up None
+O1 o52e8_human OR52E8 experimental PASS 32 PDB 9WG4 R 144 20 10 orientation not determined None
+O1 o51b6_human OR51B6 AlphaFold model PASS 214 AlphaFold model (AlphaFold DB v6) A 312 32 13 default view: extracellular side up None
+O1 o52a1_human OR52A1 AlphaFold model PASS 213 AlphaFold model (AlphaFold DB v6) A 312 32 14 default view: extracellular side up None
+O1 o56a5_human OR56A5 AlphaFold model PASS 149 AlphaFold model (AlphaFold DB v6) A 313 35 15 default view: extracellular side up None
+O2 o5b21_human OR5B21 experimental not checkable None None None 23 None None None None
+O2 o10h5_human OR10H5 AlphaFold model PASS 177 AlphaFold model (AlphaFold DB v6) A 315 36 14 default view: extracellular side up None
+O2 or6k2_human OR6K2 AlphaFold model PASS 149 AlphaFold model (AlphaFold DB v6) A 324 35 13 default view: extracellular side up None
+O2 o10j5_human OR10J5 AlphaFold model PASS 191 AlphaFold model (AlphaFold DB v6) A 309 35 14 default view: extracellular side up None
+Other gp157_human GPR157 AlphaFold model PASS 103 AlphaFold model (AlphaFold DB v6) A 335 30 8 default view: extracellular side up None
+Other gp107_human GPR107 AlphaFold model PASS 105 AlphaFold model (AlphaFold DB v6) A 600 9 51 default view: extracellular side up None
+Other tpra1_human TPRA1 AlphaFold model PASS 78 AlphaFold model (AlphaFold DB v6) A 373 19 30 default view: extracellular side up None
+T2 t2r43_human TAS2R43 experimental PASS 131 PDB 9OXA R 284 20 18 default view: extracellular side up None
+T2 t2r16_human TAS2R16 experimental PASS 139 PDB 9K6L R 270 17 15 default view: extracellular side up None
+T2 t2r14_human TAS2R14 experimental PASS 126 PDB 8VY7 R 276 16 19 default view: extracellular side up None
+T2 t2r46_human TAS2R46 experimental PASS 125 PDB 9W0R R 271 11 18 default view: extracellular side up None
+T2 ta2r4_human TAS2R4 experimental PASS 139 PDB 25ST R 279 11 18 default view: extracellular side up None
+T2 t2r30_human TAS2R30 AlphaFold model PASS 171 AlphaFold model (AlphaFold DB v6) A 319 30 18 default view: extracellular side up None
+T2 t2r60_human TAS2R60 AlphaFold model PASS 175 AlphaFold model (AlphaFold DB v6) A 318 33 18 default view: extracellular side up None
+T2 ta2r1_human TAS2R1 AlphaFold model PASS 207 AlphaFold model (AlphaFold DB v6) A 299 31 18 default view: extracellular side up None
+V1 vn1r2_human VN1R2 AlphaFold model PASS 196 AlphaFold model (AlphaFold DB v6) A 395 26 27 default view: extracellular side up None
+V1 vn1r4_human VN1R4 AlphaFold model PASS 212 AlphaFold model (AlphaFold DB v6) A 301 31 26 default view: extracellular side up None
+V1 vn1r5_human VN1R5 AlphaFold model PASS 173 AlphaFold model (AlphaFold DB v6) A 357 51 20 default view: extracellular side up None
+Counter({('experimental', 'PASS'): 37, ('AlphaFold model', 'PASS'): 25, ('AlphaFold model', 'error'): 2, ('experimental', 'not checkable'): 1})

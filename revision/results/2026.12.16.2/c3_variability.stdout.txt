@@ -1,0 +1,16 @@
+measurements with a value and a paper: 218419; with a value and no paper (left out): 133204
+assay types with fewer than 30 triples are not tabulated: {'Other': 2}
+ALL TRIPLES WITH >= 2 PAPERS
+assay_type	triples_with_a_published_value	triples_with_2plus_papers	median_spread_log10	q1	q3	n_spread_gt_1	fraction_gt_1	wilson95_low	wilson95_high	median_sd_log10
+Ki	93253	2921	0.30	0.03	0.84	555	0.1900	0.1762	0.2046	0.191
+Kd	2977	87	0.40	0.14	0.83	16	0.1839	0.1165	0.2781	0.238
+IC50	46291	938	0.51	0.15	1.07	251	0.2676	0.2402	0.2968	0.318
+EC50	40993	1221	0.65	0.19	1.33	414	0.3391	0.3131	0.3661	0.396
+all	183514	5167	0.41	0.07	1.00	1236	0.2392	0.2278	0.2510	0.262
+WITHOUT TRIPLES WHOSE PAPERS REPORT THE IDENTICAL VALUE
+assay_type	triples_with_a_published_value	triples_with_2plus_papers	median_spread_log10	q1	q3	n_spread_gt_1	fraction_gt_1	wilson95_low	wilson95_high	median_sd_log10
+Ki	93253	2405	0.45	0.12	0.99	555	0.2308	0.2144	0.2480	0.283
+Kd	2977	82	0.41	0.16	0.86	16	0.1951	0.1238	0.2937	0.273
+IC50	46291	874	0.60	0.22	1.12	251	0.2872	0.2582	0.3181	0.353
+EC50	40993	1156	0.69	0.26	1.40	414	0.3581	0.3310	0.3862	0.431
+all	183514	4517	0.54	0.17	1.08	1236	0.2736	0.2608	0.2868	0.326

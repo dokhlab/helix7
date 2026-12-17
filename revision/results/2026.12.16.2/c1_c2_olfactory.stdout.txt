@@ -1,0 +1,105 @@
+{
+ "subset": "olfactory",
+ "receptors": 407,
+ "tieHandling": "average rank (scipy rankdata method='average'; scipy spearmanr)",
+ "componentTies": {
+  "literature": {
+   "distinctValues": 23,
+   "receptorsAtZero": 90
+  },
+  "ligands": {
+   "distinctValues": 3,
+   "receptorsAtZero": 405
+  },
+  "approvedDrugs": {
+   "distinctValues": 1,
+   "receptorsAtZero": 407
+  },
+  "structures": {
+   "distinctValues": 2,
+   "receptorsAtZero": 404
+  },
+  "disease": {
+   "distinctValues": 304,
+   "receptorsAtZero": 63
+  }
+ },
+ "scoreDistinctValues": 335,
+ "oneAtATimeSummary": {
+  "spearman": {
+   "median": 0.9999,
+   "min": 0.9558,
+   "max": 1.0,
+   "p5": 0.9602,
+   "p95": 1.0
+  },
+  "top50Overlap": {
+   "median": 49.5,
+   "min": 40.0,
+   "max": 50.0,
+   "p5": 40.45,
+   "p95": 50.0
+  }
+ }
+}
+{
+ "seed": 20270213,
+ "draws": 10000,
+ "concentration": 50.0,
+ "weightSd": {
+  "literature": 0.0634,
+  "ligands": 0.0563,
+  "approvedDrugs": 0.0559,
+  "structures": 0.0502,
+  "disease": 0.0499
+ },
+ "weightP5P95": {
+  "literature": [
+   0.2002,
+   0.4094
+  ],
+  "ligands": [
+   0.1149,
+   0.3002
+  ],
+  "approvedDrugs": [
+   0.1165,
+   0.2996
+  ],
+  "structures": [
+   0.0766,
+   0.2402
+  ],
+  "disease": [
+   0.0762,
+   0.24
+  ]
+ },
+ "spearman": {
+  "median": 0.9911,
+  "min": 0.8387,
+  "max": 1.0,
+  "p5": 0.9361,
+  "p95": 0.9997
+ },
+ "top50Overlap": {
+  "median": 44.0,
+  "min": 26.0,
+  "max": 50.0,
+  "p5": 37.0,
+  "p95": 49.0
+ },
+ "baselineTop50AlwaysInTop50": 13
+}
+component_a	component_b	n	spearman	ci95_low	ci95_high	p_value
+literature	ligands	407	0.0446	-0.0424	0.1512	0.369
+literature	approvedDrugs	407	nan	nan	nan	nan
+literature	structures	407	0.0614	-0.0360	0.1512	0.216
+literature	disease	407	0.0975	0.0012	0.1948	0.0494
+ligands	approvedDrugs	407	nan	nan	nan	nan
+ligands	structures	407	0.4057	-0.0070	1.0000	1.47e-17
+ligands	disease	407	-0.0018	-0.1250	0.1183	0.97
+approvedDrugs	structures	407	nan	nan	nan	nan
+approvedDrugs	disease	407	nan	nan	nan	nan
+structures	disease	407	0.1134	0.0474	0.1762	0.0221
+

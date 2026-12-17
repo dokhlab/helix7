@@ -1,0 +1,5 @@
+records 293233; with a source-record id only 68367; of these without id or URL 0
+  36269  https://pubchem.ncbi.nlm.nih.gov/bioassay/N#sid=N  sample 10: 10 returned 200
+  31123  https://www.ebi.ac.uk/chembl/api/data/activity/N.json  sample 10: 10 returned 200
+    685  https://www.ebi.ac.uk/chembl/api/data/mechanism/N.json  sample 10: 10 returned 200
+    290  https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=N  sample 10: 10 returned 200

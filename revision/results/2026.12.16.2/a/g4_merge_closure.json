@@ -1,0 +1,36 @@
+{
+ "sourceEntries": {
+  "GtoPdb": 4117,
+  "ChEMBL": 163252,
+  "PubChem": 52564
+ },
+ "sourceEntriesTotal": 219933,
+ "mechanismOnlyCompoundsAdded": 422,
+ "unionsByRule": {
+  "InChIKey": 27397,
+  "GtoPdb names the ChEMBL id": 28,
+  "PubChem titles the compound with the ChEMBL id (same connectivity, different stereo layer)": 1548,
+  "PubChem titles the compound with the ChEMBL id (different connectivity)": 45,
+  "normalized name, no structural conflict": 81
+ },
+ "unionsTotal": 29099,
+ "compoundsAfterIdentity": 191256,
+ "compoundsWithoutARecordInTheRelease": 551,
+ "compoundsInTheRelease": 190705,
+ "manifest": {
+  "compoundsAfterIdentity": 191256,
+  "compounds": 190705,
+  "unions": {
+   "GtoPdb names the ChEMBL id": 28,
+   "InChIKey": 27397,
+   "PubChem titles the compound with the ChEMBL id (different connectivity)": 45,
+   "PubChem titles the compound with the ChEMBL id (same connectivity, different stereo layer)": 1548,
+   "normalized name, no structural conflict": 81
+  },
+  "compoundEntries": {
+   "ChEMBL": 163252,
+   "GtoPdb": 4117,
+   "PubChem": 52564
+  }
+ }
+}

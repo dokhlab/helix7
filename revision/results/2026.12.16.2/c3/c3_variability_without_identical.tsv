@@ -1,0 +1,6 @@
+assay_type	triples_with_a_published_value	triples_with_2plus_papers	median_spread_log10	q1	q3	n_spread_gt_1	fraction_gt_1	wilson95_low	wilson95_high	median_sd_log10
+Ki	93253	2405	0.45	0.12	0.99	555	0.2308	0.2144	0.2480	0.283
+Kd	2977	82	0.41	0.16	0.86	16	0.1951	0.1238	0.2937	0.273
+IC50	46291	874	0.60	0.22	1.12	251	0.2872	0.2582	0.3181	0.353
+EC50	40993	1156	0.69	0.26	1.40	414	0.3581	0.3310	0.3862	0.431
+all	183514	4517	0.54	0.17	1.08	1236	0.2736	0.2608	0.2868	0.326

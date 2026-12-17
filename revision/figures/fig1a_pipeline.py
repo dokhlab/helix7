@@ -88,7 +88,7 @@ box(60, yf, 62, hf, "Per-source filters", [
 ], ORANGE)
 ym = yf - 6 - hm
 box(60, ym, 62, hm, "Merge", [
-    "identity: InChIKey, then name",
+    "identity: InChIKey, ChEMBL id, then name",
     "one record per receptor, compound, assay type",
     "action: only as annotated by the source",
     f"{f(mg['compounds'])} compounds in the release",

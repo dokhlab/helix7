@@ -1,0 +1,12 @@
+{
+ "release": "2026.12.16.2",
+ "pairs": 269704,
+ "flaggedGroups": 115,
+ "pairsInFlaggedGroups": 235,
+ "rate": 0.000871,
+ "byKind": {
+  "name is not a database id | an InChIKey is missing": 4,
+  "name is not a database id | different connectivity block": 31,
+  "name is not a database id | same connectivity block, different stereo or isotope layer": 80
+ }
+}

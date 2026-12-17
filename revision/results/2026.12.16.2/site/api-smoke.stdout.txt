@@ -1,0 +1,262 @@
+# Helix7 API smoke test  2026-12-17T00:23:58.440Z
+# app http://127.0.0.1:3000   database helix7-rev-db/helix7
+
+## index, release, redirect
+PASS  /api redirects to /api/v1
+PASS  /api/v1 returns 200 with { release, data }
+      release reported by the API: 2026.12.16.2; release in the database manifest: 2026.12.16.2
+PASS  release id is a non-empty string and equals the database manifest
+PASS  index lists endpoints
+PASS  index carries the upstream versions of the manifest
+      rate limit reported: 120/min, burst 120; limit default 100, max 1000
+PASS  /api/v1/release returns release, sources, counts equal to the database manifest
+
+## every endpoint: example request, envelope, headers
+PASS  /api/v1 -> 200, { release, data }, CORS, release header
+PASS  /api/v1/release -> 200, { release, data }, CORS, release header
+PASS  /api/v1/releases -> 200, list envelope, CORS, release header
+      total 3, returned 3
+PASS  /api/v1/receptors?class=A&tdl=Tclin&limit=5 -> 200, list envelope, CORS, release header
+      total 124, returned 5
+PASS  /api/v1/receptors/DRD2 -> 200, { release, data }, CORS, release header
+PASS  /api/v1/receptors/DRD2/records?assay_type=Ki&min_p=9&limit=5 -> 200, list envelope, CORS, release header
+      total 153, returned 5
+PASS  /api/v1/receptors/DRD2/structures -> 200, list envelope, CORS, release header
+      total 12, returned 12
+PASS  /api/v1/receptors/DRD2/diseases?limit=5 -> 200, list envelope, CORS, release header
+      total 25, returned 5
+PASS  /api/v1/receptors/DRD2/expression?limit=5 -> 200, list envelope, CORS, release header
+      total 51, returned 5
+PASS  /api/v1/receptors/DRD2/variants?limit=5 -> 200, list envelope, CORS, release header
+      total 178, returned 5
+PASS  /api/v1/receptors/DRD2/references?limit=5 -> 200, list envelope, CORS, release header
+      total 476, returned 5
+PASS  /api/v1/receptors/DRD2/residues?limit=5 -> 200, list envelope, CORS, release header
+      total 443, returned 5
+PASS  /api/v1/compounds?q=haloperidol&limit=5 -> 200, list envelope, CORS, release header
+      total 4, returned 4
+PASS  /api/v1/compounds/chembl%3ACHEMBL10 -> 200, { release, data }, CORS, release header
+PASS  /api/v1/records?receptor=DRD2&approved=true&limit=5 -> 200, list envelope, CORS, release header
+      total 136, returned 5
+PASS  /api/v1/references/372237 -> 200, { release, data }, CORS, release header
+PASS  /api/v1/openapi.json -> 200 JSON document, CORS, release header
+PASS  every example of a list returns at least one item (the examples are real)
+
+## pagination bounds and paging consistency (every list endpoint)
+PASS  /api/v1/releases: default 100, limit=1, limit=1000 ok; limit=1001, 0, abc, offset=-1, unknown and repeated parameter -> 400; offset=total -> empty; page 2 item = item 2
+PASS  /api/v1/receptors?class=A&tdl=Tclin: default 100, limit=1, limit=1000 ok; limit=1001, 0, abc, offset=-1, unknown and repeated parameter -> 400; offset=total -> empty; page 2 item = item 2
+PASS  /api/v1/receptors/DRD2/records?assay_type=Ki&min_p=9: default 100, limit=1, limit=1000 ok; limit=1001, 0, abc, offset=-1, unknown and repeated parameter -> 400; offset=total -> empty; page 2 item = item 2
+PASS  /api/v1/receptors/DRD2/structures: default 100, limit=1, limit=1000 ok; limit=1001, 0, abc, offset=-1, unknown and repeated parameter -> 400; offset=total -> empty; page 2 item = item 2
+PASS  /api/v1/receptors/DRD2/diseases: default 100, limit=1, limit=1000 ok; limit=1001, 0, abc, offset=-1, unknown and repeated parameter -> 400; offset=total -> empty; page 2 item = item 2
+PASS  /api/v1/receptors/DRD2/expression: default 100, limit=1, limit=1000 ok; limit=1001, 0, abc, offset=-1, unknown and repeated parameter -> 400; offset=total -> empty; page 2 item = item 2
+PASS  /api/v1/receptors/DRD2/variants: default 100, limit=1, limit=1000 ok; limit=1001, 0, abc, offset=-1, unknown and repeated parameter -> 400; offset=total -> empty; page 2 item = item 2
+PASS  /api/v1/receptors/DRD2/references: default 100, limit=1, limit=1000 ok; limit=1001, 0, abc, offset=-1, unknown and repeated parameter -> 400; offset=total -> empty; page 2 item = item 2
+PASS  /api/v1/receptors/DRD2/residues: default 100, limit=1, limit=1000 ok; limit=1001, 0, abc, offset=-1, unknown and repeated parameter -> 400; offset=total -> empty; page 2 item = item 2
+PASS  /api/v1/compounds?q=haloperidol: default 100, limit=1, limit=1000 ok; limit=1001, 0, abc, offset=-1, unknown and repeated parameter -> 400; offset=total -> empty; page 2 item = item 2
+PASS  /api/v1/records?receptor=DRD2&approved=true: default 100, limit=1, limit=1000 ok; limit=1001, 0, abc, offset=-1, unknown and repeated parameter -> 400; offset=total -> empty; page 2 item = item 2
+
+## TSV output
+PASS  /api/v1/releases: format=tsv is refused (endpoint is JSON only)
+PASS  /api/v1/receptors?class=A&tdl=Tclin&limit=5: TSV has a header and 5 rows of 18 columns, X-Total-Count = JSON total, Accept header gives the same
+PASS  /api/v1/receptors/DRD2/records?assay_type=Ki&min_p=9&limit=5: TSV has a header and 5 rows of 30 columns, X-Total-Count = JSON total, Accept header gives the same
+PASS  /api/v1/receptors/DRD2/structures: TSV has a header and 12 rows of 10 columns, X-Total-Count = JSON total, Accept header gives the same
+PASS  /api/v1/receptors/DRD2/diseases?limit=5: TSV has a header and 5 rows of 4 columns, X-Total-Count = JSON total, Accept header gives the same
+PASS  /api/v1/receptors/DRD2/expression?limit=5: TSV has a header and 5 rows of 3 columns, X-Total-Count = JSON total, Accept header gives the same
+PASS  /api/v1/receptors/DRD2/variants?limit=5: TSV has a header and 5 rows of 13 columns, X-Total-Count = JSON total, Accept header gives the same
+PASS  /api/v1/receptors/DRD2/references?limit=5: TSV has a header and 5 rows of 9 columns, X-Total-Count = JSON total, Accept header gives the same
+PASS  /api/v1/receptors/DRD2/residues?limit=5: TSV has a header and 5 rows of 5 columns, X-Total-Count = JSON total, Accept header gives the same
+PASS  /api/v1/compounds?q=haloperidol&limit=5: TSV has a header and 4 rows of 13 columns, X-Total-Count = JSON total, Accept header gives the same
+PASS  /api/v1/records?receptor=DRD2&approved=true&limit=5: TSV has a header and 5 rows of 30 columns, X-Total-Count = JSON total, Accept header gives the same
+PASS  format=tsv on a single-object endpoint -> 400
+PASS  format=xml -> 400
+
+## identifiers, 404 and 400
+PASS  receptor id, gene symbol and UniProt accession resolve to drd2_human in any letter case
+PASS  /receptors/DRD2 returns the stored document unchanged
+PASS  /api/v1/receptors/NOT_A_RECEPTOR -> 404 not_found
+PASS  /api/v1/receptors/NOT_A_RECEPTOR/records -> 404 not_found
+PASS  /api/v1/receptors/NOT_A_RECEPTOR/structures -> 404 not_found
+PASS  /api/v1/receptors/NOT_A_RECEPTOR/diseases -> 404 not_found
+PASS  /api/v1/receptors/NOT_A_RECEPTOR/expression -> 404 not_found
+PASS  /api/v1/receptors/NOT_A_RECEPTOR/variants -> 404 not_found
+PASS  /api/v1/receptors/NOT_A_RECEPTOR/references -> 404 not_found
+PASS  /api/v1/receptors/NOT_A_RECEPTOR/residues -> 404 not_found
+PASS  /api/v1/compounds/not-a-compound -> 404 not_found
+PASS  /api/v1/references/999999999 -> 404 not_found
+PASS  /api/v1/nosuchendpoint -> 404 not_found
+PASS  /api/v1/receptors/DRD2/nosuch -> 404 not_found
+PASS  /api/v1/receptors/DRD2/records/extra -> 404 not_found
+PASS  /api/v1/receptors?olfactory=maybe -> 400
+PASS  /api/v1/receptors?q= -> 400
+PASS  /api/v1/compounds?approved=2 -> 400
+PASS  /api/v1/compounds?inchikey=notakey -> 400
+PASS  /api/v1/compounds?chembl=54 -> 400
+PASS  /api/v1/compounds?pubchem=abc -> 400
+PASS  /api/v1/compounds?gtopdb=0 -> 400
+PASS  /api/v1/records?pmid=abc -> 400
+PASS  /api/v1/records?min_p=high -> 400
+PASS  /api/v1/records?min_p=9&max_p=5 -> 400
+PASS  /api/v1/records?receptor=NOT_A_RECEPTOR -> 400
+PASS  /api/v1/references/12abc -> 400
+PASS  /api/v1/receptors/DRD2/records?approved=yes -> 400
+PASS  /api/v1/receptors?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> 400
+PASS  /api/v1/receptors/DRD2?limit=5 -> 400
+PASS  a quote in q is data, not SQL: 200 with total 0
+PASS  q=% matches names containing a percent sign only (LIKE wildcards escaped)
+PASS  error responses (404, 400) carry the release header and CORS
+PASS  POST -> 405 with Allow header and error shape
+PASS  OPTIONS -> 204 with CORS headers
+PASS  HEAD -> 200 without a body
+
+## totals against direct SELECT COUNT(*)
+PASS  /api/v1/receptors: total 810 = COUNT(*) 810
+PASS  /api/v1/compounds: total 190705 = COUNT(*) 190705
+PASS  /api/v1/records: total 293233 = COUNT(*) 293233
+PASS  /api/v1/receptors/DRD2/records: total 8691 = COUNT(*) 8691
+PASS  DRD2 has records (the equality above is not 0 = 0)
+PASS  /api/v1/records?receptor=P14416: total 8691 = COUNT(*) 8691
+PASS  /api/v1/receptors?olfactory=true: total 407 = COUNT(*) 407
+PASS  /api/v1/receptors?olfactory=false&orphan=true: total 88 = COUNT(*) 88
+PASS  /api/v1/receptors?class=A: total 287 = COUNT(*) 287
+PASS  /api/v1/receptors?class=B1: total 15 = COUNT(*) 15
+PASS  /api/v1/receptors?class=B2: total 33 = COUNT(*) 33
+PASS  /api/v1/receptors?tdl=Tbio: total 448 = COUNT(*) 448
+PASS  /api/v1/receptors?tdl=Tchem: total 136 = COUNT(*) 136
+PASS  /api/v1/receptors?tdl=Tclin: total 162 = COUNT(*) 162
+PASS  /api/v1/receptors?tdl=Tdark: total 64 = COUNT(*) 64
+PASS  /api/v1/receptors?family=Dopamine%20receptors: total 5 = COUNT(*) 5
+PASS  /api/v1/compounds?approved=true: total 868 = COUNT(*) 868
+PASS  /api/v1/receptors/DRD2/records?assay_type=EC50: total 679 = COUNT(*) 679
+PASS  /api/v1/receptors/DRD2/records?assay_type=IC50: total 597 = COUNT(*) 597
+PASS  /api/v1/receptors/DRD2/records?assay_type=Kd: total 60 = COUNT(*) 60
+PASS  /api/v1/receptors/DRD2/records?assay_type=Ki: total 7317 = COUNT(*) 7317
+PASS  /api/v1/receptors/DRD2/records?assay_type=Mechanism: total 37 = COUNT(*) 37
+PASS  /api/v1/receptors/DRD2/records?assay_type=Other: total 1 = COUNT(*) 1
+PASS  /api/v1/receptors/DRD2/records?action=Agonist: total 191 = COUNT(*) 191
+PASS  /api/v1/receptors/DRD2/records?action=Antagonist: total 401 = COUNT(*) 401
+PASS  /api/v1/receptors/DRD2/records?action=Binding%20agent: total 331 = COUNT(*) 331
+PASS  /api/v1/receptors/DRD2/records?action=Inhibitor: total 48 = COUNT(*) 48
+PASS  /api/v1/receptors/DRD2/records?source=ChEMBL: total 7814 = COUNT(*) 7814
+PASS  /api/v1/receptors/DRD2/records?source=GtoPdb: total 64 = COUNT(*) 64
+PASS  /api/v1/receptors/DRD2/records?source=PubChem: total 813 = COUNT(*) 813
+PASS  /api/v1/receptors/DRD2/records?approved=true: total 136 = COUNT(*) 136
+PASS  /api/v1/receptors/DRD2/records?default_view=true: total 796 = COUNT(*) 796
+PASS  /api/v1/records?default_view=false: total 194858 = COUNT(*) 194858
+PASS  /api/v1/receptors/DRD2/records?min_p=8&max_p=9: total 968 = COUNT(*) 968
+PASS  /api/v1/receptors/DRD2/variants: total 178 = COUNT(*) 178
+PASS  /api/v1/receptors/DRD2/variants?significance=Benign%20%2F%20likely%20benign: total 102 = COUNT(*) 102
+PASS  /api/v1/receptors/DRD2/variants?significance=Conflicting: total 4 = COUNT(*) 4
+PASS  /api/v1/receptors/DRD2/variants?significance=Other: total 5 = COUNT(*) 5
+PASS  /api/v1/receptors/DRD2/variants?significance=Uncertain%20significance: total 67 = COUNT(*) 67
+PASS  min_p=9&approved=true: every returned record has pValue >= 9 and isApprovedDrug
+PASS  records of one receptor are ordered by p value, highest first, records without a value last
+PASS  DRD2 has records without a p value, so 'last' is exercised
+PASS  /records without receptor is ordered by record id
+PASS  /api/v1/records?compound=gtopdb%3A43: total 29 = COUNT(*) 29
+PASS  /compounds/gtopdb:43: lists 23 receptors, DRD2 among them, record counts sum to the compound's records
+PASS  /compounds?inchikey=CDMGBJANTYXAIV-UHFFFAOYSA-N: finds chembl:CHEMBL10; every hit carries the identifier
+PASS  /compounds?chembl=CHEMBL10: finds chembl:CHEMBL10; every hit carries the identifier
+PASS  /compounds?pubchem=83632: finds chembl:CHEMBL10602; every hit carries the identifier
+PASS  /compounds?gtopdb=1: finds gtopdb:1; every hit carries the identifier
+PASS  compound name search ignores letter case and finds haloperidol
+PASS  exact-match filters ignore letter case (source=chembl = source=ChEMBL, non-zero)
+PASS  DRD2 references: total 476 = referenceCount 476 of the stored document
+PASS  DRD2 references: the first items equal keyReferences of the stored document (same ranking rule)
+PASS  /records?pmid=31580666&receptor=DRD2: total 97 = nRecords 97; every record cites it
+PASS  /references/31580666 equals the stored reference
+PASS  DRD2 structures: total = structures + otherPdbEntries of the stored document; GPCRdb entries = structureCount
+PASS  OR6C76 structures: consensus constructs are labeled and not counted
+PASS  DRD2 coupling: every annotation names GtoPdb, a target id and a URL; no hand-curated source remains
+PASS  DRD2 coupling evidence: every laboratory row names its dataset and at least one paper
+PASS  DRD2 diseases and expression: totals = lengths of the stored lists, non-zero
+PASS  DRD2 residues: total 443 = sequence length 443; residues spell the stored sequence
+PASS  DRD2 residues carry generic numbers
+
+## documented fields cover the stored documents
+PASS  openapi.json is OpenAPI 3.1 with one path per endpoint
+PASS  openapi.json declares every parameter the index lists
+      bioactivities: stored keys not returned by the API: receptorStates; documented fields absent from all 3000 sampled documents: none
+PASS  /records: every documented field exists in the stored bioactivities documents (3000 sampled)
+      ligands: stored keys not returned by the API: otherInchiKeys, approvalRefs; documented fields absent from all 3000 sampled documents: none
+PASS  /compounds: every documented field exists in the stored ligands documents (3000 sampled)
+      variants: stored keys not returned by the API: _id, vcfAlso; documented fields absent from all 3000 sampled documents: none
+PASS  /receptors/{id}/variants: every documented field exists in the stored variants documents (3000 sampled)
+      refs: stored keys not returned by the API: _id; documented fields absent from all 3000 sampled documents: nRecords
+PASS  /receptors/{id}/references: every documented field exists in the stored refs documents (3000 sampled)
+
+## release archive and downloads
+PASS  /api/v1/releases lists at least one release with files
+PASS  the release served by the database is in the archive
+      release 2026.12.16.2: 21 files
+PASS  HEAD /download/2026.12.16.2/receptors.tsv: 200, Content-Length 89363 = index bytes 89363, attachment
+PASS  HEAD /download/2026.12.16.2/compounds.tsv.gz: 200, Content-Length 7335691 = index bytes 7335691, attachment
+PASS  HEAD /download/2026.12.16.2/records.tsv.gz: 200, Content-Length 13691920 = index bytes 13691920, attachment
+PASS  HEAD /download/2026.12.16.2/measurements.tsv.gz: 200, Content-Length 9102405 = index bytes 9102405, attachment
+PASS  HEAD /download/2026.12.16.2/references.tsv.gz: 200, Content-Length 500845 = index bytes 500845, attachment
+PASS  HEAD /download/2026.12.16.2/structures.tsv: 200, Content-Length 367331 = index bytes 367331, attachment
+PASS  HEAD /download/2026.12.16.2/diseases.tsv.gz: 200, Content-Length 158147 = index bytes 158147, attachment
+PASS  HEAD /download/2026.12.16.2/expression.tsv.gz: 200, Content-Length 169470 = index bytes 169470, attachment
+PASS  HEAD /download/2026.12.16.2/coupling.tsv: 200, Content-Length 296028 = index bytes 296028, attachment
+PASS  HEAD /download/2026.12.16.2/variants.tsv.gz: 200, Content-Length 2815401 = index bytes 2815401, attachment
+PASS  HEAD /download/2026.12.16.2/withheld_assay_constants_chembl.tsv.gz: 200, Content-Length 126447 = index bytes 126447, attachment
+PASS  HEAD /download/2026.12.16.2/withheld_assay_constants_pubchem.tsv.gz: 200, Content-Length 42648 = index bytes 42648, attachment
+PASS  HEAD /download/2026.12.16.2/withheld_review_quoted.tsv: 200, Content-Length 227864 = index bytes 227864, attachment
+PASS  HEAD /download/2026.12.16.2/withheld_non_human.tsv: 200, Content-Length 96920 = index bytes 96920, attachment
+PASS  HEAD /download/2026.12.16.2/withheld_unit_shift.tsv: 200, Content-Length 14181 = index bytes 14181, attachment
+PASS  HEAD /download/2026.12.16.2/withheld_out_of_range.tsv: 200, Content-Length 165 = index bytes 165, attachment
+PASS  HEAD /download/2026.12.16.2/chembl_not_read.tsv.gz: 200, Content-Length 2954481 = index bytes 2954481, attachment
+PASS  HEAD /download/2026.12.16.2/curated_excluded_measurements.tsv: 200, Content-Length 16076 = index bytes 16076, attachment
+PASS  HEAD /download/2026.12.16.2/curated_nonhuman_rule_exceptions.tsv: 200, Content-Length 424 = index bytes 424, attachment
+PASS  HEAD /download/2026.12.16.2/curated_not_reviews.tsv: 200, Content-Length 260 = index bytes 260, attachment
+PASS  HEAD /download/2026.12.16.2/helix7-2026.12.16.2.json.gz: 200, Content-Length 36251975 = index bytes 36251975, attachment
+PASS  GET /download/2026.12.16.2/withheld_out_of_range.tsv: 165 bytes, SHA-256 = index.json, Content-Type text/tab-separated-values; charset=utf-8
+PASS  GET /download/2026.12.16.2/curated_not_reviews.tsv: 260 bytes, SHA-256 = index.json, Content-Type text/tab-separated-values; charset=utf-8
+PASS  GET /download/2026.12.16.2/curated_nonhuman_rule_exceptions.tsv: 424 bytes, SHA-256 = index.json, Content-Type text/tab-separated-values; charset=utf-8
+PASS  /download/2026.12.16.2/..%2F..%2F..%2F..%2Fetc%2Fpasswd is refused  [status 404]
+PASS  /download/2026.12.16.2/%2e%2e%2f%2e%2e%2f%2e%2e%2fetc%2fpasswd is refused  [status 404]
+PASS  /download/2026.12.16.2/..%5c..%5c..%5cetc%5cpasswd is refused  [status 404]
+PASS  /download/2026.12.16.2/%252e%252e%252f%252e%252e%252fetc%252fpasswd is refused  [status 404]
+PASS  /download/2026.12.16.2/../../../../etc/passwd is refused  [status 404]
+PASS  /download/2026.12.16.2/..%2F2026.12.16.2%2Freceptors.tsv is refused  [status 404]
+PASS  /download/2026.12.16.2/.%2Freceptors.tsv is refused  [status 404]
+PASS  /download/2026.12.16.2/%2Fetc%2Fpasswd is refused  [status 404]
+PASS  /download/2026.12.16.2//etc/passwd is refused  [status 308 -> /download/2026.12.16.2/etc/passwd -> 404]
+PASS  /download/%2Fetc/passwd is refused  [status 404]
+PASS  /download/..%2F..%2Fetc/passwd is refused  [status 404]
+PASS  /download/../2026.12.16.2/receptors.tsv is refused  [status 404]
+PASS  /download/..%2F2026.12.16.2/receptors.tsv is refused  [status 404]
+PASS  /download/%2e%2e/receptors.tsv is refused  [status 404]
+PASS  /download/./receptors.tsv is refused  [status 404]
+PASS  /download/2026.12.16.2/receptors.tsv%00 is refused  [status 404]
+PASS  /download/2026.12.16.2/receptors.tsv%00.txt is refused  [status 404]
+PASS  /download/2026.12.16.2/receptors.tsv/ is refused  [status 308 -> /download/2026.12.16.2/receptors.tsv -> 200 (a listed file at its own address)]
+PASS  /download/2026.12.16.2/index.json is refused  [status 404]
+PASS  /download/2026.12.16.2/nosuchfile.tsv is refused  [status 404]
+PASS  /download/0000.00.00/receptors.tsv is refused  [status 404]
+PASS  /download/2026.12.16.2/RECEPTORS.TSVx is refused  [status 404]
+PASS  /download/2026.12.16.2/manifest.json is served (companion file)
+PASS  /download/2026.12.16.2/SHA256SUMS is served (companion file)
+PASS  /download/2026.12.16.2/README.txt is served (companion file)
+PASS  control: /etc/passwd exists in the app container, so a traversal would have had something to return
+
+## pages
+PASS  /download: 200, names the release, links every file with its SHA-256
+PASS  /download: shows every upstream source and version of index.json
+PASS  /download/2026.12.16.2: 200 with the file list
+PASS  /download/0000.00.00 (no such release) -> 404
+PASS  /releases: 200, lists every release of the archive
+PASS  Zenodo is mentioned on /releases and /download only when a release records a DOI (a DOI is recorded: false)
+PASS  /docs/api: 200 and documents every endpoint path of the index
+PASS  /docs/api: documents every parameter name of every endpoint
+PASS  /docs/api: states the rate limit and the page-size bounds the index reports, and the release served
+PASS  internal route /api/receptors?pageSize=2 still answers 200 JSON
+PASS  internal route /api/search?q=drd2 still answers 200 JSON
+PASS  internal route /api/tree still answers 200 JSON
+
+## rate limit
+      160 concurrent requests from one address: 120 served, 40 answered 429
+PASS  one address: about 120 requests are served, the rest get 429 with Retry-After and the error shape
+PASS  another address is not affected at the same moment
+PASS  the limit does not apply to pages
+
+# 219 passed, 0 failed, 0 skipped

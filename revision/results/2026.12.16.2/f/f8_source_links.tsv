@@ -1,0 +1,41 @@
+kind	record	source_record	url	http_status
+https://pubchem.ncbi.nlm.nih.gov/bioassay/N#sid=N	238950f4cad983233a72	PubChem AID 1963736 · SID 497645370	https://pubchem.ncbi.nlm.nih.gov/bioassay/1963736#sid=497645370	200
+https://pubchem.ncbi.nlm.nih.gov/bioassay/N#sid=N	cb75ae5d6f22be47b9ba	PubChem AID 1919954 · SID 485659489	https://pubchem.ncbi.nlm.nih.gov/bioassay/1919954#sid=485659489	200
+https://pubchem.ncbi.nlm.nih.gov/bioassay/N#sid=N	5f164a7ab6ff5875d575	PubChem AID 1796456 · SID 383540939	https://pubchem.ncbi.nlm.nih.gov/bioassay/1796456#sid=383540939	200
+https://pubchem.ncbi.nlm.nih.gov/bioassay/N#sid=N	ff21e96b27959496a741	PubChem AID 2061211 · SID 518299822	https://pubchem.ncbi.nlm.nih.gov/bioassay/2061211#sid=518299822	200
+https://pubchem.ncbi.nlm.nih.gov/bioassay/N#sid=N	f441f0132271fc6c7731	PubChem AID 1919283 · SID 479272006	https://pubchem.ncbi.nlm.nih.gov/bioassay/1919283#sid=479272006	200
+https://pubchem.ncbi.nlm.nih.gov/bioassay/N#sid=N	e66e5cfdc05ce17eb651	PubChem AID 1919745 · SID 485226116	https://pubchem.ncbi.nlm.nih.gov/bioassay/1919745#sid=485226116	200
+https://pubchem.ncbi.nlm.nih.gov/bioassay/N#sid=N	dd3f449f0f2ce26f75e1	PubChem AID 1801884 · SID 317223079	https://pubchem.ncbi.nlm.nih.gov/bioassay/1801884#sid=317223079	200
+https://pubchem.ncbi.nlm.nih.gov/bioassay/N#sid=N	491f573f940edeb0eb16	PubChem AID 2061466 · SID 518817968	https://pubchem.ncbi.nlm.nih.gov/bioassay/2061466#sid=518817968	200
+https://pubchem.ncbi.nlm.nih.gov/bioassay/N#sid=N	747f40312bfe22f510ce	PubChem AID 1963925 · SID 503273041	https://pubchem.ncbi.nlm.nih.gov/bioassay/1963925#sid=503273041	200
+https://pubchem.ncbi.nlm.nih.gov/bioassay/N#sid=N	1ccafe2bb3f775ee6080	PubChem AID 1802350 · SID 329586743	https://pubchem.ncbi.nlm.nih.gov/bioassay/1802350#sid=329586743	200
+https://www.ebi.ac.uk/chembl/api/data/activity/N.json	a26199b144f6e88d0933	ChEMBL activity 3937390 · assay CHEMBL1614361 · document CHEMBL1201862	https://www.ebi.ac.uk/chembl/api/data/activity/3937390.json	200
+https://www.ebi.ac.uk/chembl/api/data/activity/N.json	f10e28587ea81b3ec7ea	ChEMBL activity 3924974 · assay CHEMBL1614361 · document CHEMBL1201862	https://www.ebi.ac.uk/chembl/api/data/activity/3924974.json	200
+https://www.ebi.ac.uk/chembl/api/data/activity/N.json	b3a9b68ea013b89d4a3d	ChEMBL activity 4940626 · assay CHEMBL1614052 · document CHEMBL1201862	https://www.ebi.ac.uk/chembl/api/data/activity/4940626.json	200
+https://www.ebi.ac.uk/chembl/api/data/activity/N.json	0d721fd17b14767ebc69	ChEMBL activity 5410687 · assay CHEMBL1738164 · document CHEMBL1201862	https://www.ebi.ac.uk/chembl/api/data/activity/5410687.json	200
+https://www.ebi.ac.uk/chembl/api/data/activity/N.json	7c0081803015f29d13e7	ChEMBL activity 3939317 · assay CHEMBL1614361 · document CHEMBL1201862	https://www.ebi.ac.uk/chembl/api/data/activity/3939317.json	200
+https://www.ebi.ac.uk/chembl/api/data/activity/N.json	8691c6e60a3763e8f783	ChEMBL activity 5024410 · assay CHEMBL1613930 · document CHEMBL1201862	https://www.ebi.ac.uk/chembl/api/data/activity/5024410.json	200
+https://www.ebi.ac.uk/chembl/api/data/activity/N.json	e654d93793fd70ceca39	ChEMBL activity 3938081 · assay CHEMBL1614361 · document CHEMBL1201862	https://www.ebi.ac.uk/chembl/api/data/activity/3938081.json	200
+https://www.ebi.ac.uk/chembl/api/data/activity/N.json	51def43f3d2b0805c28a	ChEMBL activity 3936150 · assay CHEMBL1614361 · document CHEMBL1201862	https://www.ebi.ac.uk/chembl/api/data/activity/3936150.json	200
+https://www.ebi.ac.uk/chembl/api/data/activity/N.json	d104bded51691e1fed4f	ChEMBL activity 3919839 · assay CHEMBL1614361 · document CHEMBL1201862	https://www.ebi.ac.uk/chembl/api/data/activity/3919839.json	200
+https://www.ebi.ac.uk/chembl/api/data/activity/N.json	9a05a3773695d31d8854	ChEMBL activity 5664582 · assay CHEMBL1614165 · document CHEMBL1201862	https://www.ebi.ac.uk/chembl/api/data/activity/5664582.json	200
+https://www.ebi.ac.uk/chembl/api/data/mechanism/N.json	98d2b3f20785a569b9a9	ChEMBL mechanism 4922 · target CHEMBL233 (single protein)	https://www.ebi.ac.uk/chembl/api/data/mechanism/4922.json	200
+https://www.ebi.ac.uk/chembl/api/data/mechanism/N.json	77c30ba1d75e964a5681	ChEMBL mechanism 6324 · target CHEMBL2096904 (protein family)	https://www.ebi.ac.uk/chembl/api/data/mechanism/6324.json	200
+https://www.ebi.ac.uk/chembl/api/data/mechanism/N.json	10e160fe5fd8ac43dc6d	ChEMBL mechanism 605 · target CHEMBL224 (single protein)	https://www.ebi.ac.uk/chembl/api/data/mechanism/605.json	200
+https://www.ebi.ac.uk/chembl/api/data/mechanism/N.json	f7c4f0aa504f7b60ba37	ChEMBL mechanism 4978 · target CHEMBL217 (single protein)	https://www.ebi.ac.uk/chembl/api/data/mechanism/4978.json	200
+https://www.ebi.ac.uk/chembl/api/data/mechanism/N.json	fbf18716392b91ca38c8	ChEMBL mechanism 319 · target CHEMBL213 (single protein)	https://www.ebi.ac.uk/chembl/api/data/mechanism/319.json	200
+https://www.ebi.ac.uk/chembl/api/data/mechanism/N.json	a28583b725506c01c1f0	ChEMBL mechanism 5053 · target CHEMBL214 (single protein)	https://www.ebi.ac.uk/chembl/api/data/mechanism/5053.json	200
+https://www.ebi.ac.uk/chembl/api/data/mechanism/N.json	dff82adedd801d17a990	ChEMBL mechanism 4472 · target CHEMBL3559689 (single protein)	https://www.ebi.ac.uk/chembl/api/data/mechanism/4472.json	200
+https://www.ebi.ac.uk/chembl/api/data/mechanism/N.json	a3d867583cb4d58f0ce5	ChEMBL mechanism 9118 · target CHEMBL233 (single protein)	https://www.ebi.ac.uk/chembl/api/data/mechanism/9118.json	200
+https://www.ebi.ac.uk/chembl/api/data/mechanism/N.json	39296d181252cdb46961	ChEMBL mechanism 1997 · target CHEMBL2331074 (protein family)	https://www.ebi.ac.uk/chembl/api/data/mechanism/1997.json	200
+https://www.ebi.ac.uk/chembl/api/data/mechanism/N.json	eafb340adb6935aaacd6	ChEMBL mechanism 1147 · target CHEMBL2095158 (protein family)	https://www.ebi.ac.uk/chembl/api/data/mechanism/1147.json	200
+https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=N	9eeb76fcddb7e99cfffd	GtoPdb ligand 7824	https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=7824	200
+https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=N	3decc1bd5685c514f68a	GtoPdb ligand 764	https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=764	200
+https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=N	476c150cb90e66121d1c	GtoPdb ligand 3622	https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=3622	200
+https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=N	c5c7d58260389605057e	GtoPdb ligand 470	https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=470	200
+https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=N	d668d00fe75d375d8dab	GtoPdb ligand 3771	https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=3771	200
+https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=N	5c743c35ba0d9a5a4a7b	GtoPdb ligand 7678	https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=7678	200
+https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=N	f2721c3686d7af90f9a8	GtoPdb ligand 3919	https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=3919	200
+https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=N	feef4c64a78550ac6261	GtoPdb ligand 3786	https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=3786	200
+https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=N	be939310360ca9662937	GtoPdb ligand 836	https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=836	200
+https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=N	151aeab2f0f23fd73023	GtoPdb ligand 14320	https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=14320	200

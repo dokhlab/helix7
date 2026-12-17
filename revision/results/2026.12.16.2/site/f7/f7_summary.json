@@ -1,0 +1,230 @@
+[
+ {
+  "view": "/",
+  "note": 35
+ },
+ {
+  "view": "/browse",
+  "note": 183
+ },
+ {
+  "view": "/browse?class=A",
+  "note": 182
+ },
+ {
+  "view": "/classes",
+  "note": 16
+ },
+ {
+  "view": "/tree",
+  "note": 19
+ },
+ {
+  "view": "/download",
+  "record": 73
+ },
+ {
+  "view": "/releases",
+  "record": 55
+ },
+ {
+  "view": "/receptor/drd2_human [Overview]",
+  "note": 20,
+  "link": 28
+ },
+ {
+  "view": "/receptor/drd2_human [Structure10]",
+  "note": 48,
+  "tab": 1,
+  "link": 18
+ },
+ {
+  "view": "/receptor/drd2_human [Expression]",
+  "note": 27,
+  "link": 8
+ },
+ {
+  "view": "/receptor/drd2_human [Pharmacology8013]",
+  "note": 25,
+  "tab": 1,
+  "link": 852
+ },
+ {
+  "view": "/receptor/drd2_human [Disease & variants25]",
+  "note": 30,
+  "tab": 1,
+  "link": 8
+ },
+ {
+  "view": "/receptor/drd2_human [References476]",
+  "note": 4,
+  "tab": 1,
+  "link": 655
+ },
+ {
+  "view": "/receptor/adrb2_human [Overview]",
+  "note": 20,
+  "link": 35
+ },
+ {
+  "view": "/receptor/adrb2_human [Structure135]",
+  "note": 48,
+  "tab": 1,
+  "link": 146
+ },
+ {
+  "view": "/receptor/adrb2_human [Expression]",
+  "note": 27,
+  "link": 8
+ },
+ {
+  "view": "/receptor/adrb2_human [Pharmacology1536]",
+  "note": 22,
+  "tab": 1,
+  "link": 463
+ },
+ {
+  "view": "/receptor/adrb2_human [Disease & variants25]",
+  "note": 29,
+  "tab": 1,
+  "link": 8
+ },
+ {
+  "view": "/receptor/adrb2_human [References146]",
+  "note": 4,
+  "tab": 1,
+  "link": 666
+ },
+ {
+  "view": "/receptor/o51g2_human [Overview]",
+  "note": 18,
+  "link": 6
+ },
+ {
+  "view": "/receptor/o51g2_human [Structure]",
+  "note": 44,
+  "link": 7
+ },
+ {
+  "view": "/receptor/o51g2_human [Expression]",
+  "note": 27,
+  "link": 6
+ },
+ {
+  "view": "/receptor/o51g2_human [Pharmacology]",
+  "note": 2,
+  "link": 6
+ },
+ {
+  "view": "/receptor/o51g2_human [Disease & variants7]",
+  "note": 15,
+  "tab": 1,
+  "link": 6
+ },
+ {
+  "view": "/receptor/o51g2_human [References0]",
+  "note": 2,
+  "tab": 1,
+  "link": 6
+ },
+ {
+  "view": "/receptor/o6c76_human [Overview]",
+  "note": 18,
+  "link": 6
+ },
+ {
+  "view": "/receptor/o6c76_human [Structure]",
+  "note": 46,
+  "link": 10
+ },
+ {
+  "view": "/receptor/o6c76_human [Expression]",
+  "note": 27,
+  "link": 6
+ },
+ {
+  "view": "/receptor/o6c76_human [Pharmacology]",
+  "note": 2,
+  "link": 6
+ },
+ {
+  "view": "/receptor/o6c76_human [Disease & variants3]",
+  "note": 11,
+  "tab": 1,
+  "link": 6
+ },
+ {
+  "view": "/receptor/o6c76_human [References0]",
+  "note": 2,
+  "tab": 1,
+  "link": 6
+ },
+ {
+  "view": "/receptor/gpr3_human [Overview]",
+  "note": 17,
+  "link": 9
+ },
+ {
+  "view": "/receptor/gpr3_human [Structure9]",
+  "note": 44,
+  "tab": 1,
+  "link": 17
+ },
+ {
+  "view": "/receptor/gpr3_human [Expression]",
+  "note": 26,
+  "link": 8
+ },
+ {
+  "view": "/receptor/gpr3_human [Pharmacology36]",
+  "note": 13,
+  "tab": 1,
+  "link": 208
+ },
+ {
+  "view": "/receptor/gpr3_human [Disease & variants25]",
+  "note": 28,
+  "tab": 1,
+  "link": 19
+ },
+ {
+  "view": "/receptor/gpr3_human [References4]",
+  "note": 2,
+  "tab": 1,
+  "link": 32
+ },
+ {
+  "view": "/receptor/glp1r_human [Overview]",
+  "note": 19,
+  "link": 22
+ },
+ {
+  "view": "/receptor/glp1r_human [Structure60]",
+  "note": 48,
+  "tab": 1,
+  "link": 70
+ },
+ {
+  "view": "/receptor/glp1r_human [Expression]",
+  "note": 26,
+  "link": 8
+ },
+ {
+  "view": "/receptor/glp1r_human [Pharmacology2434]",
+  "note": 21,
+  "tab": 1,
+  "link": 586
+ },
+ {
+  "view": "/receptor/glp1r_human [Disease & variants25]",
+  "note": 28,
+  "tab": 1,
+  "link": 10
+ },
+ {
+  "view": "/receptor/glp1r_human [References91]",
+  "note": 2,
+  "tab": 1,
+  "link": 558
+ }
+]

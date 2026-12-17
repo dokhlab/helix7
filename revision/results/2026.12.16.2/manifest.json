@@ -1,0 +1,1764 @@
+{
+ "counts": {
+  "approvedDrugCount": 868,
+  "approvedDrugsActingOnAReceptor": 622,
+  "bioactivityCount": 293233,
+  "byClass": [
+   {
+    "classCode": "A",
+    "count": 287,
+    "label": "Class A \u00b7 Rhodopsin"
+   },
+   {
+    "classCode": "B1",
+    "count": 15,
+    "label": "Class B1 \u00b7 Secretin"
+   },
+   {
+    "classCode": "B2",
+    "count": 33,
+    "label": "Class B2 \u00b7 Adhesion"
+   },
+   {
+    "classCode": "C",
+    "count": 22,
+    "label": "Class C \u00b7 Glutamate"
+   },
+   {
+    "classCode": "F",
+    "count": 11,
+    "label": "Class F \u00b7 Frizzled"
+   },
+   {
+    "classCode": "T2",
+    "count": 25,
+    "label": "Class T2 \u00b7 Taste 2"
+   },
+   {
+    "classCode": "V1",
+    "count": 5,
+    "label": "Class V1 \u00b7 Vomeronasal"
+   },
+   {
+    "classCode": "O1",
+    "count": 57,
+    "label": "Class O1 \u00b7 Odorant (fish-like)"
+   },
+   {
+    "classCode": "O2",
+    "count": 350,
+    "label": "Class O2 \u00b7 Odorant (tetrapod)"
+   },
+   {
+    "classCode": "Other",
+    "count": 5,
+    "label": "Unclassified"
+   }
+  ],
+  "byTdl": {
+   "Tbio": 448,
+   "Tchem": 136,
+   "Tclin": 162,
+   "Tdark": 64
+  },
+  "computedAt": "2026-12-16T23:25:59.668445+00:00",
+  "diseaseCount": 2450,
+  "distinctPdbEntries": 2287,
+  "ligandCount": 190705,
+  "ligandsBySources": {
+   "ChEMBL": 134432,
+   "ChEMBL + PubChem": 26888,
+   "GtoPdb": 2163,
+   "GtoPdb + ChEMBL": 1548,
+   "GtoPdb + ChEMBL + PubChem": 240,
+   "GtoPdb + PubChem": 8,
+   "PubChem": 25426
+  },
+  "nonOlfactoryCount": 403,
+  "olfactoryCount": 407,
+  "orphanCount": 88,
+  "quantitativeAssayCount": 291141,
+  "quantitativeByReferenceKind": {
+   "DOI": 4528,
+   "PubMed": 178372,
+   "patent": 40691,
+   "source record": 67550
+  },
+  "receptorCount": 810,
+  "receptorsWithDisease": 740,
+  "receptorsWithExpression": 745,
+  "receptorsWithLigands": 308,
+  "receptorsWithStructure": 264,
+  "receptorsWithVariants": 758,
+  "recordsWithAssignedAction": 39542,
+  "referencedAssayCount": 179647,
+  "structureCount": 2273,
+  "tissueCount": 51
+ },
+ "release": {
+  "builtAt": "2026-12-16T23:26:07.044745+00:00",
+  "gitCommit": "34a25be",
+  "id": "2026.12.16.2",
+  "license": "CC BY-SA 4.0"
+ },
+ "reports": {
+  "chemblFilter": {
+   "activitiesOfKeptTypes": 749440,
+   "dropped": {
+    "ChEMBL potential duplicate of an earlier report": 27326,
+    "homologous protein assayed (confidence score below 9)": 92965,
+    "mutant receptor (assay variant)": 1735,
+    "not an exact value with a pChEMBL": 305878,
+    "value shared across molecules of one assay (assay constant)": 17871
+   },
+   "kept": 303665,
+   "sharedValueRule": {
+    "assays": 303,
+    "groups": 350,
+    "minFraction": 0.25,
+    "minMolecules": 5,
+    "smallFraction": 0.5,
+    "smallMin": 3
+   },
+   "targetsWithActivities": 279,
+   "targetsWithActivitiesButNoKeptMeasurement": {
+    "ACKR2": 7,
+    "CCRL2": 173,
+    "GHRHR": 1,
+    "GPR135": 1,
+    "GPR143": 1,
+    "GPR37L1": 1,
+    "MRGPRX3": 1,
+    "TRHR": 302
+   },
+   "targetsWithKeptMeasurement": 271
+  },
+  "chemblMapping": {
+   "absent": 440,
+   "absentNonOlfactory": [
+    "ACKR4",
+    "ADGRB1",
+    "ADGRB2",
+    "ADGRB3",
+    "ADGRE1",
+    "ADGRE2",
+    "ADGRE3",
+    "ADGRE4P",
+    "ADGRG4",
+    "ADGRG7",
+    "ADGRL1",
+    "ADGRL2",
+    "ADGRL3",
+    "ADGRV1",
+    "CELSR1",
+    "CELSR2",
+    "CELSR3",
+    "FZD3",
+    "FZD6",
+    "GPR137",
+    "GPR179",
+    "GPR33",
+    "GPR42",
+    "NPY6R",
+    "OPN1MW",
+    "OPN1SW",
+    "OPN4",
+    "RRH",
+    "TAAR3P",
+    "TAS1R1",
+    "TPRA1",
+    "VN1R1",
+    "VN1R2",
+    "VN1R3",
+    "VN1R4",
+    "VN1R5"
+   ],
+   "accessions": 810,
+   "ambiguous": [],
+   "oneSingleProteinHumanTarget": 370,
+   "policy": "A receptor is linked to ChEMBL only when its UniProt accession is a component of exactly one SINGLE PROTEIN Homo sapiens target. Ambiguous accessions are not linked; absent ones carry no ChEMBL data."
+  },
+  "coupling": {
+   "gtopdbPrimaryAssignments": 303,
+   "gtopdbSecondaryAssignments": 79,
+   "laboratoryRowsKept": 398,
+   "laboratoryRowsWithoutAPaperAtGproteinDb": 30,
+   "receptorsWithAnyCoupling": 301,
+   "receptorsWithGtoPdbAnnotation": 249,
+   "receptorsWithLaboratoryDataOnly": 52,
+   "reference": "GtoPdb assignments link the GtoPdb target page; a laboratory row carries the paper GproteinDb lists for it, and says so when GproteinDb lists none",
+   "source": "https://gproteindb.org/signprot/couplings",
+   "tableReceptors": 302,
+   "tableReceptorsNotInHelix7": 1,
+   "tableRows": 948,
+   "tableRowsByDataset": {
+    "Bouvier-GEMTA-agonist": 96,
+    "GproteinDb": 300,
+    "GtoPdb": 250,
+    "Inoue-NanoBiT-G-agonist": 8,
+    "Inoue-TGF\ud835\udefc-agonist": 62,
+    "Lambert-RGB-GDP-agonist": 27,
+    "Lambert-RGB-GDP-constitutive": 87,
+    "Martemyanov-FreeG\u03b2\u03b3-Nluc-agonist": 114,
+    "Roth-TRUPATH-agonist": 4
+   },
+   "tableRowsSkipped": {}
+  },
+  "gpcrdb": {
+   "byClass": {
+    "A": 287,
+    "B1": 15,
+    "B2": 33,
+    "C": 22,
+    "F": 11,
+    "O1": 57,
+    "O2": 350,
+    "Other": 5,
+    "T2": 25,
+    "V1": 5
+   },
+   "isoformAccessions": {
+    "CRHR1": "P34998-2"
+   },
+   "orphans": 88,
+   "receptors": 810,
+   "receptorsWithStructure": 271,
+   "structures": 2287,
+   "withoutFamilyNode": []
+  },
+  "hpa": {
+   "receptorsWithEnsemblIdButNoHpaRow": [
+    "GPR179",
+    "OR10J3",
+    "OR10J4",
+    "OR11H7",
+    "OR12D1",
+    "OR2T1",
+    "OR2T4",
+    "OR2T7",
+    "OR4C45",
+    "OR52E1",
+    "OR5AL1",
+    "OR5T2",
+    "OR5T3",
+    "OR8U9",
+    "OR9G4",
+    "VN1R5"
+   ],
+   "receptorsWithExpression": 745,
+   "receptorsWithoutEnsemblId": [
+    "ADGRD2",
+    "ADGRE4P",
+    "ADGRF2",
+    "NPY6R",
+    "OR10AC1",
+    "OR10R2",
+    "OR10S1",
+    "OR11G2",
+    "OR11H1",
+    "OR11H2",
+    "OR11H4",
+    "OR13C3",
+    "OR13C7",
+    "OR13D1",
+    "OR1D4",
+    "OR1E3",
+    "OR1P1",
+    "OR1S1",
+    "OR1S2",
+    "OR2AK2",
+    "OR3A2",
+    "OR3A3",
+    "OR4A15",
+    "OR4A8",
+    "OR4E2",
+    "OR4F4",
+    "OR4F5",
+    "OR4K3",
+    "OR4Q2",
+    "OR4Q3",
+    "OR51H1",
+    "OR51J1",
+    "OR51V1",
+    "OR52I2",
+    "OR52P1",
+    "OR56A1",
+    "OR5AC1",
+    "OR5G3",
+    "OR5H8",
+    "OR6K6",
+    "OR8G5",
+    "OR8J2",
+    "OR8S1",
+    "OR8U8",
+    "OR9G9",
+    "OR9K2",
+    "TAAR3P",
+    "TAS2R45",
+    "VN1R3"
+   ],
+   "tissueNames": [
+    "adipose tissue",
+    "adrenal gland",
+    "amygdala",
+    "appendix",
+    "basal ganglia",
+    "blood vessel",
+    "bone marrow",
+    "breast",
+    "cerebellum",
+    "cerebral cortex",
+    "cervix",
+    "choroid plexus",
+    "colon",
+    "duodenum",
+    "endometrium",
+    "epididymis",
+    "esophagus",
+    "fallopian tube",
+    "gallbladder",
+    "heart muscle",
+    "hippocampal formation",
+    "hypothalamus",
+    "kidney",
+    "liver",
+    "lung",
+    "lymph node",
+    "midbrain",
+    "ovary",
+    "pancreas",
+    "parathyroid gland",
+    "pituitary gland",
+    "placenta",
+    "prostate",
+    "rectum",
+    "retina",
+    "salivary gland",
+    "seminal vesicle",
+    "skeletal muscle",
+    "skin",
+    "small intestine",
+    "smooth muscle",
+    "spinal cord",
+    "spleen",
+    "stomach",
+    "testis",
+    "thymus",
+    "thyroid gland",
+    "tongue",
+    "tonsil",
+    "urinary bladder",
+    "vagina"
+   ],
+   "tissues": 51,
+   "tissuesWithoutOrganSystem": []
+  },
+  "merge": {
+   "actionBySource": {
+    "ChEMBL activity": 25816,
+    "ChEMBL mechanism": 893,
+    "GtoPdb": 6812,
+    "Not annotated": 236183
+   },
+   "actionConflictGtoPdbVsChEMBL": 387,
+   "actionConflictPairs": 1227,
+   "beforeMerge": {
+    "compoundEntries": {
+     "ChEMBL": 163252,
+     "GtoPdb": 4117,
+     "PubChem": 52564
+    },
+    "measurements": {
+     "ChEMBL": 303665,
+     "GtoPdb": 7995,
+     "PubChem": 94823
+    },
+    "quantitativeMeasurements": {
+     "ChEMBL": 303665,
+     "GtoPdb": 5764,
+     "PubChem": 94822
+    }
+   },
+   "compoundReceptorPairsOutsideDefaultView": 183964,
+   "compounds": 190705,
+   "compoundsAfterIdentity": 191256,
+   "compoundsBySources": {
+    "ChEMBL": 134432,
+    "ChEMBL + PubChem": 26888,
+    "GtoPdb": 2163,
+    "GtoPdb + ChEMBL": 1548,
+    "GtoPdb + ChEMBL + PubChem": 240,
+    "GtoPdb + PubChem": 8,
+    "PubChem": 25426
+   },
+   "compoundsWithSeveralEntriesOfOneSource": {
+    "severalChemblMolecules": 14,
+    "severalGtoPdbLigands": 144,
+    "severalPubchemCids": 0
+   },
+   "crossDatabaseCopiesByRule": {
+    "same PubMed id": 2199,
+    "same value, one copy without a publication": 48577
+   },
+   "crossDatabaseCopiesCollapsed": 50776,
+   "curatedRuleExceptions": {
+    "nonHumanRuleAssays": [
+     "CHEMBL5732383",
+     "CHEMBL5735741"
+    ],
+    "notReviews": [
+     "36001775"
+    ]
+   },
+   "defaultViewOtherCompoundsPerReceptor": 500,
+   "flaggedDiffersFromOtherDocuments": 9,
+   "identity": {
+    "nameCollisionExamples": [
+     {
+      "entries": [
+       "gtopdb:482",
+       "gtopdb:500"
+      ],
+      "inchiKeys": [
+       "DUOOAUBZMQZYLO-STTHPYEQSA-N",
+       "MIQRUWUVLIWVAW-STTHPYEQSA-N"
+      ],
+      "name": "125ibe2254"
+     },
+     {
+      "entries": [
+       "pubchem:171744701",
+       "pubchem:171744966"
+      ],
+      "inchiKeys": [
+       "LZQXMDMSWVEBBF-QHCPKHFHSA-N",
+       "UGLXFOBNQFQDIO-QHCPKHFHSA-N"
+      ],
+      "name": "17amino2furan2yl"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL12620",
+       "gtopdb:1268",
+       "pubchem:91613"
+      ],
+      "inchiKeys": [
+       "XDKYTXBAVJELDQ-UHFFFAOYSA-N",
+       "ZGUKXHGPXOTTSU-UHFFFAOYSA-N"
+      ],
+      "name": "2methylhistamine"
+     },
+     {
+      "entries": [
+       "pubchem:175664146",
+       "pubchem:175664147"
+      ],
+      "inchiKeys": [
+       "WARVXMRLGPSATE-FXKCRDBRSA-N",
+       "WARVXMRLGPSATE-OSQRPVIASA-N"
+      ],
+      "name": "31s2s124s334ethyl1hydroxyethylphosphoryl3methylaminophenyl2oxoimidazol1yl24fluoro35dimethylphenyl4methyl67dihydro4hpyrazolo43cpyridine5carbonyl5oxan4ylindol1yl2methylcyclopropyl4h124oxadiazol5one"
+     },
+     {
+      "entries": [
+       "pubchem:1614",
+       "pubchem:3046161",
+       "pubchem:3050061"
+      ],
+      "inchiKeys": [
+       "NGBBVGZWCFBOGO-SSDOTTSWSA-N",
+       "NGBBVGZWCFBOGO-UHFFFAOYSA-N",
+       "NGBBVGZWCFBOGO-ZETCQYMHSA-N"
+      ],
+      "name": "34methylenedioxyamphetamine"
+     },
+     {
+      "entries": [
+       "pubchem:86674265",
+       "pubchem:86674271"
+      ],
+      "inchiKeys": [
+       "GNFVKVXPCKCYQR-UHFFFAOYSA-N",
+       "IVRRFYBPBKOHFY-UHFFFAOYSA-N"
+      ],
+      "name": "353chloro224dichloro11biphenyl4ylaminomethyl5trifluoromethylphenylpicolinamidopropanoicacid"
+     },
+     {
+      "entries": [
+       "pubchem:71059981",
+       "pubchem:71060020"
+      ],
+      "inchiKeys": [
+       "SINCGEYOGRFOGP-UHFFFAOYSA-N",
+       "ZRRGPWOAPPVWHX-UHFFFAOYSA-N"
+      ],
+      "name": "355chloro224dichloro11biphenyl4ylaminomethylphenylpicolinamidopropanoicacid"
+     },
+     {
+      "entries": [
+       "gtopdb:531",
+       "gtopdb:5387"
+      ],
+      "inchiKeys": [
+       "UMQUQWCJKFOUGV-UHFFFAOYSA-N",
+       "UMQUQWCJKFOUGV-VIFPVBQESA-N"
+      ],
+      "name": "3hcgp12177"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL360785",
+       "gtopdb:1891"
+      ],
+      "inchiKeys": [
+       "BHMBVRSPMRCCGG-IAVHXZOJSA-N",
+       "BHMBVRSPMRCCGG-OUTUXVNYSA-N"
+      ],
+      "name": "3hpgd2"
+     },
+     {
+      "entries": [
+       "pubchem:25182622",
+       "pubchem:25182758"
+      ],
+      "inchiKeys": [
+       "JQIKJVHTIFJVJZ-UHFFFAOYSA-N",
+       "UDFOJJYFSUBZEJ-UHFFFAOYSA-N"
+      ],
+      "name": "6cyclohexylmethylaminon4hydroxyphenylpyrimidine4carboxamide"
+     },
+     {
+      "entries": [
+       "pubchem:171744690",
+       "pubchem:171744819"
+      ],
+      "inchiKeys": [
+       "GYGLEHDBCXYHCX-ACBHZAAOSA-N",
+       "UGPYGXBIFFBGST-ACBHZAAOSA-N"
+      ],
+      "name": "87amino2furan2yl"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL1621",
+       "gtopdb:67"
+      ],
+      "inchiKeys": [
+       "ABWPQNZPAOAQSG-UHFFFAOYSA-N",
+       "PMXMIIMHBWHSKN-UHFFFAOYSA-N"
+      ],
+      "name": "9hydroxyrisperidone"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL27979",
+       "gtopdb:1217"
+      ],
+      "inchiKeys": [
+       "CFUHKRLMDNFZED-SFTDATJTSA-N",
+       "QMLMVXJUHILWSZ-DKKHZOHASA-N"
+      ],
+      "name": "a349821"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL414357",
+       "gtopdb:1135"
+      ],
+      "inchiKeys": [
+       "HTQBXNHDCUEHJF-UHFFFAOYSA-N",
+       "HTQBXNHDCUEHJF-XWLPCZSASA-N"
+      ],
+      "name": "ac002993"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL414357",
+       "gtopdb:1135"
+      ],
+      "inchiKeys": [
+       "HTQBXNHDCUEHJF-UHFFFAOYSA-N",
+       "HTQBXNHDCUEHJF-XWLPCZSASA-N"
+      ],
+      "name": "ac2993"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL414357",
+       "gtopdb:1135"
+      ],
+      "inchiKeys": [
+       "HTQBXNHDCUEHJF-UHFFFAOYSA-N",
+       "HTQBXNHDCUEHJF-XWLPCZSASA-N"
+      ],
+      "name": "ac2993a"
+     },
+     {
+      "entries": [
+       "gtopdb:286",
+       "gtopdb:288"
+      ],
+      "inchiKeys": [
+       "WRJPSSPFHGNBMG-SECBINFHSA-O",
+       "WRJPSSPFHGNBMG-VIFPVBQESA-O"
+      ],
+      "name": "aceclidine"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL679",
+       "gtopdb:4450",
+       "gtopdb:479",
+       "gtopdb:509"
+      ],
+      "inchiKeys": [
+       "UCTWMZQNUQWSLP-SECBINFHSA-N",
+       "UCTWMZQNUQWSLP-UHFFFAOYSA-N",
+       "UCTWMZQNUQWSLP-VIFPVBQESA-N"
+      ],
+      "name": "adrenaline"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL714",
+       "gtopdb:558",
+       "gtopdb:9816"
+      ],
+      "inchiKeys": [
+       "NDAUXUAQIAJITI-LBPRGKRZSA-N",
+       "NDAUXUAQIAJITI-UHFFFAOYSA-N"
+      ],
+      "name": "albuterol"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL3305985",
+       "gtopdb:341"
+      ],
+      "inchiKeys": [
+       "MUQUYTSLDVKIOF-CHJKCJHBSA-N",
+       "MUQUYTSLDVKIOF-NCQXAQDZSA-N"
+      ],
+      "name": "alcuronium"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL2392353",
+       "chembl:CHEMBL408403",
+       "gtopdb:2504",
+       "pubchem:172198"
+      ],
+      "inchiKeys": [
+       "CUKWUWBLQQDQAC-VEQWQPCFSA-N",
+       "CZGUSIXMZVURDU-JZXHSEFVSA-N"
+      ],
+      "name": "angiotensinii"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL3301604",
+       "gtopdb:14138"
+      ],
+      "inchiKeys": [
+       "NPDKXVKJRHPDQT-HDICACEKSA-N",
+       "NPDKXVKJRHPDQT-IYARVYRRSA-N",
+       "NPDKXVKJRHPDQT-UHFFFAOYSA-N"
+      ],
+      "name": "apd811"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL139",
+       "gtopdb:1936"
+      ],
+      "inchiKeys": [
+       "DCOPUUMXTXDBNB-UHFFFAOYSA-N",
+       "OJLOPKGSLYJEMD-URPKTTJQSA-N"
+      ],
+      "name": "arthrotec"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL3187365",
+       "gtopdb:22"
+      ],
+      "inchiKeys": [
+       "VSWBSWWIRNCQIJ-HUUCEWRRSA-N",
+       "VSWBSWWIRNCQIJ-UHFFFAOYSA-N"
+      ],
+      "name": "asenapine"
+     },
+     {
+      "entries": [
+       "chembl:CHEMBL24",
+       "chembl:CHEMBL343633",
+       "gtopdb:548",
+       "pubchem:2249"
+      ],
+      "inchiKeys": [
+       "METKIMKYRPQLGS-LBPRGKRZSA-N",
+       "METKIMKYRPQLGS-UHFFFAOYSA-N"
+      ],
+      "name": "atenolol"
+     }
+    ],
+    "nameCollisionsWithDifferentStructures": 215,
+    "unions": {
+     "GtoPdb names the ChEMBL id": 28,
+     "InChIKey": 27397,
+     "PubChem titles the compound with the ChEMBL id (different connectivity)": 45,
+     "PubChem titles the compound with the ChEMBL id (same connectivity, different stereo layer)": 1548,
+     "normalized name, no structural conflict": 81
+    }
+   },
+   "independentMeasurements": 353854,
+   "measurementsCitedFromAReview": 2744,
+   "measurementsWithStatedReceptorState": {
+    "high-affinity state": 104,
+    "low-affinity state": 76
+   },
+   "mechanismOnlyRecords": 685,
+   "records": 293233,
+   "recordsByRepresentativeSource": {
+    "ChEMBL": 248744,
+    "GtoPdb": 6886,
+    "PubChem": 37603
+   },
+   "recordsOutsideDefaultView": 194858,
+   "recordsWithheldNoReferenceNoSourceId": 0,
+   "speciesShownAsNotStated": {
+    "measurements": 1728,
+    "previouslyMarkedStated": 1511
+   },
+   "unitOutlierCandidatesLeftInPlace": 9,
+   "withheldByReadingTheSourceRecord": [
+    {
+     "id": "chembl:1607250",
+     "reason": "ChEMBL files this Ki under the D1 dopamine receptor (target CHEMBL2056) while the description of its own assay CHEMBL885376 reads \"Binding affinity (high) towards human dopamine receptor 2 long against radioligand [3H]spiperone\": the value is a D2 measurement assigned to the wrong receptor."
+    },
+    {
+     "id": "chembl:6303726",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303731",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303734",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303735",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303736",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303745",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303746",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303747",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303750",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303752",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303753",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303755",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303756",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303757",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961, Tables 1, 2 and 4, column header \"IC50 (nM)\") prints the same digits in nM. All 29 valued activities of fusion assay CHEMBL1815951 were compared with the publisher PDF on 2026-12-16 and all are shifted by 10^3; the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303758",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303760",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303761",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303763",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303766",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303770",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303771",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303772",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303773",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303774",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303775",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6303776",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6304722",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6304725",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6304726",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6304727",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6304728",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6304729",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6304730",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6304731",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6304732",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6304733",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6304734",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6304735",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:6304736",
+     "reason": "ChEMBL gives this IC50 in uM; the paper (PMID 21658961) heads every Ca-assay column of Tables 1-4 \"IC50 (nM)\". The 25 values the build holds from Ca assay CHEMBL1815950, divided by 1,000, all occur in those columns with the right multiplicity (compared as a set of values in the publisher PDF on 2026-12-16, not compound by compound); the value is withheld, not corrected."
+    },
+    {
+     "id": "chembl:24341300",
+     "reason": "ChEMBL gives EC50 5.5 uM; the paper (PMID 34101446, Figure 1, \"Small-molecule orexin agonists reported in the literature\") prints \"OX2R EC50 = 5.5 nM\" for TAK-925 and quotes it from an earlier paper: a transcription error on a value the paper did not measure. Read in the publisher PDF on 2026-12-16."
+    },
+    {
+     "id": "chembl:24341301",
+     "reason": "Assay CHEMBL5029397 holds three values, all of them the literature values of Figure 1 of the paper (PMID 34101446, \"Small-molecule orexin agonists reported in the literature\"), here 1.0 nM for its compound 4; the paper quotes it and did not measure it. Figure read in the publisher PDF on 2026-12-16; the match of this activity to the figure entry is by value."
+    },
+    {
+     "id": "chembl:24341302",
+     "reason": "Assay CHEMBL5029397 holds three values, all of them the literature values of Figure 1 of the paper (PMID 34101446, \"Small-molecule orexin agonists reported in the literature\"), here pEC50 8.28 (5.248 nM) for its compound 5; the paper quotes it and did not measure it. Figure read in the publisher PDF on 2026-12-16; the match of this activity to the figure entry is by value."
+    }
+   ],
+   "withheldNonHumanSource": {
+    "animal receptor": 102,
+    "animal tissue": 89
+   },
+   "withheldNonHumanSourceAssays": 20,
+   "withheldReviewValuesWithoutStatedOrigin": 1417,
+   "withheldUnitShiftedDocuments": [
+    {
+     "assayType": "Ki",
+     "candidates": 61,
+     "comparable": 67,
+     "document": "21163647",
+     "receptorId": "aa3r_human"
+    },
+    {
+     "assayType": "EC50",
+     "candidates": 50,
+     "comparable": 50,
+     "document": "US-10208071-B2",
+     "receptorId": "fpr2_human"
+    }
+   ],
+   "withheldUnitShiftedValues": 201,
+   "withheldValuesOutOfRange": 1
+  },
+  "numbering": {
+   "missing": [],
+   "receptorsWithGenericNumbers": 810,
+   "receptorsWithResidueTable": 810
+  },
+  "openTargets": {
+   "ensemblIdsNotReturned": [
+    "GPR179 (ENSG00000276469)",
+    "OR10J3 (ENSG00000291901)",
+    "OR10J4 (ENSG00000292247)",
+    "OR11H7 (ENSG00000291780)",
+    "OR12D1 (ENSG00000249103)",
+    "OR2T1 (ENSG00000273508)",
+    "OR2T4 (ENSG00000274870)",
+    "OR2T7 (ENSG00000281395)",
+    "OR4C45 (ENSG00000292249)",
+    "OR52E1 (ENSG00000292245)",
+    "OR5AL1 (ENSG00000292252)",
+    "OR5T2 (ENSG00000262851)",
+    "OR5T3 (ENSG00000261897)",
+    "OR8U9 (ENSG00000281038)",
+    "OR9G4 (ENSG00000262647)",
+    "VN1R5 (ENSG00000291888)"
+   ],
+   "receptorsWithDisease": 740,
+   "receptorsWithEnsemblId": 761,
+   "targetsReturned": 745,
+   "topDiseasesStoredPerReceptor": 25
+  },
+  "pubchemFilter": {
+   "candidateRows": 426652,
+   "candidateRowsByDepositor": {
+    "BindingDB": 102255,
+    "ChEMBL": 324331,
+    "NCGC": 12,
+    "The Scripps Research Institute Molecular Screening Center": 53,
+    "Vanderbilt Screening Center for GPCRs, Ion Channels and Transporters": 1
+   },
+   "dropped": {
+    "deposited by ChEMBL (read directly)": 324331,
+    "limit, not a measurement (qualifier > or <)": 136998,
+    "not a kept potency type with a value and a CID": 1782952,
+    "outcome Inactive or Inconclusive": 4078,
+    "value shared across molecules of one assay (assay constant)": 7498
+   },
+   "kept": 94823,
+   "receptorsWithTable": 371,
+   "sharedValueGroups": 171
+  },
+  "references": {
+   "citationsRemovedAsInvalid": 0,
+   "distinctPmidsCited": 8575,
+   "invalidPmids": [],
+   "malformedCount": 0,
+   "malformedIds": [],
+   "maxReferencesOnOneReceptor": 476,
+   "perReceptorLimit": 100,
+   "quantitativeRecordsByReferenceKind": {
+    "DOI": 4528,
+    "PubMed": 178372,
+    "patent": 40691,
+    "source record": 67550
+   },
+   "rankingRule": "per receptor: records citing the paper (desc), then year (desc), then PubMed id (desc)",
+   "receptorsOverLimit": 44,
+   "recordsByReferenceKind": {
+    "DOI": 4528,
+    "PubMed": 179647,
+    "patent": 40691,
+    "source record": 68367
+   },
+   "recordsCitingAReview": 2044,
+   "reviewsAmongReferences": 290,
+   "validPmids": 8575
+  },
+  "score": {
+   "potentThresholdP": 6.0,
+   "tdl": {
+    "Tbio": 448,
+    "Tchem": 136,
+    "Tclin": 162,
+    "Tdark": 64
+   },
+   "tdlDefinition": {
+    "Tbio": "neither, and a disease association or tissue expression is recorded",
+    "Tchem": "no such drug, and at least one record with potency p >= 6",
+    "Tclin": "at least one approved drug with a GtoPdb-curated interaction or a ChEMBL drug mechanism on the receptor",
+    "Tdark": "none of the above"
+   },
+   "weights": {
+    "approvedDrugs": 0.2,
+    "disease": 0.15,
+    "ligands": 0.2,
+    "literature": 0.3,
+    "structures": 0.15
+   }
+  },
+  "structures": {
+   "consensusConstructsNotCounted": 14,
+   "countedStructures": 2273,
+   "distinctGpcrdbPdbIds": 2287,
+   "gpcrdbEntriesNotFoundAtRcsb": [],
+   "gpcrdbEntriesNotMappedToAccessionAtRcsb": [
+    "CHRM1:9UCP:human receptor construct without accession",
+    "CHRM1:9UAZ:human receptor construct without accession",
+    "CHRM1:9UAP:human receptor construct without accession",
+    "CHRM5:9EJZ:human receptor construct without accession",
+    "ADRA1B:7B6W:human receptor construct without accession",
+    "DRD4:8IRU:human receptor construct without accession",
+    "AGTR1:7F6G:human receptor construct without accession",
+    "EDNRA:8HCQ:receptor entity mapped to another accession",
+    "EDNRB:9KDF:human receptor construct without accession",
+    "EDNRB:9KDG:human receptor construct without accession",
+    "EDNRB:8HCX:receptor entity mapped to another accession",
+    "OPRD1:9YDQ:receptor entity mapped to another accession",
+    "OPRD1:9YDR:receptor entity mapped to another accession",
+    "CCR6:9D3E:human receptor construct without accession",
+    "CCR6:9D3G:human receptor construct without accession",
+    "CCR6:9PEE:human receptor construct without accession",
+    "GPR3:9M88:human receptor construct without accession",
+    "GHRHR:7V9L:receptor entity mapped to another accession",
+    "GHRHR:7V9M:receptor entity mapped to another accession",
+    "OR51G2:8UXV:consensus construct",
+    "OR52E4:8HTI:consensus construct",
+    "OR52E4:8W77:consensus construct",
+    "OR52E4:8J46:consensus construct",
+    "OR52E8:9WG4:unresolved",
+    "OR1F1:8UXY:consensus construct",
+    "OR2T2:8UY0:consensus construct",
+    "OR4D5:8UYQ:consensus construct",
+    "OR5B21:9WPM:unresolved",
+    "OR6A2:9LE0:consensus construct",
+    "OR6A2:9LE1:consensus construct",
+    "OR6A2:9LE2:consensus construct",
+    "OR6C76:9LDW:consensus construct",
+    "OR6C76:9LDV:consensus construct",
+    "OR6C76:9LDX:consensus construct",
+    "OR6C76:9LDZ:consensus construct"
+   ],
+   "gpcrdbStructures": 2287,
+   "notMappedByClass": {
+    "consensus construct": 14,
+    "human receptor construct without accession": 13,
+    "receptor entity mapped to another accession": 6,
+    "unresolved": 2
+   },
+   "otherPdbEntries": 584,
+   "receptorsWithOtherPdbEntries": 110,
+   "receptorsWithStructure": 271,
+   "rule": "count = structures curated by GPCRdb for the human receptor, less engineered consensus constructs; RCSB entries mapped to the accession but absent from GPCRdb are listed separately and not counted"
+  },
+  "uniprotMapping": {
+   "accessionNotReturned": [],
+   "noEnsemblGene": [
+    "ADGRD2",
+    "ADGRE4P",
+    "ADGRF2",
+    "NPY6R",
+    "OR10AC1",
+    "OR10R2",
+    "OR10S1",
+    "OR11G2",
+    "OR11H1",
+    "OR11H2",
+    "OR11H4",
+    "OR13C3",
+    "OR13C7",
+    "OR13D1",
+    "OR1D4",
+    "OR1E3",
+    "OR1P1",
+    "OR1S1",
+    "OR1S2",
+    "OR2AK2",
+    "OR3A2",
+    "OR3A3",
+    "OR4A15",
+    "OR4A8",
+    "OR4E2",
+    "OR4F4",
+    "OR4F5",
+    "OR4K3",
+    "OR4Q2",
+    "OR4Q3",
+    "OR51H1",
+    "OR51J1",
+    "OR51V1",
+    "OR52I2",
+    "OR52P1",
+    "OR56A1",
+    "OR5AC1",
+    "OR5G3",
+    "OR5H8",
+    "OR6K6",
+    "OR8G5",
+    "OR8J2",
+    "OR8S1",
+    "OR8U8",
+    "OR9G9",
+    "OR9K2",
+    "TAAR3P",
+    "TAS2R45",
+    "VN1R3"
+   ],
+   "noNcbiGeneId": [
+    "ADGRD2",
+    "ADGRE4P",
+    "ADGRF2",
+    "NPY6R",
+    "OR10AC1",
+    "OR10J3",
+    "OR13C7",
+    "OR1D4",
+    "OR1E3",
+    "OR1P1",
+    "OR2T7",
+    "OR4A8",
+    "OR4E2",
+    "OR4F4",
+    "OR4Q2",
+    "OR51H1",
+    "OR51J1",
+    "OR5AC1",
+    "OR5G3",
+    "OR5H8",
+    "OR8J2",
+    "OR8S1",
+    "OR8U8",
+    "OR9G9",
+    "TAAR3P",
+    "TAS2R45"
+   ],
+   "receptors": 810,
+   "severalEnsemblGenes": {
+    "ADGRL1": [
+     "ENSG00000072071",
+     "ENSG00000288324"
+    ],
+    "CMKLR2": [
+     "ENSG00000183671",
+     "ENSG00000283448"
+    ],
+    "CRHR1": [
+     "ENSG00000120088",
+     "ENSG00000278232",
+     "ENSG00000276191",
+     "ENSG00000263715"
+    ],
+    "DRD4": [
+     "ENSG00000069696",
+     "ENSG00000276825"
+    ],
+    "GABBR1": [
+     "ENSG00000204681",
+     "ENSG00000206466",
+     "ENSG00000206511",
+     "ENSG00000232632",
+     "ENSG00000237112",
+     "ENSG00000232569",
+     "ENSG00000237051"
+    ],
+    "GCGR": [
+     "ENSG00000215644",
+     "ENSG00000288269"
+    ],
+    "GPR20": [
+     "ENSG00000204882",
+     "ENSG00000275181",
+     "ENSG00000291465"
+    ],
+    "GPR22": [
+     "ENSG00000172209",
+     "ENSG00000283812"
+    ],
+    "GPRC5C": [
+     "ENSG00000170412",
+     "ENSG00000291917"
+    ],
+    "LTB4R": [
+     "ENSG00000213903",
+     "ENSG00000285456"
+    ],
+    "LTB4R2": [
+     "ENSG00000213906",
+     "ENSG00000285203"
+    ],
+    "MAS1L": [
+     "ENSG00000204687",
+     "ENSG00000206470",
+     "ENSG00000206515",
+     "ENSG00000233141",
+     "ENSG00000234954",
+     "ENSG00000228377",
+     "ENSG00000228515",
+     "ENSG00000237284"
+    ],
+    "NPBWR2": [
+     "ENSG00000125522",
+     "ENSG00000277339"
+    ],
+    "OPN1MW": [
+     "ENSG00000166160",
+     "ENSG00000268221",
+     "ENSG00000269433"
+    ],
+    "OR10A3": [
+     "ENSG00000273953",
+     "ENSG00000281680",
+     "ENSG00000170683"
+    ],
+    "OR10A6": [
+     "ENSG00000276451",
+     "ENSG00000280899",
+     "ENSG00000279000"
+    ],
+    "OR10C1": [
+     "ENSG00000229412",
+     "ENSG00000204689",
+     "ENSG00000224234",
+     "ENSG00000206474",
+     "ENSG00000230505",
+     "ENSG00000232397"
+    ],
+    "OR10J1": [
+     "ENSG00000196184",
+     "ENSG00000291903"
+    ],
+    "OR11A1": [
+     "ENSG00000204694",
+     "ENSG00000206472",
+     "ENSG00000206517",
+     "ENSG00000223898",
+     "ENSG00000234347",
+     "ENSG00000237258",
+     "ENSG00000230780",
+     "ENSG00000232289"
+    ],
+    "OR11H6": [
+     "ENSG00000176219",
+     "ENSG00000291779"
+    ],
+    "OR12D2": [
+     "ENSG00000204690",
+     "ENSG00000233481",
+     "ENSG00000235966",
+     "ENSG00000280236"
+    ],
+    "OR12D3": [
+     "ENSG00000204692",
+     "ENSG00000112462",
+     "ENSG00000224487",
+     "ENSG00000242022"
+    ],
+    "OR13A1": [
+     "ENSG00000256574",
+     "ENSG00000277495"
+    ],
+    "OR14J1": [
+     "ENSG00000112459",
+     "ENSG00000204695",
+     "ENSG00000236927",
+     "ENSG00000234195",
+     "ENSG00000225291",
+     "ENSG00000234100",
+     "ENSG00000237777"
+    ],
+    "OR2A1": [
+     "ENSG00000221970",
+     "ENSG00000212807"
+    ],
+    "OR2A12": [
+     "ENSG00000221858",
+     "ENSG00000284949"
+    ],
+    "OR2A5": [
+     "ENSG00000221836",
+     "ENSG00000284896"
+    ],
+    "OR2A7": [
+     "ENSG00000243896",
+     "ENSG00000284749",
+     "ENSG00000284827"
+    ],
+    "OR2B3": [
+     "ENSG00000204703",
+     "ENSG00000206524",
+     "ENSG00000226832",
+     "ENSG00000231319",
+     "ENSG00000233054",
+     "ENSG00000233180",
+     "ENSG00000233687",
+     "ENSG00000225736"
+    ],
+    "OR2F1": [
+     "ENSG00000213215",
+     "ENSG00000284866"
+    ],
+    "OR2F2": [
+     "ENSG00000221910",
+     "ENSG00000284965"
+    ],
+    "OR2G6": [
+     "ENSG00000188558",
+     "ENSG00000292302"
+    ],
+    "OR2H1": [
+     "ENSG00000204688",
+     "ENSG00000206471",
+     "ENSG00000206516",
+     "ENSG00000232984",
+     "ENSG00000224395",
+     "ENSG00000229125",
+     "ENSG00000229408",
+     "ENSG00000235132"
+    ],
+    "OR2H2": [
+     "ENSG00000206512",
+     "ENSG00000206467",
+     "ENSG00000204657",
+     "ENSG00000229680",
+     "ENSG00000229185",
+     "ENSG00000224319",
+     "ENSG00000227044"
+    ],
+    "OR2J1": [
+     "ENSG00000204702",
+     "ENSG00000226931"
+    ],
+    "OR2J2": [
+     "ENSG00000196231",
+     "ENSG00000204700",
+     "ENSG00000231676",
+     "ENSG00000226000",
+     "ENSG00000232945",
+     "ENSG00000234746",
+     "ENSG00000225550",
+     "ENSG00000226347"
+    ],
+    "OR2J3": [
+     "ENSG00000204701",
+     "ENSG00000206522",
+     "ENSG00000232178",
+     "ENSG00000233618",
+     "ENSG00000229866",
+     "ENSG00000226271",
+     "ENSG00000233636"
+    ],
+    "OR2T1": [
+     "ENSG00000273508",
+     "ENSG00000275244"
+    ],
+    "OR2T10": [
+     "ENSG00000184022",
+     "ENSG00000292303"
+    ],
+    "OR2T2": [
+     "ENSG00000276821",
+     "ENSG00000275754",
+     "ENSG00000196240",
+     "ENSG00000292018"
+    ],
+    "OR2T3": [
+     "ENSG00000196539",
+     "ENSG00000277113",
+     "ENSG00000278377",
+     "ENSG00000292005"
+    ],
+    "OR2T4": [
+     "ENSG00000274870",
+     "ENSG00000275617"
+    ],
+    "OR2T5": [
+     "ENSG00000273827",
+     "ENSG00000275102",
+     "ENSG00000203661",
+     "ENSG00000292007"
+    ],
+    "OR2T6": [
+     "ENSG00000278659",
+     "ENSG00000278689",
+     "ENSG00000198104",
+     "ENSG00000292016"
+    ],
+    "OR2T7": [
+     "ENSG00000281395",
+     "ENSG00000281489"
+    ],
+    "OR2W1": [
+     "ENSG00000204704",
+     "ENSG00000206525",
+     "ENSG00000227639",
+     "ENSG00000228977",
+     "ENSG00000226463",
+     "ENSG00000234101",
+     "ENSG00000228652",
+     "ENSG00000229328"
+    ],
+    "OR4C12": [
+     "ENSG00000221954",
+     "ENSG00000284255"
+    ],
+    "OR4F3": [
+     "ENSG00000284662",
+     "ENSG00000284733",
+     "ENSG00000230178"
+    ],
+    "OR4K1": [
+     "ENSG00000155249",
+     "ENSG00000291807"
+    ],
+    "OR4K13": [
+     "ENSG00000176253",
+     "ENSG00000291806"
+    ],
+    "OR4K14": [
+     "ENSG00000169484",
+     "ENSG00000291805"
+    ],
+    "OR4K15": [
+     "ENSG00000169488",
+     "ENSG00000291812"
+    ],
+    "OR4K17": [
+     "ENSG00000176230",
+     "ENSG00000291811"
+    ],
+    "OR4K2": [
+     "ENSG00000165762",
+     "ENSG00000291804"
+    ],
+    "OR4K5": [
+     "ENSG00000176281",
+     "ENSG00000291822"
+    ],
+    "OR4L1": [
+     "ENSG00000176246",
+     "ENSG00000291772"
+    ],
+    "OR4M2B": [
+     "ENSG00000182974",
+     "ENSG00000288194",
+     "ENSG00000288469"
+    ],
+    "OR4N4": [
+     "ENSG00000183706",
+     "ENSG00000285472",
+     "ENSG00000288193",
+     "ENSG00000288501"
+    ],
+    "OR4N4C": [
+     "ENSG00000279408",
+     "ENSG00000280709"
+    ],
+    "OR4N5": [
+     "ENSG00000184394",
+     "ENSG00000291808"
+    ],
+    "OR52E2": [
+     "ENSG00000176787",
+     "ENSG00000291909"
+    ],
+    "OR52J3": [
+     "ENSG00000205495",
+     "ENSG00000291908"
+    ],
+    "OR5M3": [
+     "ENSG00000174937",
+     "ENSG00000291859"
+    ],
+    "OR5M8": [
+     "ENSG00000181371",
+     "ENSG00000291862"
+    ],
+    "OR5M9": [
+     "ENSG00000150269",
+     "ENSG00000291852"
+    ],
+    "OR5P2": [
+     "ENSG00000183303",
+     "ENSG00000276025",
+     "ENSG00000280931"
+    ],
+    "OR5P3": [
+     "ENSG00000278253",
+     "ENSG00000280808",
+     "ENSG00000182334"
+    ],
+    "OR5T1": [
+     "ENSG00000262784",
+     "ENSG00000181698",
+     "ENSG00000291860"
+    ],
+    "OR5V1": [
+     "ENSG00000112461",
+     "ENSG00000243729",
+     "ENSG00000227137",
+     "ENSG00000233046",
+     "ENSG00000243441"
+    ],
+    "OR6B1": [
+     "ENSG00000221813",
+     "ENSG00000284939"
+    ],
+    "OR6V1": [
+     "ENSG00000225781",
+     "ENSG00000277378"
+    ],
+    "OR8H1": [
+     "ENSG00000181693",
+     "ENSG00000262611",
+     "ENSG00000291864"
+    ],
+    "OR8J1": [
+     "ENSG00000172487",
+     "ENSG00000262796",
+     "ENSG00000291858"
+    ],
+    "OR8K1": [
+     "ENSG00000150261",
+     "ENSG00000263328",
+     "ENSG00000291861"
+    ],
+    "OR8K3": [
+     "ENSG00000262755",
+     "ENSG00000280314",
+     "ENSG00000291865"
+    ],
+    "OR8U1": [
+     "ENSG00000172199",
+     "ENSG00000291846"
+    ],
+    "OR8U3": [
+     "ENSG00000279961",
+     "ENSG00000291849"
+    ],
+    "OR9A2": [
+     "ENSG00000179468",
+     "ENSG00000273914"
+    ],
+    "P2RY8": [
+     "ENSG00000182162",
+     "ENSG00000292333"
+    ],
+    "RXFP3": [
+     "ENSG00000182631",
+     "ENSG00000277069"
+    ],
+    "TAS2R10": [
+     "ENSG00000121318",
+     "ENSG00000272805",
+     "ENSG00000277238"
+    ],
+    "TAS2R13": [
+     "ENSG00000212128",
+     "ENSG00000273457",
+     "ENSG00000277254"
+    ],
+    "TAS2R14": [
+     "ENSG00000212127",
+     "ENSG00000261984",
+     "ENSG00000276541"
+    ],
+    "TAS2R19": [
+     "ENSG00000212124",
+     "ENSG00000263028"
+    ],
+    "TAS2R20": [
+     "ENSG00000255837",
+     "ENSG00000273092"
+    ],
+    "TAS2R30": [
+     "ENSG00000256188",
+     "ENSG00000262111"
+    ],
+    "TAS2R31": [
+     "ENSG00000256436",
+     "ENSG00000263097"
+    ],
+    "TAS2R41": [
+     "ENSG00000221855",
+     "ENSG00000284982"
+    ],
+    "TAS2R42": [
+     "ENSG00000186136",
+     "ENSG00000273505"
+    ],
+    "TAS2R43": [
+     "ENSG00000255374",
+     "ENSG00000262612"
+    ],
+    "TAS2R46": [
+     "ENSG00000226761",
+     "ENSG00000262525"
+    ],
+    "TAS2R50": [
+     "ENSG00000212126",
+     "ENSG00000273431",
+     "ENSG00000276167"
+    ],
+    "TAS2R60": [
+     "ENSG00000185899",
+     "ENSG00000285341"
+    ],
+    "TAS2R7": [
+     "ENSG00000121377",
+     "ENSG00000273326",
+     "ENSG00000274327"
+    ],
+    "TAS2R8": [
+     "ENSG00000121314",
+     "ENSG00000272712",
+     "ENSG00000277316"
+    ],
+    "TAS2R9": [
+     "ENSG00000121381",
+     "ENSG00000273086",
+     "ENSG00000273713"
+    ]
+   },
+   "severalNcbiGeneIds": {
+    "NPY4R": [
+     "100996758",
+     "5540"
+    ],
+    "OPN1MW": [
+     "101060233",
+     "2652"
+    ],
+    "OR2A1": [
+     "346528",
+     "402317"
+    ],
+    "OR4F3": [
+     "26683",
+     "729759",
+     "81399"
+    ]
+   }
+  },
+  "variants": {
+   "bySignificanceGroup": {
+    "Benign / likely benign": 17073,
+    "Conflicting": 2096,
+    "Other": 2674,
+    "Pathogenic / likely pathogenic": 2809,
+    "Uncertain significance": 54593
+   },
+   "gnomadGenesFailed": [],
+   "gnomadGenesQueried": 736,
+   "receptorsWithNcbiGeneId": 784,
+   "receptorsWithVariants": 758,
+   "secondRowsOfOneVariationMerged": 16,
+   "variants": 79245,
+   "variantsWithGnomadFrequency": 58658
+  }
+ },
+ "sources": {
+  "ChEMBL": {
+   "mode": "local database chembl_37",
+   "releaseDate": "2026-05-01",
+   "retrievedAt": "2026-12-16T23:20:22.284642+00:00",
+   "version": "CHEMBL_37"
+  },
+  "ClinVar": {
+   "file": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz",
+   "retrievedAt": "2026-12-16T23:25:10.084423+00:00",
+   "version": "variant_summary.txt.gz last modified Tue, 15 Dec 2026 15:32:54 GMT"
+  },
+  "GPCRdb": {
+   "endpoint": "https://gpcrdb.org/services",
+   "retrievedAt": "2026-12-16T23:20:04.931568+00:00",
+   "version": "not exposed by the REST API"
+  },
+  "GproteinDb": {
+   "pageBytes": 9114087,
+   "retrievedAt": "2026-12-16T23:25:57.982655+00:00",
+   "url": "https://gproteindb.org/signprot/couplings",
+   "version": "not stated on the page"
+  },
+  "GtoPdb": {
+   "droppedForUnknownReceptor": 0,
+   "file": "etl/pinned/gtopdb-snapshot-20260813.json.gz",
+   "interactions": 7995,
+   "ligands": 4117,
+   "liveDownloadError": "https://www.guidetopharmacology.org/DATA/ligands.csv: HTTP 200, not a GtoPdb CSV",
+   "mode": "pinned snapshot",
+   "retrievedAt": "2026-08-13",
+   "sha256": "3888155116e1b902501942c1c7e4d8fe41f262a513a34daebcde013156c66817",
+   "sha256Of": "the decompressed content of the file, not the .gz file itself",
+   "version": "not recorded (files downloaded no later than 2026-08-13)"
+  },
+  "Human Protein Atlas": {
+   "dataset": "rna_tissue_consensus (nTPM)",
+   "file": "https://www.proteinatlas.org/download/tsv/rna_tissue_consensus.tsv.zip",
+   "retrievedAt": "2026-12-16T23:20:16.513420+00:00",
+   "version": "26.0"
+  },
+  "Open Targets Platform": {
+   "endpoint": "https://api.platform.opentargets.org/api/v4/graphql",
+   "retrievedAt": "2026-12-16T23:25:09.360006+00:00",
+   "version": "26.09"
+  },
+  "PubChem": {
+   "endpoint": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/protein/accession/<UniProt>/concise/JSON",
+   "retrievedAt": "2026-12-16T23:21:37.950229+00:00",
+   "version": "live PUG REST (no release number)"
+  },
+  "PubMed": {
+   "retrievedAt": "2026-12-16T23:24:28.677140+00:00",
+   "version": "live E-utilities esummary"
+  },
+  "PubMed literature counts": {
+   "query": "\"<gene symbol>\"[Title/Abstract] OR \"<GPCRdb receptor name>\"[Title/Abstract]",
+   "retrievedAt": "2026-12-16T23:25:54.143909+00:00",
+   "version": "live E-utilities esearch"
+  },
+  "RCSB PDB": {
+   "retrievedAt": "2026-12-16T23:20:05.476928+00:00",
+   "version": "live search and data API"
+  },
+  "UniProtKB": {
+   "endpoint": "https://rest.uniprot.org/uniprotkb/accessions",
+   "retrievedAt": "2026-12-16T23:20:04.975073+00:00",
+   "version": "2026_04"
+  },
+  "gnomAD": {
+   "endpoint": "https://gnomad.broadinstitute.org/api",
+   "retrievedAt": "2026-12-16T23:25:10.084423+00:00",
+   "version": "v4.1 (dataset gnomad_r4, GRCh38)"
+  }
+ }
+}

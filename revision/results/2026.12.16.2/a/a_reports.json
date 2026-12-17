@@ -1,0 +1,707 @@
+{
+ "before": {
+  "records": 173948,
+  "compounds": 127314,
+  "compoundsBySource": {
+   "ChEMBL": 67727,
+   "GtoPdb": 4117,
+   "PubChem": 55470
+  },
+  "recordsBySource": {
+   "GtoPdb": 7995,
+   "ChEMBL": 90289,
+   "PubChem": 75664
+  },
+  "compoundsWithInchiKey": 58771,
+  "drd2": {
+   "records": 653,
+   "recordsUnannotated": 441,
+   "recordsUnannotatedFraction": 0.6753,
+   "receptorCompoundPairs": 548,
+   "pairsUnannotated": 387,
+   "pairsUnannotatedFraction": 0.7062,
+   "byAction": {
+    "Unknown": 441,
+    "Agonist": 97,
+    "Antagonist": 72,
+    "Partial agonist": 41,
+    "Negative allosteric modulator": 1,
+    "Inverse agonist": 1
+   },
+   "bySource": {
+    "ChEMBL": 567,
+    "GtoPdb": 86
+   }
+  },
+  "siteWide": {
+   "records": 173948,
+   "recordsUnannotated": 95850,
+   "recordsUnannotatedFraction": 0.551,
+   "receptorCompoundPairs": 151141,
+   "pairsUnannotated": 85590,
+   "pairsUnannotatedFraction": 0.5663,
+   "byAction": {
+    "Unknown": 95850,
+    "Agonist": 41486,
+    "Antagonist": 32434,
+    "Positive allosteric modulator": 1818,
+    "Negative allosteric modulator": 752,
+    "Inverse agonist": 713,
+    "Partial agonist": 697,
+    "Allosteric modulator": 198
+   },
+   "bySource": {
+    "ChEMBL": 90289,
+    "PubChem": 75664,
+    "GtoPdb": 7995
+   }
+  },
+  "named": {
+   "benperidol": {
+    "compoundIds": [
+     "gtopdb:9215"
+    ],
+    "records": [
+     {
+      "ligandId": "gtopdb:9215",
+      "ligandName": "benperidol",
+      "assayType": "Ki",
+      "valueNm": 0.0269,
+      "action": "Antagonist",
+      "source": "GtoPdb",
+      "nMeasurements": null,
+      "pMin": null,
+      "pMax": null,
+      "sourceRecordId": null,
+      "referencePmid": "9577836",
+      "referenceDoi": null,
+      "referencePatent": null,
+      "species": null,
+      "speciesStated": null,
+      "inDefaultView": null
+     },
+     {
+      "ligandId": "gtopdb:9215",
+      "ligandName": "BENPERIDOL",
+      "assayType": "Ki",
+      "valueNm": 0.027,
+      "action": "Unknown",
+      "source": "ChEMBL",
+      "nMeasurements": null,
+      "pMin": null,
+      "pMax": null,
+      "sourceRecordId": null,
+      "referencePmid": "27364609",
+      "referenceDoi": null,
+      "referencePatent": null,
+      "species": null,
+      "speciesStated": null,
+      "inDefaultView": null
+     }
+    ]
+   },
+   "rotigotine": {
+    "compoundIds": [
+     "gtopdb:941"
+    ],
+    "records": [
+     {
+      "ligandId": "gtopdb:941",
+      "ligandName": "rotigotine",
+      "assayType": "Ki",
+      "valueNm": 0.0603,
+      "action": "Agonist",
+      "source": "GtoPdb",
+      "nMeasurements": null,
+      "pMin": null,
+      "pMax": null,
+      "sourceRecordId": null,
+      "referencePmid": "12086487",
+      "referenceDoi": null,
+      "referencePatent": null,
+      "species": null,
+      "speciesStated": null,
+      "inDefaultView": null
+     },
+     {
+      "ligandId": "gtopdb:941",
+      "ligandName": "ROTIGOTINE",
+      "assayType": "EC50",
+      "valueNm": 0.7,
+      "action": "Agonist",
+      "source": "ChEMBL",
+      "nMeasurements": null,
+      "pMin": null,
+      "pMax": null,
+      "sourceRecordId": null,
+      "referencePmid": "24296012",
+      "referenceDoi": null,
+      "referencePatent": null,
+      "species": null,
+      "speciesStated": null,
+      "inDefaultView": null
+     },
+     {
+      "ligandId": "gtopdb:941",
+      "ligandName": "ROTIGOTINE",
+      "assayType": "Ki",
+      "valueNm": 0.06,
+      "action": "Unknown",
+      "source": "ChEMBL",
+      "nMeasurements": null,
+      "pMin": null,
+      "pMax": null,
+      "sourceRecordId": null,
+      "referencePmid": "12086487",
+      "referenceDoi": null,
+      "referencePatent": null,
+      "species": null,
+      "speciesStated": null,
+      "inDefaultView": null
+     }
+    ]
+   },
+   "blonanserin": {
+    "compoundIds": [
+     "gtopdb:7670"
+    ],
+    "records": [
+     {
+      "ligandId": "gtopdb:7670",
+      "ligandName": "blonanserin",
+      "assayType": "Ki",
+      "valueNm": 0.1413,
+      "action": "Antagonist",
+      "source": "GtoPdb",
+      "nMeasurements": null,
+      "pMin": null,
+      "pMax": null,
+      "sourceRecordId": null,
+      "referencePmid": "15686911",
+      "referenceDoi": null,
+      "referencePatent": null,
+      "species": null,
+      "speciesStated": null,
+      "inDefaultView": null
+     },
+     {
+      "ligandId": "gtopdb:7670",
+      "ligandName": "BLONANSERIN",
+      "assayType": "Ki",
+      "valueNm": 0.14,
+      "action": "Unknown",
+      "source": "ChEMBL",
+      "nMeasurements": null,
+      "pMin": null,
+      "pMax": null,
+      "sourceRecordId": null,
+      "referencePmid": "15686911",
+      "referenceDoi": null,
+      "referencePatent": null,
+      "species": null,
+      "speciesStated": null,
+      "inDefaultView": null
+     }
+    ]
+   },
+   "pramipexole": {
+    "compoundIds": [
+     "gtopdb:953"
+    ],
+    "records": [
+     {
+      "ligandId": "gtopdb:953",
+      "ligandName": "PRAMIPEXOLE",
+      "assayType": "Kd",
+      "valueNm": 0.0149,
+      "action": "Unknown",
+      "source": "ChEMBL",
+      "nMeasurements": null,
+      "pMin": null,
+      "pMax": null,
+      "sourceRecordId": null,
+      "referencePmid": "34110814",
+      "referenceDoi": null,
+      "referencePatent": null,
+      "species": null,
+      "speciesStated": null,
+      "inDefaultView": null
+     },
+     {
+      "ligandId": "gtopdb:953",
+      "ligandName": "pramipexole",
+      "assayType": "Ki",
+      "valueNm": null,
+      "action": "Agonist",
+      "source": "GtoPdb",
+      "nMeasurements": null,
+      "pMin": null,
+      "pMax": null,
+      "sourceRecordId": null,
+      "referencePmid": "7756621|7664822",
+      "referenceDoi": null,
+      "referencePatent": null,
+      "species": null,
+      "speciesStated": null,
+      "inDefaultView": null
+     }
+    ]
+   },
+   "cannabidiol": {
+    "compoundIds": [
+     "gtopdb:4150"
+    ],
+    "records": [
+     {
+      "ligandId": "gtopdb:4150",
+      "ligandName": "CANNABIDIOL",
+      "assayType": "Ki",
+      "valueNm": 0.066,
+      "action": "Partial agonist",
+      "source": "ChEMBL",
+      "nMeasurements": null,
+      "pMin": null,
+      "pMax": null,
+      "sourceRecordId": null,
+      "referencePmid": "39612769",
+      "referenceDoi": null,
+      "referencePatent": null,
+      "species": null,
+      "speciesStated": null,
+      "inDefaultView": null
+     }
+    ]
+   },
+   "lisuride": {
+    "compoundIds": [
+     "gtopdb:43"
+    ],
+    "records": [
+     {
+      "ligandId": "gtopdb:43",
+      "ligandName": "lisuride",
+      "assayType": "Ki",
+      "valueNm": null,
+      "action": "Partial agonist",
+      "source": "GtoPdb",
+      "nMeasurements": null,
+      "pMin": null,
+      "pMax": null,
+      "sourceRecordId": null,
+      "referencePmid": "12388666",
+      "referenceDoi": null,
+      "referencePatent": null,
+      "species": null,
+      "speciesStated": null,
+      "inDefaultView": null
+     },
+     {
+      "ligandId": "gtopdb:43",
+      "ligandName": "LISURIDE",
+      "assayType": "EC50",
+      "valueNm": 0.01,
+      "action": "Agonist",
+      "source": "ChEMBL",
+      "nMeasurements": null,
+      "pMin": null,
+      "pMax": null,
+      "sourceRecordId": null,
+      "referencePmid": null,
+      "referenceDoi": null,
+      "referencePatent": null,
+      "species": null,
+      "speciesStated": null,
+      "inDefaultView": null
+     },
+     {
+      "ligandId": "gtopdb:43",
+      "ligandName": "LISURIDE",
+      "assayType": "Ki",
+      "valueNm": 0.3,
+      "action": "Unknown",
+      "source": "ChEMBL",
+      "nMeasurements": null,
+      "pMin": null,
+      "pMax": null,
+      "sourceRecordId": null,
+      "referencePmid": "39038276",
+      "referenceDoi": null,
+      "referencePatent": null,
+      "species": null,
+      "speciesStated": null,
+      "inDefaultView": null
+     }
+    ]
+   }
+  }
+ },
+ "after": {
+  "records": 293233,
+  "compounds": 190705,
+  "compoundsBySources": {
+   "ChEMBL": 134432,
+   "ChEMBL + PubChem": 26888,
+   "GtoPdb": 2163,
+   "GtoPdb + ChEMBL": 1548,
+   "GtoPdb + ChEMBL + PubChem": 240,
+   "GtoPdb + PubChem": 8,
+   "PubChem": 25426
+  },
+  "compoundsWithInchiKey": 189719,
+  "drd2": {
+   "records": 8691,
+   "recordsUnannotated": 7451,
+   "recordsUnannotatedFraction": 0.8573,
+   "receptorCompoundPairs": 8013,
+   "pairsUnannotated": 6971,
+   "pairsUnannotatedFraction": 0.87,
+   "byAction": {
+    "Not annotated": 7451,
+    "Antagonist": 401,
+    "Binding agent": 331,
+    "Partial agonist": 257,
+    "Agonist": 191,
+    "Inhibitor": 48,
+    "Positive allosteric modulator": 6,
+    "Modulator": 3,
+    "Negative allosteric modulator": 2,
+    "Inverse agonist": 1
+   },
+   "bySource": {
+    "ChEMBL": 7814,
+    "PubChem": 813,
+    "GtoPdb": 64
+   }
+  },
+  "siteWide": {
+   "records": 293233,
+   "recordsUnannotated": 253691,
+   "recordsUnannotatedFraction": 0.8652,
+   "receptorCompoundPairs": 269704,
+   "pairsUnannotated": 236183,
+   "pairsUnannotatedFraction": 0.8757,
+   "byAction": {
+    "Not annotated": 253691,
+    "Agonist": 16362,
+    "Antagonist": 14950,
+    "Binding agent": 3609,
+    "Partial agonist": 1289,
+    "Positive allosteric modulator": 1050,
+    "Inhibitor": 831,
+    "Negative allosteric modulator": 487,
+    "Inverse agonist": 484,
+    "Activator": 245,
+    "Modulator": 168,
+    "Allosteric antagonist": 49,
+    "Allosteric modulator": 18
+   },
+   "bySource": {
+    "ChEMBL": 248744,
+    "PubChem": 37603,
+    "GtoPdb": 6886
+   }
+  },
+  "named": {
+   "benperidol": {
+    "compoundIds": [
+     "gtopdb:9215"
+    ],
+    "records": [
+     {
+      "ligandId": "gtopdb:9215",
+      "ligandName": "benperidol",
+      "assayType": "Ki",
+      "valueNm": 0.0269,
+      "action": "Antagonist",
+      "source": "GtoPdb",
+      "nMeasurements": 2,
+      "pMin": 10.57,
+      "pMax": 10.57,
+      "sourceRecordId": "GtoPdb ligand 9215",
+      "referencePmid": "9577836",
+      "referenceDoi": "10.1038/sj.mp.4000336",
+      "referencePatent": null,
+      "species": "Homo sapiens",
+      "speciesStated": true,
+      "inDefaultView": true
+     }
+    ]
+   },
+   "rotigotine": {
+    "compoundIds": [
+     "gtopdb:941"
+    ],
+    "records": [
+     {
+      "ligandId": "gtopdb:941",
+      "ligandName": "rotigotine",
+      "assayType": "Ki",
+      "valueNm": 0.0603,
+      "action": "Agonist",
+      "source": "GtoPdb",
+      "nMeasurements": 1,
+      "pMin": 10.22,
+      "pMax": 10.22,
+      "sourceRecordId": "GtoPdb ligand 941",
+      "referencePmid": "12086487",
+      "referenceDoi": "10.1021/jm001015a",
+      "referencePatent": null,
+      "species": "Homo sapiens",
+      "speciesStated": true,
+      "inDefaultView": true
+     },
+     {
+      "ligandId": "gtopdb:941",
+      "ligandName": "rotigotine",
+      "assayType": "EC50",
+      "valueNm": 4.1,
+      "action": "Agonist",
+      "source": "ChEMBL",
+      "nMeasurements": 4,
+      "pMin": 8.36,
+      "pMax": 9.15,
+      "sourceRecordId": "ChEMBL activity 18073454 · assay CHEMBL4015816 · document CHEMBL4014323",
+      "referencePmid": "28489379",
+      "referenceDoi": "10.1021/acs.jmedchem.7b00363",
+      "referencePatent": null,
+      "species": "Homo sapiens",
+      "speciesStated": true,
+      "inDefaultView": true
+     }
+    ]
+   },
+   "blonanserin": {
+    "compoundIds": [
+     "gtopdb:7670"
+    ],
+    "records": [
+     {
+      "ligandId": "gtopdb:7670",
+      "ligandName": "blonanserin",
+      "assayType": "Ki",
+      "valueNm": 0.1413,
+      "action": "Antagonist",
+      "source": "GtoPdb",
+      "nMeasurements": 1,
+      "pMin": 9.85,
+      "pMax": 9.85,
+      "sourceRecordId": "GtoPdb ligand 7670",
+      "referencePmid": "15686911",
+      "referenceDoi": "10.1016/j.bmcl.2004.12.028",
+      "referencePatent": null,
+      "species": "Homo sapiens",
+      "speciesStated": true,
+      "inDefaultView": true
+     }
+    ]
+   },
+   "pramipexole": {
+    "compoundIds": [
+     "gtopdb:953"
+    ],
+    "records": [
+     {
+      "ligandId": "gtopdb:953",
+      "ligandName": "pramipexole",
+      "assayType": "Ki",
+      "valueNm": 60.0,
+      "action": "Agonist",
+      "source": "ChEMBL",
+      "nMeasurements": 12,
+      "pMin": 5.2,
+      "pMax": 8.41,
+      "sourceRecordId": "ChEMBL activity 16581682 · assay CHEMBL3801477 · document CHEMBL3797035",
+      "referencePmid": "27132867",
+      "referenceDoi": "10.1016/j.bmc.2016.04.028",
+      "referencePatent": null,
+      "species": "Homo sapiens",
+      "speciesStated": true,
+      "inDefaultView": true
+     },
+     {
+      "ligandId": "gtopdb:953",
+      "ligandName": "pramipexole",
+      "assayType": "EC50",
+      "valueNm": 9.6,
+      "action": "Agonist",
+      "source": "ChEMBL",
+      "nMeasurements": 7,
+      "pMin": 6.6,
+      "pMax": 8.3,
+      "sourceRecordId": "ChEMBL activity 18073510 · assay CHEMBL4015821 · document CHEMBL4014323",
+      "referencePmid": "28489379",
+      "referenceDoi": "10.1021/acs.jmedchem.7b00363",
+      "referencePatent": null,
+      "species": "Homo sapiens",
+      "speciesStated": true,
+      "inDefaultView": true
+     }
+    ]
+   },
+   "cannabidiol": {
+    "compoundIds": [],
+    "records": []
+   },
+   "lisuride": {
+    "compoundIds": [
+     "gtopdb:43"
+    ],
+    "records": [
+     {
+      "ligandId": "gtopdb:43",
+      "ligandName": "lisuride",
+      "assayType": "Ki",
+      "valueNm": 0.66,
+      "action": "Partial agonist",
+      "source": "ChEMBL",
+      "nMeasurements": 5,
+      "pMin": 8.17,
+      "pMax": 9.3,
+      "sourceRecordId": "ChEMBL activity 14723046 · assay CHEMBL3294602 · document CHEMBL3286112",
+      "referencePmid": "24878269",
+      "referenceDoi": "10.1021/jm5003759",
+      "referencePatent": null,
+      "species": "Homo sapiens",
+      "speciesStated": true,
+      "inDefaultView": true
+     },
+     {
+      "ligandId": "gtopdb:43",
+      "ligandName": "lisuride",
+      "assayType": "EC50",
+      "valueNm": 0.01,
+      "action": "Partial agonist",
+      "source": "ChEMBL",
+      "nMeasurements": 1,
+      "pMin": 11.0,
+      "pMax": 11.0,
+      "sourceRecordId": "ChEMBL activity 16879809 · assay CHEMBL3880775 · document CHEMBL3880399",
+      "referencePmid": null,
+      "referenceDoi": null,
+      "referencePatent": "US-20040213816-A1",
+      "species": "Homo sapiens",
+      "speciesStated": false,
+      "inDefaultView": true
+     }
+    ]
+   }
+  }
+ },
+ "repeatedRows": {
+  "before": {
+   "siteWide": {
+    "triples": 171922,
+    "triplesWithSeveralRows": 1816,
+    "surplusRows": 2026
+   },
+   "drd2": {
+    "triples": 622,
+    "triplesWithSeveralRows": 31,
+    "surplusRows": 31
+   }
+  },
+  "after": {
+   "siteWide": {
+    "triples": 293233,
+    "triplesWithSeveralRows": 0,
+    "surplusRows": 0
+   },
+   "drd2": {
+    "triples": 8691,
+    "triplesWithSeveralRows": 0,
+    "surplusRows": 0
+   }
+  }
+ },
+ "residualDuplicates": {
+  "before": {
+   "receptorNameGroupsOnSeveralCompoundIds": 389,
+   "pairsInvolved": 817,
+   "allPairs": 151141,
+   "rate": 0.00541
+  },
+  "after": {
+   "compoundsSharingAFullInchiKey": 0,
+   "receptorNameGroupsOnSeveralCompoundIds": 191,
+   "pairsInvolved": 396,
+   "allPairs": 269704,
+   "rate": 0.00147,
+   "receptorConnectivityGroupsWithSeveralStereoOrIsotopeForms": 12255
+  }
+ },
+ "a2": {
+  "drd2KdMeasurementsEqualTo0.0149nM": [],
+  "beforeDrd2KdRecordsEqualTo0.0149nM": [
+   {
+    "ligandName": "CHEMBL5208845",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   },
+   {
+    "ligandName": "CHEMBL5201074",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   },
+   {
+    "ligandName": "CHEMBL5184911",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   },
+   {
+    "ligandName": "CHEMBL5180504",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   },
+   {
+    "ligandName": "PRAMIPEXOLE",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   },
+   {
+    "ligandName": "CHEMBL5207281",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   },
+   {
+    "ligandName": "CHEMBL5183205",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   },
+   {
+    "ligandName": "CHEMBL5200771",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   },
+   {
+    "ligandName": "CHEMBL5204599",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   },
+   {
+    "ligandName": "CHEMBL5206565",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   },
+   {
+    "ligandName": "CHEMBL5178472",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   },
+   {
+    "ligandName": "CHEMBL5202592",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   },
+   {
+    "ligandName": "CHEMBL5198795",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   },
+   {
+    "ligandName": "CHEMBL5176229",
+    "valueNm": 0.0149,
+    "referencePmid": "34110814"
+   }
+  ]
+ }
+}
