@@ -3,7 +3,7 @@ import type { SourceName } from "./types";
 /**
  * Single source of truth for data provenance and licensing.
  *
- * Every dataset Helix7 redistributes is registered here with its license, the
+ * Every dataset Helix7 presents is registered here with its license, the
  * required attribution, and the primary citation. This drives the /docs/licenses
  * page, per-record attribution in the UI, and satisfies the share-alike terms of
  * the CC BY-SA sources by keeping attribution visible wherever their data appears.
@@ -207,7 +207,7 @@ export const SOURCES: SourceRecord[] = [
     license: "NLM terms",
     citation: "National Library of Medicine. PubMed. Bethesda (MD): NLM.",
     credit:
-      "Courtesy of the U.S. National Library of Medicine. The literature counts and reference records are as PubMed returned them on the day of the build; that date is given for PubMed on the page of each release.",
+      "Courtesy of the U.S. National Library of Medicine. The literature counts and reference records are as PubMed returned them on the day of the build and do not reflect the most current data available from NLM; that date is given for PubMed on the page of each release. NLM has not endorsed Helix7.",
     citationUrl: "https://pubmed.ncbi.nlm.nih.gov",
   },
   {

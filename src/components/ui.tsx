@@ -170,7 +170,7 @@ export function ProvenanceStrip({ provenance }: { provenance: Provenance[] }) {
         })}
       </div>
       <p className="mt-2 text-[11px] text-[var(--color-ink-faint)]">
-        Data redistributed under each source&apos;s license. See{" "}
+        Data shown under each source&apos;s terms. See{" "}
         <a href="/docs/licenses" className="text-[var(--color-helix)] hover:underline">
           Citation &amp; licenses
         </a>

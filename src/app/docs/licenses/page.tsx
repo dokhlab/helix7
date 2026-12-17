@@ -24,7 +24,7 @@ export default function LicensesPage() {
       <div className="mono-label mb-2">Attribution</div>
       <h1 className="text-3xl font-bold tracking-tight">Citation &amp; licenses</h1>
       <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[var(--color-ink-muted)]">
-        Helix7 integrates and redistributes data from established public
+        Helix7 integrates and presents data from established public
         resources. Each is credited below with its license and required citation.
         Every receptor page also carries source links for the specific values it
         shows, so attribution travels with the data.
