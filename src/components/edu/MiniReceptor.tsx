@@ -31,7 +31,8 @@ export function MiniReceptor({ variant }: { variant: CycleVariant }) {
   const spread = variant === "activation" || variant === "signaling";
   const dissociated = variant === "signaling";
   const hx = spread ? SPREAD_HX : BASE_HX;
-  const pocketX = hx[3];
+  // In the gap between helices 3 and 4, which no extracellular loop crosses.
+  const pocketX = (hx[2] + hx[3]) / 2;
 
   return (
     <svg viewBox="0 0 220 168" className="w-full">
@@ -54,14 +55,15 @@ export function MiniReceptor({ variant }: { variant: CycleVariant }) {
 
       {/* intracellular loops */}
       <g fill="none" stroke={C.intra} strokeWidth="2.2" strokeLinecap="round">
-        <path d={`M${hx[1]},${H_BOT} Q${(hx[1] + hx[2]) / 2},${H_BOT + 11} ${hx[2]},${H_BOT}`} />
-        <path d={`M${hx[3]},${H_BOT} Q${(hx[3] + hx[4]) / 2},${H_BOT + 11} ${hx[4]},${H_BOT}`} />
+        {[0, 2, 4].map((i) => (
+          <path key={i} d={`M${hx[i]},${H_BOT} Q${(hx[i] + hx[i + 1]) / 2},${H_BOT + 11} ${hx[i + 1]},${H_BOT}`} />
+        ))}
       </g>
       {/* extracellular loops */}
       <g fill="none" stroke={C.extra} strokeWidth="2.2" strokeLinecap="round">
-        <path d={`M${hx[0]},${H_TOP} Q${(hx[0] + hx[1]) / 2},${H_TOP - 11} ${hx[1]},${H_TOP}`} />
-        <path d={`M${hx[2]},${H_TOP} Q${(hx[2] + hx[3]) / 2},${H_TOP - 11} ${hx[3]},${H_TOP}`} />
-        <path d={`M${hx[4]},${H_TOP} Q${(hx[4] + hx[5]) / 2},${H_TOP - 11} ${hx[5]},${H_TOP}`} />
+        {[1, 3, 5].map((i) => (
+          <path key={i} d={`M${hx[i]},${H_TOP} Q${(hx[i] + hx[i + 1]) / 2},${H_TOP - 11} ${hx[i + 1]},${H_TOP}`} />
+        ))}
       </g>
 
       {/* seven helices */}

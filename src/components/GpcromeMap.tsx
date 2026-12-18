@@ -46,7 +46,8 @@ export async function GpcromeMap() {
     const group = byClass.get(code)!;
     const color = CLASS_COLOR[code] ?? "var(--color-ink-faint)";
     for (const leaf of group) {
-      const frac = 1 / total;
+      // The class gaps come out of the circle, so the ring closes at one turn.
+      const frac = usable / total;
       const angle = (cursor + frac / 2) * Math.PI * 2;
       // Petal length scales gently with development interest.
       const score = leaf.devScore ?? 0;

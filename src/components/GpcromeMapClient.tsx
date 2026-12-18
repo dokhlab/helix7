@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CLASS_LABEL } from "@/lib/constants";
+import { CLASS_COLOR, CLASS_LABEL } from "@/lib/constants";
 import { SIZE, CENTER, INNER } from "./gpcrome-geometry";
 
 export interface Petal {
@@ -132,7 +132,7 @@ export function GpcromeMapClient({
           <span key={code} className="flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)]">
             <span
               className="h-2 w-2 rounded-full"
-              style={{ background: `var(--color-class-${code.toLowerCase()})` }}
+              style={{ background: CLASS_COLOR[code] ?? CLASS_COLOR.Other }}
             />
             {CLASS_LABEL[code] ?? code}
           </span>

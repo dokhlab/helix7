@@ -7,7 +7,8 @@ is counted in the manifest.
 
 COMPOUND IDENTITY — two source entries are the same compound when
   1. their full standard InChIKeys are equal; or
-  2. the Guide to PHARMACOLOGY names the ChEMBL id of the other entry; or
+  2. the Guide to PHARMACOLOGY names the ChEMBL id of the other entry, or PubChem
+     gives that ChEMBL id as the title of the compound; or
   3. they share a normalized name (case, whitespace and punctuation removed;
      primary name, INN, or a curated synonym) AND the merged entry would carry
      at most one InChIKey. Two entries with different InChIKeys are never merged

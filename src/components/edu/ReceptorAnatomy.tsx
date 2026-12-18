@@ -39,7 +39,25 @@ const C = {
   faint: "var(--color-ink-faint)",
 };
 
-const ORTHO_X = (HX[3] + HX[4]) / 2; // pocket center between TM4 and TM5
+// Drawn in the gap between helices 3 and 4, which no extracellular loop
+// crosses, so its leader runs straight up. The position in this flattened
+// drawing is schematic.
+const ORTHO_X = (HX[2] + HX[3]) / 2;
+
+// C-terminal tail: a cubic curve from the bottom of helix 7 to beta-arrestin.
+const TAIL: [number, number][] = [
+  [HX[6], HELIX_BOT + 6],
+  [HX[6] + 34, HELIX_BOT + 40],
+  [700, 404],
+  [724, 430],
+];
+
+/** Point on the tail curve at parameter t (0 at helix 7, 1 at its end). */
+function tailPoint(t: number): [number, number] {
+  const u = 1 - t;
+  const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+  return [0, 1].map((k) => TAIL.reduce((sum, p, i) => sum + w[i] * p[k], 0)) as [number, number];
+}
 
 export function ReceptorAnatomy() {
   return (
@@ -70,18 +88,21 @@ export function ReceptorAnatomy() {
           {/* phospholipid bilayer */}
           <Bilayer />
 
+          {/* The chain enters helix 1 from outside, so it leaves helix 1 inside:
+              intracellular loops join helices 1-2, 3-4, 5-6 and extracellular
+              loops join 2-3, 4-5, 6-7. */}
           {/* intracellular loops (drawn under helices) */}
           <g fill="none" stroke={C.intra} strokeWidth="4" strokeLinecap="round">
-            <path d={loopBelow(HX[1], HX[2])} />
-            <path d={loopBelow(HX[3], HX[4])} />
-            <path d={loopBelow(HX[5], HX[6])} />
+            <path d={loopBelow(HX[0], HX[1])} />
+            <path d={loopBelow(HX[2], HX[3])} />
+            <path d={loopBelow(HX[4], HX[5])} />
           </g>
 
           {/* extracellular loops */}
           <g fill="none" stroke={C.extra} strokeWidth="4" strokeLinecap="round">
-            <path d={loopAbove(HX[0], HX[1])} />
-            <path d={loopAbove(HX[2], HX[3])} />
-            <path d={loopAbove(HX[4], HX[5])} />
+            <path d={loopAbove(HX[1], HX[2])} />
+            <path d={loopAbove(HX[3], HX[4])} />
+            <path d={loopAbove(HX[5], HX[6])} />
           </g>
 
           {/* N-terminus (kept well inside the left margin) */}
@@ -101,11 +122,11 @@ export function ReceptorAnatomy() {
             <Helix key={i} x={x} n={i + 1} capDy={CAP_DY[i]} />
           ))}
 
-          {/* orthosteric pocket (between TM4–TM5) with leader up to a clear label */}
+          {/* orthosteric pocket with a vertical leader up to its label */}
           <ellipse cx={ORTHO_X} cy={MEM_MID - 4} rx="13" ry="16" fill={C.ligand} opacity="0.95" />
           <circle cx={ORTHO_X} cy={MEM_MID - 4} r="21" fill="none" stroke={C.ligand} strokeWidth="1" strokeDasharray="2 3" opacity="0.55" />
-          <line x1={ORTHO_X} y1={MEM_MID - 21} x2={ORTHO_X + 40} y2="84" stroke={C.ligand} strokeWidth="1" opacity="0.6" />
-          <Label x={ORTHO_X + 44} y="80" color={C.ligand}>
+          <line x1={ORTHO_X} y1={MEM_MID - 25} x2={ORTHO_X} y2="92" stroke={C.ligand} strokeWidth="1" opacity="0.6" />
+          <Label x={ORTHO_X} y="84" color={C.ligand} anchor="middle">
             Orthosteric pocket
           </Label>
 
@@ -115,22 +136,6 @@ export function ReceptorAnatomy() {
           <Label x={HX[6] + 100} y="102" color={C.allo}>
             Allosteric pocket
           </Label>
-
-          {/* 7-TM helices callout on the bare membrane to the right */}
-          <line x1={HX[6] + 60} y1={MEM_MID} x2={HX[6] + 96} y2={MEM_MID} stroke={C.tm} strokeWidth="1" opacity="0.6" />
-          <Label x={HX[6] + 100} y={MEM_MID + 4} color={C.tm}>
-            7-TM helices
-          </Label>
-
-          {/* coupling from the intracellular loops down to the G protein */}
-          <path
-            d={`M${HX[3]},${HELIX_BOT + 8} C ${HX[3]},${HELIX_BOT + 34} ${455},${348} ${455},${340}`}
-            fill="none"
-            stroke={C.intra}
-            strokeWidth="3"
-            strokeLinecap="round"
-            opacity="0.8"
-          />
 
           {/* heterotrimeric G protein — below the bundle (intracellular side) */}
           <g>
@@ -148,22 +153,22 @@ export function ReceptorAnatomy() {
 
           {/* phosphorylated C-terminal tail → β-arrestin */}
           <path
-            d={`M${HX[6]},${HELIX_BOT + 6} C ${HX[6] + 34},${HELIX_BOT + 40} ${700},${404} ${724},${430}`}
+            d={`M${TAIL[0][0]},${TAIL[0][1]} C ${TAIL[1][0]},${TAIL[1][1]} ${TAIL[2][0]},${TAIL[2][1]} ${TAIL[3][0]},${TAIL[3][1]}`}
             fill="none"
             stroke={C.intra}
             strokeWidth="3.5"
             strokeLinecap="round"
           />
-          {[
-            [672, 388],
-            [692, 404],
-            [712, 420],
-          ].map(([px, py], i) => (
-            <g key={i}>
-              <circle cx={px} cy={py} r="8" fill={C.phos} />
-              <text x={px} y={py + 3} textAnchor="middle" style={sub(9, "var(--color-void)")}>P</text>
-            </g>
-          ))}
+          {/* three phosphates, centered on the tail curve */}
+          {[0.5, 0.68, 0.86].map((t) => {
+            const [px, py] = tailPoint(t);
+            return (
+              <g key={t}>
+                <circle cx={px} cy={py} r="8" fill={C.phos} />
+                <text x={px} y={py + 3} textAnchor="middle" style={sub(9, "var(--color-void)")}>P</text>
+              </g>
+            );
+          })}
           {/* β-arrestin */}
           <ellipse cx="760" cy="446" rx="34" ry="20" fill="url(#arrGrad)" />
           <text x="760" y="451" textAnchor="middle" style={sub(12, "var(--color-void)")}>β-arrestin</text>
@@ -187,8 +192,8 @@ export function ReceptorAnatomy() {
           ["Extracellular elements", C.extra],
           ["Intracellular elements", C.intra],
           ["G-protein subunits", C.gA],
-          ["Orthosteric ligand", C.ligand],
-          ["Allosteric modulator", C.allo],
+          ["Orthosteric pocket", C.ligand],
+          ["Allosteric pocket", C.allo],
           ["Phosphate", C.phos],
           ["β-arrestin", C.arr],
         ].map(([label, color]) => (
@@ -200,10 +205,13 @@ export function ReceptorAnatomy() {
       </div>
 
       <figcaption className="border-t border-[var(--color-line)] px-4 py-2.5 text-xs text-[var(--color-ink-muted)]">
-        The canonical GPCR fold: seven α-helices (1–7) thread the membrane; the
-        extracellular N-terminus and loops shape the orthosteric and allosteric
-        pockets; the intracellular face couples to a heterotrimeric G protein
-        (α/β/γ), and the phosphorylated C-terminal tail recruits β-arrestin.
+        Seven α-helices (1–7) thread the membrane, with the N-terminus outside
+        the cell and the C-terminus inside. Intracellular loops join helices
+        1–2, 3–4 and 5–6; extracellular loops join helices 2–3, 4–5 and 6–7.
+        The intracellular face couples to a heterotrimeric G protein (α/β/γ),
+        and the phosphorylated C-terminal tail recruits β-arrestin. The drawing
+        is a flattened schematic: the positions of the two pockets in it are
+        not structural.
       </figcaption>
     </figure>
   );

@@ -88,7 +88,7 @@ box(60, yf, 62, hf, "Per-source filters", [
 ], ORANGE)
 ym = yf - 6 - hm
 box(60, ym, 62, hm, "Merge", [
-    "identity: InChIKey, ChEMBL id, then name",
+    "identity: InChIKey, identifier, then name",
     "one record per receptor, compound, assay type",
     "action: only as annotated by the source",
     f"{f(mg['compounds'])} compounds in the release",
@@ -96,7 +96,7 @@ box(60, ym, 62, hm, "Merge", [
 ], ORANGE)
 yr = ym - 6 - hr
 box(60, yr, 62, hr, "Reference check", [
-    f"{f(rep['references']['validPmids'])} PubMed ids resolved at NCBI, "
+    f"{f(rep['references']['validPmids'])} PubMed IDs resolved at NCBI, "
     f"{f(len(rep['references']['invalidPmids']))} invalid",
     "each value: PMID, DOI, patent or source record",
 ], ORANGE)

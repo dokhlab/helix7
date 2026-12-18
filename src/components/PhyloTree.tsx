@@ -19,7 +19,11 @@ const BAND = [R + 9, R + 19] as const; // class color band
 const CLASS_FONT = 18;
 const CLASS_TEXT_R = R + 25; // baseline of top-half class names (bottom adds a cap height)
 const GENE_FONT = 15;
-const GENE_TEXT_R = R - 36; // where gene callouts end, inside the ring
+/* Gene callouts sit beyond the tips, in a ring that opens between the leaves
+   and the class band only while a receptor is highlighted. */
+const GENE_LEADER_R = [R + 9, R + 19] as const; // short leader, clear of the tip's ring
+const GENE_TEXT_R = R + 23; // where a gene label starts, reading outward
+const GENE_CHAR = 0.64; // width of one label character, in font sizes (600 weight, tracked)
 const HUB_R = 86;
 /** Beyond this many highlighted leaves, callouts would fan into noise. */
 const MAX_LABELS = 48;
@@ -72,7 +76,6 @@ export function PhyloTree({
   /** Branch node under the pointer or keyboard focus. */
   const [branchFocus, setBranchFocus] = useState<string | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const view = useTreeZoom(svgRef, HALF);
 
   // The whole tree: receptors for the search, ancestors and receptor counts for folding.
   const { leaves, counts, branches, classSlugs } = useMemo(() => {
@@ -202,6 +205,19 @@ export function PhyloTree({
     const placed = spreadAngles(ls.map((l) => l.x), (GENE_FONT + 3) / GENE_TEXT_R);
     return ls.map((leaf, i) => ({ leaf, angle: placed[i] }));
   }, [highlighted, hover, drawn]);
+
+  // Width of the label ring: room for the longest label shown, or nothing.
+  // Hovering alone opens no ring (the hub names the hovered receptor), so the
+  // tree does not change size under the pointer.
+  const pad = useMemo(() => {
+    if (highlighted.size === 0) return 0;
+    const longest = Math.max(...callouts.filter((c) => highlighted.has(c.leaf.data.slug)).map((c) => (c.leaf.data.gene ?? "").length), 4);
+    return Math.ceil(GENE_TEXT_R - R + longest * GENE_FONT * GENE_CHAR);
+  }, [highlighted, callouts]);
+  const half = HALF + pad;
+  const band = [BAND[0] + pad, BAND[1] + pad] as const;
+  const classTextR = CLASS_TEXT_R + pad;
+  const view = useTreeZoom(svgRef, half);
 
   const toggle = (slug: string) =>
     setCollapsed((prev) => {
@@ -358,7 +374,7 @@ export function PhyloTree({
         )}
         <svg
           ref={svgRef}
-          viewBox={`${-HALF} ${-HALF} ${2 * HALF} ${2 * HALF}`}
+          viewBox={`${-half} ${-half} ${2 * half} ${2 * half}`}
           className="h-full w-full select-none"
           style={{ touchAction: view.state.k > 1 ? "none" : "pan-y", cursor: view.state.k > 1 ? "grab" : undefined }}
           role="group"
@@ -373,7 +389,7 @@ export function PhyloTree({
               <path
                 key={node.data.slug}
                 id={`${uid}-arc-${node.data.slug}`}
-                d={textArc(a0 - 0.3, a1 + 0.3, isBottom(a0, a1) ? CLASS_TEXT_R + CLASS_FONT * 0.72 : CLASS_TEXT_R)}
+                d={textArc(a0 - 0.3, a1 + 0.3, isBottom(a0, a1) ? classTextR + CLASS_FONT * 0.72 : classTextR)}
               />
             ))}
           </defs>
@@ -405,7 +421,7 @@ export function PhyloTree({
             {classes.map(({ node, a0, a1 }) => {
               const code = node.data.classCode ?? "";
               const full = CLASS_LABEL[code] ?? node.data.name.replace(/ GPCRs$/, "");
-              const arcLen = (a1 - a0) * CLASS_TEXT_R + 24; // a little overhang into the gaps is fine
+              const arcLen = (a1 - a0) * classTextR + 24; // a little overhang into the gaps is fine
               const fits = (t: string) => t.length * CLASS_FONT * 0.58 < arcLen;
               // Too short for even the code (e.g. 5 "Other" receptors): the band, its tooltip and the legend name it.
               const text = fits(full) ? full : fits(code) ? code : "";
@@ -414,7 +430,7 @@ export function PhyloTree({
                 <g key={node.data.slug}>
                   <title>{`Class ${code} · ${full} — ${counts.get(node.data.slug)} receptors`}</title>
                   <path
-                    d={sectorPath(a0, a1, BAND[0], BAND[1])}
+                    d={sectorPath(a0, a1, band[0], band[1])}
                     fill={classColor(code)}
                     fillOpacity={active && !lit ? 0.25 : 0.85}
                   />
@@ -533,20 +549,20 @@ export function PhyloTree({
             })}
           </g>
 
-          {/* gene callouts: leader from the leaf, fanned inward, label in the class color */}
+          {/* gene callouts: a short leader beyond the tip, then the label reading outward, in the class color */}
           <g style={{ pointerEvents: "none" }}>
             {callouts.map(({ leaf, angle }) => {
               const color = classColor(leaf.data.classCode);
-              const [x0, y0] = point(leaf.x, R - 5);
-              const [x1, y1] = point(leaf.x, R - 14);
-              const [x2, y2] = point(angle, GENE_TEXT_R + 6);
+              if (pad === 0) return null;
+              const [x0, y0] = point(leaf.x, GENE_LEADER_R[0]);
+              const [x2, y2] = point(angle, GENE_LEADER_R[1]);
               const [tx, ty] = point(angle, GENE_TEXT_R);
               const deg = (angle * 180) / Math.PI - 90;
               const flip = angle > Math.PI;
               return (
                 <g key={leaf.data.slug}>
                   <polyline
-                    points={`${x0},${y0} ${x1},${y1} ${x2},${y2}`}
+                    points={`${x0},${y0} ${x2},${y2}`}
                     fill="none"
                     stroke={color}
                     strokeWidth={1}
@@ -556,7 +572,7 @@ export function PhyloTree({
                     x={tx}
                     y={ty}
                     dy="0.34em"
-                    textAnchor={flip ? "start" : "end"}
+                    textAnchor={flip ? "end" : "start"}
                     transform={`rotate(${flip ? deg + 180 : deg}, ${tx}, ${ty})`}
                     style={{
                       fontSize: GENE_FONT,
