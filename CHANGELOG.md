@@ -4,6 +4,14 @@ All notable changes to Helix7 are recorded here. Dates are ISO‑8601.
 
 ## [Unreleased]
 
+### Build commit of release 2026.12.16.2
+The manifest of release 2026.12.16.2 records build commit `34a25be`. That
+commit is not in this repository: before publication, a folder of cached
+source responses (`etl/cache-before-20261216b/`, committed by mistake) was
+removed from the unpublished history, which changed the commit ids. The
+published commit `895b36b` has the same files as `34a25be` apart from that
+folder, which the pipeline never read.
+
 ### Sources on every number (December 2026, second pass)
 - **G-protein coupling is read from GproteinDb** (`etl/s09_coupling.py`); the
   hand-entered assignments are gone. The Guide to PHARMACOLOGY annotation and

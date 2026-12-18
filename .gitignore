@@ -38,3 +38,7 @@ etl/out-warm/
 
 # Commit of a deployed copy that is not a git checkout (read by ./run)
 .deployed-commit
+
+# renamed copies of the fetch cache and of the stage outputs
+etl/cache-*/
+etl/out-*/
